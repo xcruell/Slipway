@@ -8,17 +8,16 @@
     <x:Double x:Key="CaptionFontSize">11.5</x:Double>
     <x:Double x:Key="DisabledOpacity">0.35</x:Double>
 
-    <x:Double x:Key="TitleBarHeight">44</x:Double>
+    <x:Double x:Key="TitleBarHeight">50</x:Double>
     <Thickness x:Key="TitleBarTextMargin">16,0,0,0</Thickness>
 
     <x:Double x:Key="CaptionButtonWidth">46</x:Double>
     <x:Double x:Key="CaptionGlyphSize">10</x:Double>
-    <Thickness x:Key="CaptionButtonInset">4,6,4,6</Thickness>
+    <Thickness x:Key="CaptionButtonInset">4,9,4,9</Thickness>
     <CornerRadius x:Key="ControlRadius">8</CornerRadius>
 
-    <!-- The title bar leaves the other half of the distance to the address. With that, the content has the same
-         distance to everything around it. -->
-    <Thickness x:Key="ContentMargin">0,6,12,12</Thickness>
+    <!-- The title bar reaches down to the content, so that the user can move the window everywhere above it. -->
+    <Thickness x:Key="ContentMargin">0,0,12,12</Thickness>
     <CornerRadius x:Key="WindowRadius">14</CornerRadius>
     <CornerRadius x:Key="SurfaceRadius">14</CornerRadius>
 
@@ -31,7 +30,7 @@
     <x:Double x:Key="PaneGripHeight">48</x:Double>
     <x:Double x:Key="PaneGripWidth">4</x:Double>
 
-    <Thickness x:Key="TabStripMargin">0,0,12,0</Thickness>
+    <Thickness x:Key="TabStripMargin">0,0,12,6</Thickness>
     <x:Double x:Key="TabHeight">34</x:Double>
     <x:Double x:Key="TabMaxWidth">220</x:Double>
     <Thickness x:Key="TabMargin">0,0,6,0</Thickness>
@@ -39,6 +38,7 @@
     <Thickness x:Key="TabPadding">10,0,32,0</Thickness>
     <x:Double x:Key="TabIconSize">16</x:Double>
     <x:Double x:Key="TabCloseButtonSize">30</x:Double>
+    <x:Double x:Key="UnsavedDotSize">7</x:Double>
     <Thickness x:Key="TabCloseButtonInset">4</Thickness>
     <Thickness x:Key="SidebarSectionMargin">0,6,0,4</Thickness>
     <Thickness x:Key="SidebarSectionPadding">6,4,6,4</Thickness>
@@ -87,6 +87,9 @@
     <Thickness x:Key="ColorButtonMargin">6,0,6,8</Thickness>
     <x:Double x:Key="SwatchSpacing">6</x:Double>
 
+    <x:Double x:Key="AboutIconSize">32</x:Double>
+    <x:Double x:Key="AboutRowSpacing">6</x:Double>
+    <Thickness x:Key="AboutRowPadding">12,10,12,10</Thickness>
     <x:Double x:Key="LogoSize">64</x:Double>
 
     <Thickness x:Key="SelectionBorder">2</Thickness>
@@ -117,6 +120,26 @@
     <x:Double x:Key="DraggedOpacity">0.55</x:Double>
     <x:Double x:Key="DragPictureOpacity">0.8</x:Double>
     <CornerRadius x:Key="PaneGripRadius">3</CornerRadius>
+    <Thickness x:Key="ShortcutRowMargin">6,2,0,2</Thickness>
+    <Thickness x:Key="KeysButtonPadding">12,6,12,6</Thickness>
+    <x:Double x:Key="KeysButtonMinWidth">150</x:Double>
+    <x:Double x:Key="CommandSearchWidth">480</x:Double>
+    <x:Double x:Key="CommandSearchResultsHeight">328</x:Double>
+    <Thickness x:Key="CommandSearchResultsMargin">0,10,0,0</Thickness>
+
+    <x:Double x:Key="WelcomeChoiceWidth">146</x:Double>
+    <x:Double x:Key="WelcomeMaxWidth">720</x:Double>
+    <x:Double x:Key="WelcomeMaxHeight">800</x:Double>
+    <Thickness x:Key="WelcomeHeadingMargin">0,14,0,6</Thickness>
+    <Thickness x:Key="WelcomeHintMargin">0,12,0,0</Thickness>
+
+    <!-- Messages and running work at the bottom of the window. -->
+    <Thickness x:Key="NoticesMargin">24,0,24,28</Thickness>
+    <Thickness x:Key="NoticeCardPadding">14,10,14,10</Thickness>
+    <Thickness x:Key="NoticeButtonPadding">12,6,12,6</Thickness>
+    <Thickness x:Key="NoticeBarMargin">0,8,0,6</Thickness>
+    <x:Double x:Key="NoticeSpacing">16</x:Double>
+    <x:Double x:Key="WorkCardWidth">420</x:Double>
     <Thickness x:Key="NoticePadding">14,9,14,9</Thickness>
     <x:Double x:Key="SizeSliderStep">1</x:Double>
 </ResourceDictionary>

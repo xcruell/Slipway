@@ -46,6 +46,8 @@ struct Command
     std::optional<IconName> icon;
     // Shown instead of icon, for what other programs offer.
     winrt::Microsoft::UI::Xaml::Media::ImageSource image{nullptr};
+    // What CustomShortcuts returns to. Only for commands whose shortcut the user can change.
+    std::optional<Shortcut> standardShortcut;
 
     // Does nothing if the command is not available at the moment.
     void Run() const;

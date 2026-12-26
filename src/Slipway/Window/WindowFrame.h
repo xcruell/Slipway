@@ -6,6 +6,7 @@
 #include "Slipway.Core/Platform/PlatformCapabilities.h"
 #include "Slipway/Themes/WindowBackdrop.h"
 #include "Slipway/Window/WindowShadow.h"
+#include "Slipway.Core/Domain/SavedWindow.h"
 
 namespace slipway
 {
@@ -41,6 +42,13 @@ public:
     [[nodiscard]] WindowPlace Place() const;
     // Only before the window is shown. It then appears there without an animation, and arrived runs.
     void TakePlace(const WindowPlace& place, std::function<void()> arrived);
+    // For the next start.
+    [[nodiscard]] SavedWindow Position() const;
+    // Only before the window is shown. Does nothing without a position.
+    void Restore(const std::optional<SavedWindow>& position) const;
+    // mayClose runs whenever the user wants to close the window, and prevents that by returning false. It
+    // then has to close the window itself later.
+    void AskBeforeClosing(std::function<bool()> mayClose);
     // For opening, closing and minimizing. One window takes the place of another without them.
     void SkipAnimations(bool isSkipping) const;
 
@@ -96,6 +104,7 @@ private:
     bool m_isMovingOrSizing{false};
     bool m_isHidden{false};
     int m_drawnFrames{};
+    std::function<bool()> m_mayClose;
     // Empty unless the window takes the place of another one.
     std::function<void()> m_arrived;
     std::vector<winrt::Windows::Graphics::RectInt32> m_usableRegions;

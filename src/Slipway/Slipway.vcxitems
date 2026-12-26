@@ -23,8 +23,10 @@
     <Page Include="$(SlipwayRoot)Themes\IconButton.xaml"><Link>Slipway\Themes\IconButton.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Menu.xaml"><Link>Slipway\Themes\Menu.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Metrics.xaml"><Link>Slipway\Themes\Metrics.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Notice.xaml"><Link>Slipway\Themes\Notice.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Pane.xaml"><Link>Slipway\Themes\Pane.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Section.xaml"><Link>Slipway\Themes\Section.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Tabs.xaml"><Link>Slipway\Themes\Tabs.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Settings.xaml"><Link>Slipway\Themes\Settings.xaml</Link></Page>
   </ItemGroup>
   <ItemGroup>
@@ -50,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The icons in Themes\Icons.h. A program copies the other ones that it needs. -->
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\app\slipway.svg"><DestinationFolders>$(OutDir)icons\app</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\copy.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\cut.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\delete.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>

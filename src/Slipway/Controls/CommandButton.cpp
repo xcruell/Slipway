@@ -19,14 +19,19 @@ std::function<void()> ConnectCommandButton(Button const& button, Command command
     image.Height(iconSize);
     button.Content(image);
 
+    DescribeCommandButton(button, command);
+    button.Click(
+        [command, &errors](auto&&, auto&&) { errors.Guard(command.name.c_str(), [&] { command.Run(); }); });
+    return [button, command] { button.IsEnabled(command.canExecute()); };
+}
+
+void DescribeCommandButton(Button const& button, const Command& command)
+{
     Automation::AutomationProperties::SetName(button, command.name);
     ToolTipService::SetToolTip(
         button,
         winrt::box_value(command.shortcut ? std::format(L"{} ({})", command.name, command.shortcut->Text())
                                           : command.name));
-    button.Click(
-        [command, &errors](auto&&, auto&&) { errors.Guard(command.name.c_str(), [&] { command.Run(); }); });
-    return [button, command] { button.IsEnabled(command.canExecute()); };
 }
 
 } // namespace slipway

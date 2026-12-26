@@ -14,6 +14,7 @@ struct Texts
     Phrase<> restore;
     Phrase<> close;
     Phrase<> cancel;
+    Phrase<> cancelling;
 
     // Errors
     Phrase<1> errorOccurred;
@@ -59,6 +60,7 @@ struct Texts
     Phrase<> plusKey;
     Phrase<> minusKey;
     Phrase<> commaKey;
+    Phrase<> spaceKey;
     Phrase<> splitView;
     Phrase<> doubleClickResets;
 
@@ -83,10 +85,12 @@ struct Texts
     Phrase<> scrollSpeed;
     Phrase<> updates;
     Phrase<1> about;
-    Phrase<2> license;
+    Phrase<> license;
     Phrase<> openLicenses;
     Phrase<1> madeBy;
     Phrase<1> madeWith;
+    Phrase<> aboutSlipway;
+    Phrase<> icons;
     Phrase<> customStyle;
     Phrase<> customColorsHint;
     Phrase<> primaryColor;
@@ -126,6 +130,29 @@ struct Texts
     Phrase<> appearance;
     Phrase<> mouseAndKeyboard;
     Phrase<> shortcuts;
+    Phrase<> shortcutsHint;
+    Phrase<> pressKeys;
+    Phrase<> noShortcut;
+    Phrase<2> shortcutTaken;
+    Phrase<2> shortcutReserved;
+    Phrase<> shortcutUnusable;
+    Phrase<> resetShortcut;
+    Phrase<> resetShortcuts;
+    Phrase<> commandSearch;
+    Phrase<> commandSearchHint;
+    Phrase<> noCommandFound;
+    Phrase<> newTab;
+    Phrase<> closeTab;
+    Phrase<1> tab;
+    Phrase<1> activeTab;
+    Phrase<1> unsavedTab;
+    Phrase<> saveChanges;
+    Phrase<1> changesGetLost;
+    Phrase<> save;
+    Phrase<> doNotSave;
+    Phrase<1> welcome;
+    Phrase<> welcomeHint;
+    Phrase<> letsGo;
 };
 
 extern const Texts English;

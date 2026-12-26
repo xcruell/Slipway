@@ -6,9 +6,9 @@
 namespace slipway
 {
 
-// How the mouse wheel scrolls. By default WinUI moves only about 38 units per notch and takes a quarter of a
-// second for it, which feels sluggish. This follows the Windows settings, is quicker, and lets the user
-// choose the speed. Remembers it in the settings. Use it only on the UI thread.
+// How the mouse wheel scrolls. By default WinUI moves only about 38 units per notch, which feels sluggish.
+// This follows the Windows settings, lets the user choose the speed, and turns several notches into one even
+// movement. Remembers the speed in the settings. Use it only on the UI thread.
 class WheelScrolling
 {
 public:
@@ -32,6 +32,7 @@ private:
 
     UserSettings& m_settings;
     ErrorReporter& m_errors;
+    winrt::Windows::UI::ViewManagement::UISettings m_animations;
 };
 
 } // namespace slipway

@@ -114,6 +114,31 @@
         <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
     </Style>
 
+    <!-- What the program consists of: one plate each. -->
+    <Style x:Key="AboutRowStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource Surface}" />
+        <Setter Property="CornerRadius" Value="{StaticResource TileRadius}" />
+        <Setter Property="Padding" Value="{StaticResource AboutRowPadding}" />
+    </Style>
+
+    <Style x:Key="AboutTitleStyle" BasedOn="{StaticResource SettingNameStyle}" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="AboutDetailStyle" BasedOn="{StaticResource SettingNameStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Shows the shortcut of a command and reads a new one. -->
+    <Style x:Key="KeysButtonStyle" BasedOn="{StaticResource DialogButtonStyle}" TargetType="Button">
+        <Setter Property="Padding" Value="{StaticResource KeysButtonPadding}" />
+        <Setter Property="MinWidth" Value="{StaticResource KeysButtonMinWidth}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- Not a Hyperlink inside of a text: that ignores the theme of the page. -->
     <Style x:Key="LinkStyle" TargetType="HyperlinkButton">
         <Setter Property="Margin" Value="{StaticResource SettingsTextMargin}" />
@@ -150,6 +175,21 @@
         <Setter Property="Width" Value="{StaticResource ColorDotSize}" />
         <Setter Property="Height" Value="{StaticResource ColorDotSize}" />
         <Setter Property="Stroke" Value="{ThemeResource TextSecondary}" />
+    </Style>
+
+    <!-- For any color that the user wants. -->
+    <Style x:Key="RainbowDotStyle" BasedOn="{StaticResource ColorDotStyle}" TargetType="Ellipse">
+        <Setter Property="Fill">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Offset="0.1" Color="#F0555A" />
+                    <GradientStop Offset="0.3" Color="#F5B83D" />
+                    <GradientStop Offset="0.5" Color="#4CC26B" />
+                    <GradientStop Offset="0.7" Color="#3A9BF5" />
+                    <GradientStop Offset="0.9" Color="#B45BE8" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="ColorButtonStyle" BasedOn="{StaticResource DialogButtonStyle}" TargetType="Button">

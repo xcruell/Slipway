@@ -13,6 +13,7 @@ struct IconName
 namespace Icon
 {
 
+inline constexpr IconName Slipway{L"app/slipway"};
 inline constexpr IconName Refresh{L"custom/refresh"};
 inline constexpr IconName Cut{L"custom/cut"};
 inline constexpr IconName Copy{L"custom/copy"};

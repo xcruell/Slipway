@@ -4,7 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "Slipway.Core/Domain/SavedWindow.h"
 #include "Slipway.Core/Platform/Json.h"
+#include "Slipway.Core/Settings/CustomShortcut.h"
 #include "Slipway.Core/Themes/CustomColors.h"
 
 namespace slipway
@@ -57,6 +59,14 @@ struct Settings
     std::optional<double> glassBlur;
     // The part of the space that the left half of a split view gets. Empty: one half.
     std::optional<double> splitShare;
+    // Where the window was closed last. Empty: Windows chooses.
+    std::optional<SavedWindow> window;
+    // Only those that the user has changed.
+    std::vector<CustomShortcut> shortcuts;
+    // Paths, the newest first.
+    std::vector<std::wstring> recentFiles;
+    // Whether there was no file with settings yet. Never saved.
+    bool isFirstStart{};
 };
 
 // Entries that are missing or damaged leave the standard.

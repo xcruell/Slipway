@@ -93,6 +93,15 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
+    <Style x:Key="WelcomeHeadingStyle" BasedOn="{StaticResource FormHeadingStyle}" TargetType="TextBlock">
+        <Setter Property="Margin" Value="{StaticResource WelcomeHeadingMargin}" />
+    </Style>
+
+    <Style x:Key="WelcomeHintStyle" BasedOn="{StaticResource FormTextStyle}" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource WelcomeHintMargin}" />
+    </Style>
+
     <!-- As wide as the dialog. -->
     <Style x:Key="DialogFieldStyle" BasedOn="{StaticResource DefaultTextBoxStyle}" TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource AppFont}" />

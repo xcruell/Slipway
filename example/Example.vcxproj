@@ -72,7 +72,6 @@
     <ClCompile Include="MainWindow.xaml.cpp"><DependentUpon>MainWindow.xaml</DependentUpon></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="$(SlipwayAssets)icons\app\slipway.svg"><DestinationFolders>$(OutDir)icons\app</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(RepoRoot)LICENSE"><DestinationFolders>$(OutDir)licenses</DestinationFolders></CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

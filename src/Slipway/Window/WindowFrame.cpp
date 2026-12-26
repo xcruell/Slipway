@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Slipway/Window/WindowFrame.h"
 
+#include "Slipway/Window/WindowPosition.h"
+
 namespace slipway
 {
 
@@ -214,6 +216,24 @@ void WindowFrame::TakePlace(const WindowPlace& place, std::function<void()> arri
     move();
 }
 
+SavedWindow WindowFrame::Position() const
+{
+    return ReadPosition(m_hwnd);
+}
+
+void WindowFrame::Restore(const std::optional<SavedWindow>& position) const
+{
+    if (position)
+    {
+        RestorePosition(m_hwnd, *position);
+    }
+}
+
+void WindowFrame::AskBeforeClosing(std::function<bool()> mayClose)
+{
+    m_mayClose = std::move(mayClose);
+}
+
 void WindowFrame::SkipAnimations(bool isSkipping) const
 {
     const BOOL isDisabled = isSkipping;
@@ -369,10 +389,8 @@ void WindowFrame::ConnectButtons()
     });
     m_closeClick = m_titleBar.CloseButton().Click(winrt::auto_revoke, [this](auto&&, auto&&) {
         m_errors.Guard(ErrorContext, [&] {
-            if (const auto window = m_window.get())
-            {
-                window.Close();
-            }
+            // The same way as with the keyboard or from the taskbar.
+            THROW_IF_WIN32_BOOL_FALSE(PostMessageW(m_hwnd, WM_CLOSE, 0, 0));
         });
     });
 }
@@ -714,6 +732,8 @@ LRESULT WindowFrame::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
         }
         return 0;
     }
+    case WM_CLOSE:
+        return m_mayClose && !m_mayClose() ? 0 : DefSubclassProc(m_hwnd, message, wParam, lParam);
     case WM_ERASEBKGND: {
         // The window class would paint white here, visible as a flashing strip while resizing. Black without
         // alpha is transparent for DWM.

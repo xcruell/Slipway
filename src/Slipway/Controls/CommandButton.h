@@ -13,4 +13,8 @@ namespace slipway
     winrt::Microsoft::UI::Xaml::Controls::Button const& button, Command command, IconProvider& icons,
     ErrorReporter& errors);
 
+// Shows the name and the shortcut. Only needed again after the shortcut has changed.
+void DescribeCommandButton(winrt::Microsoft::UI::Xaml::Controls::Button const& button,
+                           const Command& command);
+
 } // namespace slipway

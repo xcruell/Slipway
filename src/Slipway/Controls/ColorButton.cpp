@@ -9,7 +9,7 @@ namespace slipway
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;
 
-ColorButton::ColorButton(const wchar_t* name, ErrorReporter& errors, std::function<void(uint32_t)> pick)
+ColorFlyout::ColorFlyout(ErrorReporter& errors, std::function<void(uint32_t)> pick)
 {
     m_picker.IsMoreButtonVisible(false);
     m_picker.IsColorChannelTextInputVisible(false);
@@ -23,10 +23,28 @@ ColorButton::ColorButton(const wchar_t* name, ErrorReporter& errors, std::functi
             }
         });
     });
-    Flyout flyout;
-    flyout.FlyoutPresenterStyle(ThemeResource<Style>(L"PanelFlyoutStyle"));
-    flyout.Content(m_picker);
+    m_flyout.FlyoutPresenterStyle(ThemeResource<Style>(L"PanelFlyoutStyle"));
+    m_flyout.Content(m_picker);
+}
 
+Flyout ColorFlyout::Element() const
+{
+    return m_flyout;
+}
+
+void ColorFlyout::Show(uint32_t color) const
+{
+    *m_isShowing = true;
+    const auto finish = wil::scope_exit([&] { *m_isShowing = false; });
+    if (m_picker.Color() != ToColor(color))
+    {
+        m_picker.Color(ToColor(color));
+    }
+}
+
+ColorButton::ColorButton(const wchar_t* name, ErrorReporter& errors, std::function<void(uint32_t)> pick)
+    : m_flyout{errors, std::move(pick)}
+{
     Shapes::Ellipse dot;
     dot.Style(ThemeResource<Style>(L"ColorDotStyle"));
     dot.Fill(m_fill);
@@ -41,7 +59,7 @@ ColorButton::ColorButton(const wchar_t* name, ErrorReporter& errors, std::functi
 
     m_button.Style(ThemeResource<Style>(L"ColorButtonStyle"));
     m_button.Content(content);
-    m_button.Flyout(flyout);
+    m_button.Flyout(m_flyout.Element());
     Automation::AutomationProperties::SetName(m_button, name);
 }
 
@@ -52,13 +70,8 @@ Button ColorButton::Element() const
 
 void ColorButton::Show(uint32_t color) const
 {
-    *m_isShowing = true;
-    const auto finish = wil::scope_exit([&] { *m_isShowing = false; });
     m_fill.Color(ToColor(color));
-    if (m_picker.Color() != ToColor(color))
-    {
-        m_picker.Color(ToColor(color));
-    }
+    m_flyout.Show(color);
 }
 
 winrt::Windows::UI::Color ToColor(uint32_t rgb)

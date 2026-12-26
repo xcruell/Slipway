@@ -10,6 +10,7 @@
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/SwitchButton.h"
 #include "Slipway/Controls/ValueSlider.h"
+#include "Slipway/Settings/StyleChoices.h"
 #include "Slipway.Core/Domain/FileAddress.h"
 #include "Slipway.Core/Language/Language.h"
 #include "Slipway.Core/Themes/ShippedBackgrounds.h"
@@ -24,38 +25,6 @@ using namespace Microsoft::UI::Xaml::Media;
 
 namespace
 {
-
-// A circle with the two colors of the style, and its name below.
-UIElement CreateSwatch(const slipway::ColorStyle& style, hstring const& styleName)
-{
-    const auto addStop = [](GradientBrush const& brush, slipway::ColorValue color, double offset) {
-        GradientStop stop;
-        stop.Color({255, color.red, color.green, color.blue});
-        stop.Offset(offset);
-        brush.GradientStops().Append(stop);
-    };
-    LinearGradientBrush fill;
-    fill.StartPoint({0, 0});
-    fill.EndPoint({1, 1});
-    addStop(fill, style.dark.accent, 0.35);
-    addStop(fill, style.dark.cornerGlow, 1);
-
-    const double size = slipway::ThemeResource<double>(L"SwatchSize");
-    Shapes::Ellipse circle;
-    circle.Width(size);
-    circle.Height(size);
-    circle.Fill(fill);
-
-    TextBlock name;
-    name.Text(styleName);
-    name.HorizontalAlignment(HorizontalAlignment::Center);
-
-    StackPanel swatch;
-    swatch.Spacing(slipway::ThemeResource<double>(L"SwatchSpacing"));
-    swatch.Children().Append(circle);
-    swatch.Children().Append(name);
-    return swatch;
-}
 
 // A small version of an image, and its name below.
 UIElement CreateImageTile(const slipway::ShippedBackground& image, double scale)
@@ -112,20 +81,14 @@ void AppearanceView::InitializeComponent()
     RandomStyleHost().Child(
         slipway::CreateSwitchButton(texts.randomStyle(), m_themes.IsStyleRandom(), m_errors,
                                     [&themes = m_themes](bool isOn) { themes.IsStyleRandom(isOn); }));
-    for (const slipway::ColorStyle& style : slipway::ColorStyles())
-    {
-        AddStyle(style, hstring{style.name});
-    }
-    AddStyle(m_themes.CustomStyle(), texts.customStyle());
+    slipway::AddStyleChoices(StyleChoices(), m_themes, m_errors, [weakSelf = get_weak()] {
+        if (const auto self = weakSelf.get())
+        {
+            self->ShowCustomColors();
+        }
+    });
     ConnectCustomColors();
-    for (const auto& [appearance, name] : {std::pair{slipway::Appearance::System, L"Windows"},
-                                           std::pair{slipway::Appearance::Light, texts.light()},
-                                           std::pair{slipway::Appearance::Dark, texts.dark()}})
-    {
-        AppearanceChoices().Children().Append(slipway::CreateChoiceButton(
-            name, box_value(name), appearance == m_themes.CurrentAppearance(), m_errors,
-            [&themes = m_themes, appearance] { themes.Choose(appearance); }));
-    }
+    slipway::AddModeChoices(AppearanceChoices(), m_themes, m_errors, [] {});
     ConnectImage();
 }
 
@@ -207,19 +170,6 @@ void AppearanceView::ShowGlassOptions()
     const auto visibility = m_themes.Theme().isClear ? Visibility::Visible : Visibility::Collapsed;
     GlassHintButton().Visibility(visibility);
     GlassOptions().Visibility(visibility);
-}
-
-void AppearanceView::AddStyle(const slipway::ColorStyle& style, hstring const& name)
-{
-    StyleChoices().Children().Append(slipway::CreateChoiceButton(name, CreateSwatch(style, name),
-                                                                 &style == &m_themes.Style(), m_errors,
-                                                                 [weakSelf = get_weak(), &style] {
-                                                                     if (const auto self = weakSelf.get())
-                                                                     {
-                                                                         self->m_themes.Choose(style);
-                                                                         self->ShowCustomColors();
-                                                                     }
-                                                                 }));
 }
 
 void AppearanceView::ConnectCustomColors()

@@ -16,20 +16,44 @@ using namespace winrt::Microsoft::UI::Xaml;
 namespace
 {
 
-// A text, and the address of a repository on GitHub beside it.
-void AddWithLink(Controls::Panel const& card, std::wstring_view text, const wchar_t* style,
-                 std::wstring_view repository)
+Controls::HyperlinkButton CreateRepositoryLink(std::wstring_view repository)
 {
     const std::wstring address = std::format(L"github.com/{}", repository);
     Controls::HyperlinkButton link;
     link.Style(ThemeResource<Style>(L"LinkStyle"));
     link.Content(winrt::box_value(address));
     link.NavigateUri(winrt::Windows::Foundation::Uri{L"https://" + address});
-    Controls::StackPanel row;
-    row.Orientation(Controls::Orientation::Horizontal);
-    row.Children().Append(CreateText(text, style));
-    row.Children().Append(link);
-    card.Children().Append(row);
+    return link;
+}
+
+// An icon, a title with a detail below, and optionally something on the right side.
+Controls::Border CreateAboutRow(Media::ImageSource const& icon, std::wstring_view title,
+                                std::wstring_view detail, FrameworkElement const& action)
+{
+    Controls::Grid content;
+    content.ColumnSpacing(ThemeResource<double>(L"MenuColumnSpacing"));
+    const auto add = [&](FrameworkElement const& element, GridLength width) {
+        Controls::ColumnDefinition column;
+        column.Width(width);
+        content.ColumnDefinitions().Append(column);
+        element.VerticalAlignment(VerticalAlignment::Center);
+        Controls::Grid::SetColumn(element, static_cast<int32_t>(content.Children().Size()));
+        content.Children().Append(element);
+    };
+    add(CreateIcon(icon, L"AboutIconSize"), GridLengthHelper::Auto());
+    Controls::StackPanel text;
+    text.Children().Append(CreateText(title, L"AboutTitleStyle"));
+    text.Children().Append(CreateText(detail, L"AboutDetailStyle"));
+    add(text, GridLengthHelper::FromValueAndType(1, GridUnitType::Star));
+    if (action)
+    {
+        action.Margin({});
+        add(action, GridLengthHelper::Auto());
+    }
+    Controls::Border row;
+    row.Style(ThemeResource<Style>(L"AboutRowStyle"));
+    row.Child(content);
+    return row;
 }
 
 } // namespace
@@ -83,11 +107,24 @@ void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutPr
     logo.HorizontalAlignment(HorizontalAlignment::Left);
     logo.Margin(ThemeResource<Thickness>(L"SettingRowMargin"));
     card.Children().Append(logo);
-    AddWithLink(card, texts.madeBy(about.author), L"AuthorStyle", about.program.repository);
-    AddHint(card, texts.license(about.version, about.program.name));
-    AddWithLink(card, texts.madeWith(SlipwayVersion), L"SettingsTextStyle", SlipwayRepository);
-    AddHint(card, about.credits);
-    AddButton(card, texts.openLicenses(), errors, about.openLicenses);
+    Controls::StackPanel author;
+    author.Orientation(Controls::Orientation::Horizontal);
+    author.Children().Append(CreateText(texts.madeBy(about.author), L"AuthorStyle"));
+    author.Children().Append(CreateRepositoryLink(about.program.repository));
+    card.Children().Append(author);
+
+    Controls::StackPanel rows;
+    rows.Spacing(ThemeResource<double>(L"AboutRowSpacing"));
+    rows.Margin(ThemeResource<Thickness>(L"SettingRowMargin"));
+    card.Children().Append(rows);
+    const auto licenses = AddButton(rows, texts.openLicenses(), errors, about.openLicenses);
+    rows.Children().Clear();
+    rows.Children().Append(CreateAboutRow(icons.Get(about.logo),
+                                          std::format(L"{} {}", about.program.name, about.version),
+                                          texts.license(), licenses));
+    rows.Children().Append(CreateAboutRow(icons.Get(Icon::Slipway), texts.madeWith(SlipwayVersion),
+                                          texts.aboutSlipway(), CreateRepositoryLink(SlipwayRepository)));
+    rows.Children().Append(CreateAboutRow(icons.Get(Icon::Look), texts.icons(), about.credits, nullptr));
 }
 
 void AddUpdateCard(TopicsPage& page, CollapsibleSections& sections, UpdateViewModel& updates,

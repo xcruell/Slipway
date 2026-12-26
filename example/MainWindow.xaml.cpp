@@ -6,9 +6,12 @@
 
 #include "Pages/Pages.h"
 #include "Slipway.Core/Language/Language.h"
-#include "Slipway/Controls/CommandButton.h"
+#include "Slipway/Controls/CommandSearch.h"
 #include "Slipway/Settings/CommonCards.h"
+#include "Slipway/Settings/ShortcutsCard.h"
+#include "Slipway/Controls/UnsavedChanges.h"
 #include "Slipway/Settings/Slipway.AppearanceView.xaml.h"
+#include "Slipway/Settings/Welcome.h"
 
 namespace winrt::Example::implementation
 {
@@ -31,8 +34,13 @@ void MainWindow::InitializeComponent()
                                                m_services.wallpaper, m_services.errors);
     m_services.themes.Connect(WindowSurface(), {DesktopLayer(), ImageLayer(), PaneSurface()}, m_glass);
     m_services.background->Connect(ImageLayer(), {.row = 1, .rows = 2});
+    m_services.notices.Connect(WindowSurface());
     TitleBarView().Logo(m_services.icons.Get(Icon::Slipway));
-    ConnectSettingsButton();
+    AddCommands();
+    m_frame->AskBeforeClosing([weakSelf = get_weak()] {
+        const auto self = weakSelf.get();
+        return !self || self->MayClose();
+    });
     m_updatesChanged = m_services.updates.Changed([weakSelf = get_weak()] {
         if (const auto self = weakSelf.get())
         {
@@ -51,14 +59,26 @@ void MainWindow::InitializeComponent()
             self->Finish();
         }
     });
+    slipway::WelcomeAtFirstStart(
+        WindowSurface(), example::Identity.name, Icon::Slipway,
+        {m_services.settings, m_services.themes, m_services.icons, m_services.dialogs, m_services.errors},
+        m_changeLanguage);
     if (auto takeover = std::exchange(m_takeover, std::nullopt))
     {
-        // The user has just changed the language there.
-        ShowSettings();
-        m_page->Open(m_languageTopic);
+        // The user has just changed the language there, or at the very first start.
+        if (m_services.settings.Current().shared.isFirstStart)
+        {
+            ShowExamples();
+        }
+        else
+        {
+            ShowSettings();
+            m_page->Open(m_languageTopic);
+        }
         m_frame->TakePlace(takeover->place, std::move(takeover->arrived));
         return;
     }
+    m_frame->Restore(m_services.settings.Current().shared.window);
     ShowExamples();
 }
 
@@ -73,34 +93,106 @@ void MainWindow::Finish()
 {
     m_services.errors.Guard(L"Glass", [&] { m_glass->Disconnect(); });
     m_services.updates.Changed(m_updatesChanged);
+    m_commands.reset();
     if (m_isReplaced)
     {
         return;
     }
     m_services.dialogs.Clear();
+    m_services.errors.Guard(L"Notices", [&] { m_services.notices.Disconnect(); });
+    m_services.errors.Guard(L"Window", [&] {
+        m_services.settings.Change(
+            [&](example::Settings& settings) { settings.shared.window = m_frame->Position(); });
+    });
     m_services.errors.Guard(L"Settings", [&] { m_services.settings.SaveNow(); });
 }
 
-void MainWindow::ConnectSettingsButton()
+void MainWindow::AddCommands()
 {
     using Windows::System::VirtualKey;
     using Windows::System::VirtualKeyModifiers;
-    const slipway::Command command{
-        .name = slipway::CurrentTexts().settings(),
-        .shortcut = slipway::Shortcut{static_cast<VirtualKey>(VK_OEM_COMMA), VirtualKeyModifiers::Control},
-        .canExecute = [] { return true; },
-        .execute =
-            [weakSelf = get_weak()] {
-                if (const auto self = weakSelf.get())
-                {
-                    self->m_isShowingSettings ? self->ShowExamples() : self->ShowSettings();
-                }
-            },
-        .isChecked = [] { return false; },
-        .icon = Icon::Settings};
-    // Always available, so there is nothing to update.
-    static_cast<void>(
-        slipway::ConnectCommandButton(SettingsButton(), command, m_services.icons, m_services.errors));
+    constexpr auto Control = VirtualKeyModifiers::Control;
+    constexpr auto Shift = VirtualKeyModifiers::Shift;
+    const slipway::Texts& texts = slipway::CurrentTexts();
+    m_commands = std::make_unique<slipway::WindowCommands>(WindowSurface(), m_services.shortcuts,
+                                                           m_services.icons, m_services.errors);
+    const auto add = [this](slipway::CommandName id, const wchar_t* name, slipway::IconName icon,
+                            slipway::Shortcut shortcut, void (MainWindow::*execute)(),
+                            Microsoft::UI::Xaml::Controls::Button const& button = nullptr) {
+        m_commands->Add({.id = id,
+                         .name = name,
+                         .shortcut = std::move(shortcut),
+                         .canExecute = [] { return true; },
+                         .execute =
+                             [weakSelf = get_weak(), execute] {
+                                 if (const auto self = weakSelf.get())
+                                 {
+                                     ((*self).*execute)();
+                                 }
+                             },
+                         .isChecked = [] { return false; },
+                         .icon = icon},
+                        button);
+    };
+    add({L"settings"}, texts.settings(), Icon::Settings, {static_cast<VirtualKey>(VK_OEM_COMMA), Control},
+        &MainWindow::ToggleSettings, SettingsButton());
+    add({L"commandSearch"}, texts.commandSearch(), Icon::Keyboard, {VirtualKey::P, Control | Shift},
+        &MainWindow::SearchCommands);
+    add({L"lightOrDark"}, L"Switch between light and dark", Icon::Look, {VirtualKey::D, Control},
+        &MainWindow::SwitchLightAndDark);
+    add({L"notice"}, L"Show a notice", Icon::Properties, {VirtualKey::F8}, &MainWindow::ShowNotice);
+}
+
+bool MainWindow::MayClose()
+{
+    const auto& documents = m_services.documents.All();
+    const auto changed = std::ranges::find_if(documents, [](const auto& entry) { return entry->isChanged; });
+    if (changed == documents.end())
+    {
+        return true;
+    }
+    if (!m_services.dialogs.IsShowing())
+    {
+        const auto goOn = [weakSelf = get_weak(), document = *changed] {
+            document->isChanged = false;
+            if (const auto self = weakSelf.get(); self && self->MayClose())
+            {
+                self->Close();
+            }
+        };
+        slipway::AskAboutUnsavedChanges(WindowSurface(), (*changed)->name, goOn, goOn, m_services.dialogs);
+    }
+    return false;
+}
+
+void MainWindow::ToggleSettings()
+{
+    m_isShowingSettings ? ShowExamples() : ShowSettings();
+}
+
+void MainWindow::SearchCommands()
+{
+    if (m_services.dialogs.IsShowing())
+    {
+        return;
+    }
+    std::vector<slipway::Command> commands = m_commands->All();
+    std::erase_if(commands, [](const slipway::Command& command) {
+        return *command.id == slipway::CommandName{L"commandSearch"};
+    });
+    slipway::ShowCommandSearch(WindowSurface(), std::move(commands), m_services.dialogs, m_services.icons,
+                               m_services.errors);
+}
+
+void MainWindow::SwitchLightAndDark()
+{
+    const bool isDark = WindowSurface().ActualTheme() == Microsoft::UI::Xaml::ElementTheme::Dark;
+    m_services.themes.Choose(isDark ? slipway::Appearance::Light : slipway::Appearance::Dark);
+}
+
+void MainWindow::ShowNotice()
+{
+    m_services.notices.Show(L"A notice");
 }
 
 void MainWindow::ShowExamples()
@@ -115,7 +207,9 @@ void MainWindow::ShowExamples()
     const auto first = add(L"Controls", Icon::Mouse, example::ShowControls);
     add(L"Lists", Icon::Files, example::ShowLists);
     add(L"Dialogs", Icon::Edit, example::ShowDialogs);
+    add(L"Notices and progress", Icon::Properties, example::ShowNotices);
     add(L"Menus", Icon::Keyboard, example::ShowMenus);
+    add(L"Tabs and files", Icon::Files, example::ShowDocuments);
     add(L"Split view", Icon::Recent, example::ShowSplitView);
     add(L"Colors and icons", Icon::Look, example::ShowColorsAndIcons);
     add(L"Windows", Icon::Folder, example::ShowWindowsParts);
@@ -142,6 +236,9 @@ void MainWindow::ShowSettings()
     });
     m_page->AddTopic(texts.mouseAndKeyboard(), Icon::Mouse, [this] {
         slipway::AddScrollingCard(*m_page, m_services.sections, m_services.scrolling, m_services.errors);
+        slipway::AddShortcutsCard(
+            *m_page, m_services.sections, [this] { return m_commands->All(); }, {}, m_services.shortcuts,
+            m_services.icons, m_services.errors);
     });
     m_languageTopic = m_page->AddTopic(texts.language(), Icon::Language, [this] {
         slipway::AddLanguageCard(*m_page, m_services.sections, m_services.settings, m_services.errors,
@@ -154,7 +251,7 @@ void MainWindow::ShowSettings()
              .version = example::Version,
              .author = L"xcruell",
              .logo = Icon::Slipway,
-             .credits = L"Icons: Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified).",
+             .credits = L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified).",
              .openLicenses =
                  [] { example::OpenWithWindows((slipway::ProgramDirectory() / L"licenses").wstring()); }},
             m_services.icons, m_services.errors);

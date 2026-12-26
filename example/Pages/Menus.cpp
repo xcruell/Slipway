@@ -57,6 +57,9 @@ void ShowMenus(Panel const& page, Services& services)
         bar.Children().Append(button);
     }
     card.Children().Append(bar);
+    slipway::AddHint(card,
+                     L"Ctrl+Shift+P finds the commands of this window by their names. Their shortcuts can "
+                     L"be changed in the settings under mouse and keyboard.");
 
     const auto showMenu = [&services, commands, result, active = std::make_shared<std::wstring>(L"By name")](
                               FrameworkElement const& owner,

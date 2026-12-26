@@ -5,6 +5,7 @@
 #include "MainWindow.g.h"
 
 #include "Services.h"
+#include "Slipway/Commands/WindowCommands.h"
 #include "Slipway/Controls/Slipway.TopicsPage.xaml.h"
 #include "Slipway/Themes/DesktopGlass.h"
 #include "Slipway/Window/WindowFrame.h"
@@ -31,7 +32,13 @@ struct MainWindow : MainWindowT<MainWindow>
 
 private:
     void Finish();
-    void ConnectSettingsButton();
+    void AddCommands();
+    // Asks about the first document that is not saved, and closes the window after the last one.
+    [[nodiscard]] bool MayClose();
+    void ToggleSettings();
+    void SearchCommands();
+    void SwitchLightAndDark();
+    void ShowNotice();
     void ShowExamples();
     void ShowSettings();
 
@@ -45,6 +52,7 @@ private:
     com_ptr<Slipway::implementation::TopicsPage> m_page;
     Slipway::implementation::TopicsPage::Topic m_languageTopic{nullptr};
     event_token m_updatesChanged;
+    std::unique_ptr<slipway::WindowCommands> m_commands;
 };
 
 } // namespace winrt::Example::implementation

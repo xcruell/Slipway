@@ -30,6 +30,14 @@ TextBox AddField(Panel const& panel, const wchar_t* name, const std::wstring& te
 {
     TextBox field;
     field.Style(ThemeResource<Style>(L"DialogFieldStyle"));
+    // The usual colors can hardly be seen on a card.
+    const auto surface = ThemeResource<Media::Brush>(L"SurfaceHover");
+    const auto border = ThemeResource<Media::Brush>(L"TextSecondary");
+    field.Background(surface);
+    field.BorderBrush(border);
+    field.Resources().Insert(winrt::box_value(L"TextControlBackgroundPointerOver"), surface);
+    field.Resources().Insert(winrt::box_value(L"TextControlBackgroundFocused"), surface);
+    field.Resources().Insert(winrt::box_value(L"TextControlBorderBrushPointerOver"), border);
     field.Text(text);
     field.SelectAll();
     Automation::AutomationProperties::SetName(field, name);

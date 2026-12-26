@@ -12,6 +12,11 @@ namespace slipway
 [[nodiscard]] int32_t FindIndexAt(winrt::Microsoft::UI::Xaml::Controls::ItemsRepeater const& repeater,
                                   winrt::Windows::Foundation::Point position);
 
+// For dragging: gives the pointer to the repeater. The button below it then no longer counts it as a click.
+void TakePointer(winrt::Microsoft::UI::Xaml::Controls::ItemsRepeater const& repeater,
+                 winrt::Windows::Foundation::IInspectable const& source,
+                 winrt::Microsoft::UI::Xaml::Input::Pointer const& pointer);
+
 // Scrolls to an entry and returns its element, which has its final place afterwards. Null if index does not
 // exist. Replaces ItemsView::StartBringItemIntoView, which searches without end while the layout is outdated.
 winrt::Microsoft::UI::Xaml::UIElement BringIntoView(

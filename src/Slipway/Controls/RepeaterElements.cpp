@@ -41,6 +41,20 @@ int32_t FindIndexAt(ItemsRepeater const& repeater, winrt::Windows::Foundation::P
     return -1;
 }
 
+void TakePointer(ItemsRepeater const& repeater, winrt::Windows::Foundation::IInspectable const& source,
+                 Input::Pointer const& pointer)
+{
+    for (auto current = source.try_as<DependencyObject>(); current && current != repeater;
+         current = Media::VisualTreeHelper::GetParent(current))
+    {
+        if (const auto element = current.try_as<UIElement>())
+        {
+            element.ReleasePointerCaptures();
+        }
+    }
+    repeater.CapturePointer(pointer);
+}
+
 UIElement BringIntoView(ItemsView const& list, int32_t index, BringIntoViewOptions const& options)
 {
     list.UpdateLayout();

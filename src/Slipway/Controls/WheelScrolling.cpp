@@ -15,8 +15,28 @@ namespace
 
 constexpr const wchar_t* ErrorContext = L"Scrolling";
 constexpr std::chrono::milliseconds ScrollDuration{120};
-// ScrollTo returns this if there is nothing to do.
+// The scrolling methods return this if there is nothing to do.
 constexpr int32_t NoMovement = -1;
+
+// The share of its speed that a movement loses in a second. It covers most of the way in the first tenth.
+constexpr float Decay = 0.99999f;
+// WinUI ends a movement as soon as it is slower than this.
+constexpr double SlowestSpeed = 30;
+// Windows limits the speed, which would cost a part of longer ways.
+constexpr double LongestPush = 800;
+
+// The speed that is needed to move by distance.
+double SpeedFor(double distance)
+{
+    static const double Rate = -std::log(1 - static_cast<double>(Decay));
+    return distance * Rate;
+}
+
+// 1, 0 or -1.
+double DirectionOf(double distance)
+{
+    return distance == 0 ? 0 : std::copysign(1, distance);
+}
 
 } // namespace
 
@@ -58,6 +78,8 @@ void WheelScrolling::Enable(ScrollView const& view)
     struct Movement
     {
         double target{};
+        // 0 at rest, and for movements without a push.
+        double direction{};
         int32_t id{NoMovement};
     };
     const auto movement = std::make_shared<Movement>();
@@ -75,6 +97,7 @@ void WheelScrolling::Enable(ScrollView const& view)
         if (args.CorrelationId() == movement->id)
         {
             movement->id = NoMovement;
+            movement->direction = 0;
         }
     });
     view.PointerWheelChanged([this, movement](winrt::Windows::Foundation::IInspectable const& sender,
@@ -88,12 +111,38 @@ void WheelScrolling::Enable(ScrollView const& view)
                 return;
             }
             args.Handled(true);
-            // Further notches during the movement add up, instead of starting again from the middle of it.
-            const double start = movement->id == NoMovement ? scrollView.VerticalOffset() : movement->target;
             const double notches = static_cast<double>(properties.MouseWheelDelta()) / WHEEL_DELTA;
-            movement->target = std::clamp(start - notches * DistancePerNotch(scrollView), 0.0,
-                                          scrollView.ScrollableHeight());
-            movement->id = scrollView.ScrollTo(scrollView.HorizontalOffset(), movement->target);
+            const double distance = -notches * DistancePerNotch(scrollView);
+            const double offset = scrollView.VerticalOffset();
+            const bool isMoving = movement->id != NoMovement;
+            const double previous = isMoving ? movement->target : offset;
+            // Turning around starts at once, instead of first using up the rest of the way.
+            const double start = (previous - offset) * distance < 0 ? offset : previous;
+            // Never beyond the end, where the view would spring back.
+            const double target = std::clamp(start + distance, 0.0, scrollView.ScrollableHeight());
+            if (target == previous)
+            {
+                return;
+            }
+            movement->target = target;
+            // A push would not replace such a movement, but add to it.
+            const bool isMovingWithoutPush = isMoving && movement->direction == 0;
+            if (!m_animations.AnimationsEnabled() || isMovingWithoutPush ||
+                std::abs(target - offset) > LongestPush)
+            {
+                movement->direction = 0;
+                movement->id = scrollView.ScrollTo(scrollView.HorizontalOffset(), target);
+                return;
+            }
+            // Adds to a push that is still going on, so that several notches become one even movement.
+            // Windows draws it at the rate of the screen. The last bit of the way needs some extra speed,
+            // because WinUI already stops before the end.
+            const double direction = DirectionOf(target - offset);
+            const double speed =
+                SpeedFor(target - previous) + (direction - movement->direction) * SlowestSpeed;
+            movement->direction = direction;
+            movement->id = scrollView.AddScrollVelocity(
+                {0, static_cast<float>(speed)}, winrt::Windows::Foundation::Numerics::float2{Decay, Decay});
         });
     });
 }

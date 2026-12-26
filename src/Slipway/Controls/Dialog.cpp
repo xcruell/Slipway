@@ -35,6 +35,11 @@ void DialogQueue::Show(Dialog const& dialog, ClosedAction closed)
     }
 }
 
+bool DialogQueue::IsShowing() const noexcept
+{
+    return m_isShowing;
+}
+
 void DialogQueue::Clear() noexcept
 {
     m_waiting.clear();

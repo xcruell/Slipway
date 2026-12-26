@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plate that can be clicked, and the tabs made of it. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Colors.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="PlateButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource Surface}" />
+        <Setter Property="CornerRadius" Value="{StaticResource TileRadius}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <!-- Not an OpacityTransition: with it, the setters of a state are not taken back. -->
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Highlight"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Highlight"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0.6"
+                                            Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Highlight" Background="{ThemeResource SurfaceHover}" Opacity="0" />
+                        <ContentPresenter
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="Stretch"
+                            Content="{TemplateBinding Content}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TabStyle" BasedOn="{StaticResource PlateButtonStyle}" TargetType="Button">
+        <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Marks the tabs that are visible. -->
+    <Style x:Key="TabPlateStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource Selection}" />
+    </Style>
+
+    <Style x:Key="TabNameStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="UnsavedDotStyle" TargetType="Ellipse">
+        <Setter Property="Width" Value="{StaticResource UnsavedDotSize}" />
+        <Setter Property="Height" Value="{StaticResource UnsavedDotSize}" />
+        <Setter Property="Fill" Value="{ThemeResource Accent}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <DataTemplate x:Key="CloseGlyph">
+        <PathIcon
+            Width="{StaticResource CaptionGlyphSize}"
+            Height="{StaticResource CaptionGlyphSize}"
+            Data="M0.9,0 L5,4.1 L9.1,0 L10,0.9 L5.9,5 L10,9.1 L9.1,10 L5,5.9 L0.9,10 L0,9.1 L4.1,5 L0,0.9 Z" />
+    </DataTemplate>
+</ResourceDictionary>

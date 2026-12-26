@@ -5,22 +5,12 @@
 #include <vector>
 
 #include "Slipway.Core/Domain/Result.h"
+#include "Slipway.Core/Domain/ScreenArea.h"
 #include "Slipway.Core/Platform/ShellThread.h"
 #include "Slipway.Core/Domain/Picture.h"
 
 namespace slipway
 {
-
-// A rectangle on the screen in physical pixels.
-struct ScreenArea
-{
-    int left{};
-    int top{};
-    int width{};
-    int height{};
-
-    [[nodiscard]] bool operator==(const ScreenArea&) const = default;
-};
 
 // How Windows adapts the picture to the monitor.
 enum class WallpaperFit

@@ -58,9 +58,7 @@ public:
                 m_index = None;
                 return false;
             }
-            // Takes the mouse away from the button, which then no longer counts it as a click.
-            ForEachAncestor(tiles, [](UIElement const& element) { element.ReleasePointerCaptures(); });
-            tiles.CapturePointer(pointer);
+            TakePointer(tiles, m_source.get(), pointer);
             m_isDragging = true;
             Highlight(tiles, true);
         }

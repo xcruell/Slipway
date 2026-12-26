@@ -27,6 +27,7 @@ public:
 
     // This object has to outlive the window.
     void Show(Dialog const& dialog, ClosedAction closed);
+    [[nodiscard]] bool IsShowing() const noexcept;
     // Call it when the window closes, because waiting dialogs cannot be shown any more.
     void Clear() noexcept;
 

@@ -1,5 +1,6 @@
 #include "Slipway.Core/Settings/Settings.h"
 
+#include <cmath>
 #include <utility>
 
 namespace slipway
@@ -21,6 +22,13 @@ constexpr const wchar_t* CustomLightColorsName = L"customLightColors";
 constexpr const wchar_t* SecondColorName = L"second";
 constexpr const wchar_t* BackgroundImageName = L"backgroundImage";
 constexpr const wchar_t* BackgroundAreaName = L"backgroundArea";
+constexpr const wchar_t* WindowName = L"window";
+constexpr const wchar_t* MaximizedName = L"maximized";
+constexpr const wchar_t* RecentFilesName = L"recentFiles";
+constexpr const wchar_t* ShortcutsName = L"shortcuts";
+constexpr const wchar_t* CommandEntryName = L"command";
+constexpr const wchar_t* KeyName = L"key";
+constexpr const wchar_t* ModifiersName = L"modifiers";
 constexpr const wchar_t* RandomColorStyleName = L"randomColorStyle";
 
 constexpr std::pair<std::optional<double> Settings::*, const wchar_t*> NumberNames[]{
@@ -42,6 +50,13 @@ constexpr std::pair<uint32_t CustomColors::*, const wchar_t*> CustomColorNames[]
     {&CustomColors::background, L"secondary"},
     {&CustomColors::text, L"text"},
     {&CustomColors::subtext, L"subtext"},
+};
+
+constexpr std::pair<int ScreenArea::*, const wchar_t*> PlaceNames[]{
+    {&ScreenArea::left, L"left"},
+    {&ScreenArea::top, L"top"},
+    {&ScreenArea::width, L"width"},
+    {&ScreenArea::height, L"height"},
 };
 
 // Empty if one of the colors is missing.
@@ -80,6 +95,57 @@ void WriteColors(IJsonObject* object, const wchar_t* name, const CustomColors& c
     WriteChild(object, name, entry);
 }
 
+// Empty if it is missing or makes no sense.
+std::optional<SavedWindow> ReadWindow(IJsonObject* object)
+{
+    const JsonObject entry = ReadChild(object, WindowName);
+    if (!entry)
+    {
+        return std::nullopt;
+    }
+    SavedWindow window{.isMaximized = ReadFlag(entry.get(), MaximizedName).value_or(false)};
+    for (const auto& [number, name] : PlaceNames)
+    {
+        // Far more than all screens together.
+        constexpr double Limit = 100000;
+        const auto value = ReadNumber(entry.get(), name);
+        if (!value || !(std::abs(*value) <= Limit))
+        {
+            return std::nullopt;
+        }
+        window.bounds.*number = static_cast<int>(*value);
+    }
+    return window.bounds.width > 0 && window.bounds.height > 0 ? std::optional{window} : std::nullopt;
+}
+
+void WriteWindow(IJsonObject* object, const SavedWindow& window)
+{
+    const JsonObject entry = CreateJsonObject();
+    for (const auto& [number, name] : PlaceNames)
+    {
+        WriteNumber(entry.get(), name, window.bounds.*number);
+    }
+    WriteFlag(entry.get(), MaximizedName, window.isMaximized);
+    WriteChild(object, WindowName, entry);
+}
+
+std::vector<CustomShortcut> ReadShortcuts(IJsonObject* object)
+{
+    // Damaged numbers become zero, which stands for no key.
+    const auto readNumber = [](IJsonObject* entry, const wchar_t* name) {
+        constexpr double Limit = 0xFF;
+        const double value = ReadNumber(entry, name).value_or(0);
+        return value >= 0 && value <= Limit ? static_cast<uint32_t>(value) : 0U;
+    };
+    std::vector<CustomShortcut> shortcuts;
+    for (const JsonObject& entry : ReadObjects(object, ShortcutsName))
+    {
+        shortcuts.push_back({ReadText(entry.get(), CommandEntryName),
+                             {readNumber(entry.get(), KeyName), readNumber(entry.get(), ModifiersName)}});
+    }
+    return shortcuts;
+}
+
 } // namespace
 
 void ReadSettings(IJsonObject* object, Settings& settings)
@@ -100,6 +166,9 @@ void ReadSettings(IJsonObject* object, Settings& settings)
     settings.customLightColors = ReadColors(object, CustomLightColorsName);
     settings.backgroundImage = ReadText(object, BackgroundImageName);
     ReadChoice(object, BackgroundAreaName, ImageAreaNames, settings.backgroundArea);
+    settings.window = ReadWindow(object);
+    settings.shortcuts = ReadShortcuts(object);
+    settings.recentFiles = ReadTexts(object, RecentFilesName);
 }
 
 void WriteSettings(IJsonObject* object, const Settings& settings)
@@ -128,6 +197,17 @@ void WriteSettings(IJsonObject* object, const Settings& settings)
     }
     WriteText(object, BackgroundImageName, settings.backgroundImage);
     WriteChoice(object, BackgroundAreaName, ImageAreaNames, settings.backgroundArea);
+    if (settings.window)
+    {
+        WriteWindow(object, *settings.window);
+    }
+    WriteTexts(object, RecentFilesName, settings.recentFiles);
+    WriteObjects(object, ShortcutsName, settings.shortcuts,
+                 [](IJsonObject* entry, const CustomShortcut& shortcut) {
+                     WriteText(entry, CommandEntryName, shortcut.command);
+                     WriteNumber(entry, KeyName, shortcut.keys.key);
+                     WriteNumber(entry, ModifiersName, shortcut.keys.modifiers);
+                 });
 }
 
 std::vector<const wchar_t*> OptionalSettingNames()

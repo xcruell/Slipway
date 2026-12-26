@@ -25,7 +25,6 @@ struct AppearanceView : AppearanceViewT<AppearanceView>
     void InitializeComponent();
 
 private:
-    void AddStyle(const slipway::ColorStyle& style, hstring const& name);
     void ConnectThemes();
     // Glass is only blurred if Windows is set up for it.
     void ConnectGlassHint();

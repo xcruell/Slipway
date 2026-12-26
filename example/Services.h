@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Slipway.Core/Domain/TabList.h"
 #include "Slipway.Core/Platform/Logger.h"
 #include "Slipway.Core/Platform/PlatformCapabilities.h"
 #include "Slipway.Core/Platform/ShellThread.h"
@@ -8,11 +9,14 @@
 #include "Slipway.Core/Updates/UpdateService.h"
 #include "Slipway.Core/Settings/SettingsFile.h"
 #include "Slipway.Core/Themes/DesktopWallpaper.h"
+#include "Slipway/Commands/CustomShortcuts.h"
 #include "Slipway/Composition/ErrorReporter.h"
 #include "Slipway/Composition/LanguageChange.h"
+#include "Slipway/Composition/RecentFiles.h"
 #include "Slipway/Composition/UserSettings.h"
 #include "Slipway/Controls/CollapsibleSections.h"
 #include "Slipway/Controls/Dialog.h"
+#include "Slipway/Controls/Notices.h"
 #include "Slipway/Controls/WheelScrolling.h"
 #include "Slipway/Themes/BackgroundImage.h"
 #include "Slipway/Themes/IconProvider.h"
@@ -26,13 +30,7 @@ inline constexpr slipway::ProgramIdentity Identity{L"Slipway Example", slipway::
 
 inline constexpr const wchar_t* Version = slipway::SlipwayVersion;
 
-namespace Icon
-{
-
-using namespace slipway::Icon;
-inline constexpr slipway::IconName Slipway{L"app/slipway"};
-
-} // namespace Icon
+namespace Icon = slipway::Icon;
 
 // A program can add settings of its own here.
 struct Settings
@@ -53,6 +51,14 @@ private:
 
 using UserSettings = slipway::StoredSettings<SettingsStore, Settings>;
 
+// Only pretends to be a file.
+struct Document
+{
+    std::wstring name;
+    std::wstring text;
+    bool isChanged{};
+};
+
 // Everything that lives as long as the program, in the order of the dependencies.
 struct Services
 {
@@ -67,12 +73,17 @@ struct Services
     slipway::FileOperationService files{operationThread, slipway::WindowsDialogs::Show};
     slipway::ShellThread internetThread{[this] { errors.ReportCurrentException(L"Internet"); }};
     UserSettings settings{SettingsStore{}, errors};
+    slipway::CustomShortcuts shortcuts{settings};
+    slipway::RecentFiles recentFiles{settings};
+    slipway::TabList<std::shared_ptr<Document>> documents;
+    int createdDocuments{};
     slipway::LanguageChange languageChange{settings, errors};
     slipway::ThemeService themes{settings, errors};
     winrt::com_ptr<slipway::BackgroundImage> background{
         winrt::make_self<slipway::BackgroundImage>(settings, errors)};
     slipway::IconProvider icons;
     slipway::DialogQueue dialogs{errors};
+    slipway::Notices notices{errors};
     slipway::WheelScrolling scrolling{settings, errors};
     slipway::CollapsibleSections sections{settings, errors};
     slipway::UpdateService updateService{Identity, internetThread, files, slipway::UpdateDirectory(Identity)};

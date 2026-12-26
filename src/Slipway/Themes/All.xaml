@@ -12,6 +12,8 @@
         <ResourceDictionary Source="ms-appx:///Slipway/Themes/Choice.xaml" />
         <ResourceDictionary Source="ms-appx:///Slipway/Themes/Dialog.xaml" />
         <ResourceDictionary Source="ms-appx:///Slipway/Themes/Menu.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Notice.xaml" />
         <ResourceDictionary Source="ms-appx:///Slipway/Themes/Settings.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Tabs.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

@@ -24,6 +24,7 @@ slipway::Result<Settings> SettingsStore::Load() const
         return object.Error();
     }
     Settings settings;
+    settings.shared.isFirstStart = !object.Value();
     if (object.Value())
     {
         slipway::ReadSettings(object.Value().get(), settings.shared);

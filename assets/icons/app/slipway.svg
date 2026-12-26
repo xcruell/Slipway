@@ -1,19 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 128 128">
 <defs>
-<clipPath id="shape"><path d="M262,32 H762 A230,230 0 0 1 992,262 V762 A230,230 0 0 1 762,992 H262 A230,230 0 0 1 32,762 V262 A230,230 0 0 1 262,32 Z"/></clipPath>
-<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263A68"/><stop offset="1" stop-color="#0E162C"/></linearGradient>
-<linearGradient id="ramp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB85C"/><stop offset="1" stop-color="#E2782C"/></linearGradient>
-<linearGradient id="front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBF4FF"/><stop offset="1" stop-color="#96C4F6"/></linearGradient>
-<linearGradient id="back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BEDCFF"/><stop offset="1" stop-color="#6EA4EC"/></linearGradient>
-<linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#56BEFF"/><stop offset="1" stop-color="#2470E2"/></linearGradient>
-<linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADECE"/><stop offset="1" stop-color="#1896A0"/></linearGradient>
-<linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#208C98"/><stop offset="1" stop-color="#0E5C70"/></linearGradient>
+<clipPath id="shape"><rect width="128" height="128" rx="30"/></clipPath>
+<linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5CC8F5"/><stop offset="1" stop-color="#1F6FE0"/></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5CE6CF"/><stop offset="1" stop-color="#179C9C"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1C8C98"/><stop offset="1" stop-color="#0C5468"/></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFC96A"/><stop offset="1" stop-color="#E8742C"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263A68"/><stop offset="1" stop-color="#0E162C"/></linearGradient>
 </defs>
-<path fill="url(#sky)" d="M262,32 H762 A230,230 0 0 1 992,262 V762 A230,230 0 0 1 762,992 H262 A230,230 0 0 1 32,762 V262 A230,230 0 0 1 262,32 Z"/>
-<path fill="url(#ramp)" clip-path="url(#shape)" d="M0,560 L1024,850 L1024,1024 L0,1024 Z"/>
-<path fill="url(#front)" clip-path="url(#shape)" d="M635.4,228.9 L556.4,507.9 L801.7,577.4 Z"/>
-<path fill="url(#back)" clip-path="url(#shape)" d="M575.1,295 L517.9,497 L349.5,449.3 Z"/>
-<path fill="url(#hull)" clip-path="url(#shape)" d="M242.4,460.6 L829.3,626.8 L692.2,743.9 L307.4,634.9 Z"/>
-<path fill="url(#water)" clip-path="url(#shape)" d="M32,1000 L32,870.3 L56,873.4 L80,875.3 L104,876 L128,875.4 L152,873.7 L176,870.7 L200,866.8 L224,862 L248,856.7 L272,851 L296,845.3 L320,839.8 L344,834.8 L368,830.5 L392,827.2 L416,825 L440,824.1 L464,824.3 L488,825.8 L512,828.5 L536,832.3 L560,836.9 L584,842.1 L608,847.7 L632,853.5 L656,859 L680,864.1 L704,868.6 L728,872.1 L752,874.6 L776,875.8 L800,875.8 L824,874.6 L848,872.2 L872,868.6 L896,864.2 L920,859.1 L944,853.5 L968,847.8 L992,842.2 L992,1000 Z"/>
-<path fill="url(#deep)" clip-path="url(#shape)" d="M32,1000 L32,919.5 L56,914.9 L80,910.1 L104,905.3 L128,900.7 L152,896.6 L176,893.1 L200,890.4 L224,888.7 L248,888 L272,888.4 L296,889.8 L320,892.3 L344,895.5 L368,899.5 L392,904 L416,908.8 L440,913.6 L464,918.3 L488,922.6 L512,926.2 L536,929.1 L560,931 L584,931.9 L608,931.8 L632,930.6 L656,928.4 L680,925.3 L704,921.4 L728,917 L752,912.3 L776,907.4 L800,902.7 L824,898.3 L848,894.5 L872,891.5 L896,889.3 L920,888.2 L944,888.1 L968,889.1 L992,891.1 L992,1000 Z"/>
+<g clip-path="url(#shape)">
+<rect width="128" height="128" fill="url(#night)"/>
+<path d="M0 58 L128 108 V128 H0Z" fill="url(#amber)"/>
+<g transform="translate(-1.6 4.4) rotate(21.3 58 56)">
+<rect x="33" y="20" width="54" height="54" rx="14" fill="url(#sea)"/>
+<rect x="42" y="30" width="36" height="8" rx="4" fill="#fff" opacity=".95"/>
+<rect x="42" y="44" width="15" height="20" rx="5" fill="#fff" opacity=".75"/>
+<rect x="62" y="44" width="16" height="20" rx="5" fill="#fff" opacity=".5"/>
+</g>
+<path d="M0 104 Q16 97 32 104 T64 104 T96 104 T128 104 V128 H0Z" fill="url(#teal)"/>
+<path d="M0 116 Q16 111 32 116 T64 116 T96 116 T128 116 V128 H0Z" fill="url(#deep)"/>
+</g>
 </svg>
