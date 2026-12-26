@@ -7,7 +7,7 @@
 #include <wil/resource.h>
 #include <wil/result.h>
 
-#include "Slipway.Core/Domain/FolderPath.h"
+#include "Slipway.Core/Operations/TransferPlan.h"
 
 namespace slipway
 {
@@ -29,16 +29,6 @@ std::wstring FolderOf(const std::wstring& path)
     return folder.ends_with(L':') ? folder + L'\\' : folder;
 }
 
-std::wstring Join(const std::wstring& folder, const std::wstring& name)
-{
-    return folder.ends_with(L'\\') ? folder + name : folder + L'\\' + name;
-}
-
-bool Exists(const std::wstring& path)
-{
-    return GetFileAttributesW(ToExtendedPath(path).c_str()) != INVALID_FILE_ATTRIBUTES;
-}
-
 bool IsFolder(const std::wstring& path)
 {
     const DWORD attributes = GetFileAttributesW(ToExtendedPath(path).c_str());
@@ -46,12 +36,6 @@ bool IsFolder(const std::wstring& path)
 }
 
 } // namespace
-
-bool OperationRecorder::PathOrder::operator()(const std::wstring& left,
-                                              const std::wstring& right) const noexcept
-{
-    return CompareStringOrdinal(left.c_str(), -1, right.c_str(), -1, TRUE) == CSTR_LESS_THAN;
-}
 
 OperationRecorder::OperationRecorder(std::wstring targetFolder, bool isPermanentDeletionAllowed,
                                      bool areConflictsRefused)
@@ -86,9 +70,9 @@ HRESULT OperationRecorder::NoteTarget(IShellItem* item, IShellItem* folder, PCWS
 {
     const std::wstring source = PathOf(item);
     const std::wstring name = newName && *newName ? newName : NameIn(source);
-    const std::wstring target = Join(folder ? PathOf(folder) : FolderOf(source), name);
+    const std::wstring target = JoinPath(folder ? PathOf(folder) : FolderOf(source), name);
     // Changing only the case of a name finds the entry itself.
-    if (!IsSamePath(source, target) && Exists(target))
+    if (!IsSamePath(source, target) && PathExists(target))
     {
         m_existingTargets.insert(target);
         if (m_areConflictsRefused && !(IsFolder(source) && IsFolder(target)))

@@ -209,8 +209,13 @@ void EnableTileReordering(ItemsRepeater const& tiles, ErrorReporter& errors,
                      }),
                      HandledToo);
     const auto release = onPointer([](TileDrag& state, ItemsRepeater const& view, auto const& args) {
+        const bool wasDragging = state.IsDragging();
         state.End(view);
-        view.ReleasePointerCapture(args.Pointer());
+        // Others may be using the same movement for something else, and would lose the mouse.
+        if (wasDragging)
+        {
+            view.ReleasePointerCapture(args.Pointer());
+        }
     });
     tiles.AddHandler(UIElement::PointerReleasedEvent(), release, HandledToo);
     // Also raised for the button when the drag begins. Only the loss of the own capture ends it.

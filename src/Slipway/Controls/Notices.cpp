@@ -27,6 +27,22 @@ Button CreateNoticeButton(std::wstring_view name)
     return button;
 }
 
+Button CreatePauseButton(ProgressBar const& bar, std::function<void(bool)> pause, ErrorReporter& errors)
+{
+    const auto button = CreateNoticeButton(CurrentTexts().pause());
+    button.Click(
+        [pause = std::move(pause), bar, isPaused = false, &errors](auto const& sender, auto&&) mutable {
+            errors.Guard(ErrorContext, [&] {
+                isPaused = !isPaused;
+                sender.template as<Button>().Content(
+                    winrt::box_value(isPaused ? CurrentTexts().resume() : CurrentTexts().pause()));
+                bar.ShowPaused(isPaused);
+                pause(isPaused);
+            });
+        });
+    return button;
+}
+
 void RemoveFrom(Panel const& panel, UIElement const& element)
 {
     uint32_t index = 0;
@@ -182,7 +198,8 @@ void Notices::Hide()
     }
 }
 
-std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::function<void()> cancel)
+std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::function<void()> cancel,
+                                               std::function<void(bool isPaused)> pause)
 {
     const auto card = std::make_shared<WorkCard>();
     card->detail = CreateText({}, L"NoticeDetailStyle");
@@ -201,10 +218,32 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
     content.ColumnDefinitions().Append(ColumnDefinition{});
     content.ColumnDefinitions().Append(buttonColumn);
     content.Children().Append(text);
+    StackPanel buttons;
+    buttons.Orientation(Orientation::Horizontal);
+    buttons.Spacing(ThemeResource<double>(L"NoticeButtonSpacing"));
+    buttons.HorizontalAlignment(HorizontalAlignment::Right);
+    if (pause)
+    {
+        // Two buttons would leave too little space for the text beside them.
+        for (int row = 0; row < 2; ++row)
+        {
+            RowDefinition definition;
+            definition.Height(GridLengthHelper::Auto());
+            content.RowDefinitions().Append(definition);
+        }
+        Grid::SetColumnSpan(text, 2);
+        Grid::SetRow(buttons, 1);
+        Grid::SetColumnSpan(buttons, 2);
+        buttons.Children().Append(CreatePauseButton(card->bar, std::move(pause), m_errors));
+    }
+    else
+    {
+        Grid::SetColumn(buttons, 1);
+    }
+    content.Children().Append(buttons);
     if (cancel)
     {
         const auto button = CreateNoticeButton(CurrentTexts().cancel());
-        Grid::SetColumn(button, 1);
         button.Click([cancel = std::move(cancel), &errors = m_errors](auto const& sender, auto&&) {
             errors.Guard(ErrorContext, [&] {
                 const auto pressed = sender.template as<Button>();
@@ -213,7 +252,7 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
                 cancel();
             });
         });
-        content.Children().Append(button);
+        buttons.Children().Append(button);
     }
     card->element.Style(ThemeResource<Style>(L"NoticeStyle"));
     card->element.Width(ThemeResource<double>(L"WorkCardWidth"));

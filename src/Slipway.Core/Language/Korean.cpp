@@ -10,6 +10,8 @@ constexpr Texts Korean{
     .close = L"닫기",
     .cancel = L"취소",
     .cancelling = L"취소하는 중…",
+    .pause = L"일시 중지",
+    .resume = L"다시 시작",
     .errorOccurred = L"오류가 발생했습니다({0}).",
     .logFile = L"로그: {0}",
     .logFailed = L"로그를 쓸 수 없습니다({0}).",

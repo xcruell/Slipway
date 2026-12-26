@@ -178,6 +178,12 @@ bool IsSamePath(std::wstring_view left, std::wstring_view right) noexcept
                                 static_cast<int>(right.size()), TRUE) == CSTR_EQUAL;
 }
 
+bool PathLess::operator()(std::wstring_view left, std::wstring_view right) const noexcept
+{
+    return CompareStringOrdinal(left.data(), static_cast<int>(left.size()), right.data(),
+                                static_cast<int>(right.size()), TRUE) == CSTR_LESS_THAN;
+}
+
 std::wstring_view RootOf(std::wstring_view path)
 {
     return path.substr(0, RootLength(path));

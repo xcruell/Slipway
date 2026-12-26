@@ -10,6 +10,8 @@ constexpr Texts French{
     .close = L"Fermer",
     .cancel = L"Annuler",
     .cancelling = L"Annulation…",
+    .pause = L"Suspendre",
+    .resume = L"Reprendre",
     .errorOccurred = L"Une erreur s’est produite ({0}).",
     .logFile = L"Journal : {0}",
     .logFailed = L"Le journal n’a pas pu être écrit ({0}).",

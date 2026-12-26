@@ -10,6 +10,8 @@ constexpr Texts German{
     .close = L"Schließen",
     .cancel = L"Abbrechen",
     .cancelling = L"Wird abgebrochen …",
+    .pause = L"Anhalten",
+    .resume = L"Fortsetzen",
     .errorOccurred = L"Es ist ein Fehler aufgetreten ({0}).",
     .logFile = L"Protokoll: {0}",
     .logFailed = L"Das Protokoll konnte nicht geschrieben werden ({0}).",

@@ -10,6 +10,8 @@ constexpr Texts Chinese{
     .close = L"关闭",
     .cancel = L"取消",
     .cancelling = L"正在取消…",
+    .pause = L"暂停",
+    .resume = L"继续",
     .errorOccurred = L"发生错误（{0}）。",
     .logFile = L"日志：{0}",
     .logFailed = L"无法写入日志（{0}）。",

@@ -22,10 +22,12 @@ void PretendToWork(Services& services)
             DispatcherQueue::GetForCurrentThread().CreateTimer()};
         int finished{};
         bool isCancelled{};
+        bool isPaused{};
     };
     const auto work = std::make_shared<Work>();
-    work->card = services.notices.ShowWork(L"Copying files (only as an example)",
-                                           [work] { work->isCancelled = true; });
+    work->card = services.notices.ShowWork(
+        L"Copying files (only as an example)", [work] { work->isCancelled = true; },
+        [work](bool isPaused) { work->isPaused = isPaused; });
     work->timer.Interval(std::chrono::milliseconds{100});
     work->timer.Tick([work, &services](auto&&, auto&&) {
         services.errors.Guard(L"Example", [&] {
@@ -36,7 +38,7 @@ void PretendToWork(Services& services)
                 work->card.reset();
                 return;
             }
-            ++work->finished;
+            work->finished += work->isPaused ? 0 : 1;
             work->card->Report(static_cast<double>(work->finished) / Files,
                                std::format(L"{} of {} files", work->finished, Files));
         });

@@ -15,6 +15,8 @@ struct Texts
     Phrase<> close;
     Phrase<> cancel;
     Phrase<> cancelling;
+    Phrase<> pause;
+    Phrase<> resume;
 
     // Errors
     Phrase<1> errorOccurred;

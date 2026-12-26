@@ -10,6 +10,8 @@ constexpr Texts Russian{
     .close = L"Закрыть",
     .cancel = L"Отмена",
     .cancelling = L"Отмена…",
+    .pause = L"Приостановить",
+    .resume = L"Продолжить",
     .errorOccurred = L"Произошла ошибка ({0}).",
     .logFile = L"Журнал: {0}",
     .logFailed = L"Не удалось записать журнал ({0}).",

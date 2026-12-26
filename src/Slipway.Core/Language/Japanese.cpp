@@ -10,6 +10,8 @@ constexpr Texts Japanese{
     .close = L"閉じる",
     .cancel = L"キャンセル",
     .cancelling = L"キャンセルしています…",
+    .pause = L"一時停止",
+    .resume = L"再開",
     .errorOccurred = L"エラーが発生しました ({0})。",
     .logFile = L"ログ: {0}",
     .logFailed = L"ログを書き込めませんでした ({0})。",

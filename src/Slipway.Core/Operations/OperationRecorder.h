@@ -7,6 +7,7 @@
 #include <ShObjIdl_core.h>
 #include <wrl/implements.h>
 
+#include "Slipway.Core/Domain/FolderPath.h"
 #include "Slipway.Core/Operations/FileOperationService.h"
 
 namespace slipway
@@ -50,12 +51,7 @@ public:
     IFACEMETHODIMP ResumeTimer() noexcept override;
 
 private:
-    // Ignores upper and lower case, like Windows.
-    struct PathOrder
-    {
-        bool operator()(const std::wstring& left, const std::wstring& right) const noexcept;
-    };
-    using PathSet = std::set<std::wstring, PathOrder>;
+    using PathSet = std::set<std::wstring, PathLess>;
 
     // Remembers whether the target of the next change exists already. Returns an error to stop everything.
     [[nodiscard]] HRESULT NoteTarget(IShellItem* item, IShellItem* folder, PCWSTR newName);

@@ -58,8 +58,9 @@ public:
     // Replaces the previous one and disappears by itself, but not while the mouse or the focus is there.
     void Show(std::wstring_view text, std::optional<Action> action = std::nullopt);
     void Hide();
-    // Without cancel, the user can only wait.
-    [[nodiscard]] std::unique_ptr<RunningWork> ShowWork(std::wstring_view name, std::function<void()> cancel);
+    // Without cancel, the user can only wait. Work that can be held gets a second button.
+    [[nodiscard]] std::unique_ptr<RunningWork> ShowWork(std::wstring_view name, std::function<void()> cancel,
+                                                        std::function<void(bool isPaused)> pause = {});
 
 private:
     friend class RunningWork;

@@ -139,6 +139,7 @@
     <Thickness x:Key="NoticeButtonPadding">12,6,12,6</Thickness>
     <Thickness x:Key="NoticeBarMargin">0,8,0,6</Thickness>
     <x:Double x:Key="NoticeSpacing">16</x:Double>
+    <x:Double x:Key="NoticeButtonSpacing">8</x:Double>
     <x:Double x:Key="WorkCardWidth">420</x:Double>
     <Thickness x:Key="NoticePadding">14,9,14,9</Thickness>
     <x:Double x:Key="SizeSliderStep">1</x:Double>

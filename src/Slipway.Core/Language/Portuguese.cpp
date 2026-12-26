@@ -10,6 +10,8 @@ constexpr Texts Portuguese{
     .close = L"Fechar",
     .cancel = L"Cancelar",
     .cancelling = L"Cancelando…",
+    .pause = L"Pausar",
+    .resume = L"Continuar",
     .errorOccurred = L"Ocorreu um erro ({0}).",
     .logFile = L"Registro: {0}",
     .logFailed = L"Não foi possível gravar o registro ({0}).",

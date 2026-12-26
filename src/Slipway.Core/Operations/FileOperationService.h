@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -8,13 +9,14 @@
 #include "Slipway.Core/Domain/FileError.h"
 #include "Slipway.Core/Platform/ShellThread.h"
 #include "Slipway.Core/Domain/NewFileType.h"
+#include "Slipway.Core/Operations/OperationControl.h"
 
 namespace slipway
 {
 
 enum class NameConflict
 {
-    // Windows asks whether to replace, skip or keep both.
+    // The control asks before anything changes. Without one, Windows asks.
     Ask,
     // The new entry gets another name, such as "Text - Kopie.txt".
     KeepBoth,
@@ -62,15 +64,22 @@ struct Renaming
     std::wstring newName;
 };
 
+enum class TransferKind
+{
+    Copy,
+    Move,
+};
+
 enum class WindowsDialogs
 {
-    // Progress, name conflicts, errors and missing rights.
+    // Errors and missing rights. Progress and name conflicts only without a control.
     Show,
     // For automatic tests: whatever would need a question fails instead.
     Suppress,
 };
 
-// The only place that changes files. Everything runs one after another on the given thread.
+// The only place that changes files. Everything runs one after another on the given thread. With a control,
+// the program shows the progress itself.
 class FileOperationService
 {
 public:
@@ -79,8 +88,9 @@ public:
     FileOperationService(ShellThread& thread, WindowsDialogs dialogs) noexcept;
 
     void Copy(std::vector<std::wstring> paths, std::wstring folder, NameConflict conflict,
-              Completion completed);
-    void Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed);
+              Completion completed, std::shared_ptr<OperationControl> control = {});
+    void Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed,
+              std::shared_ptr<OperationControl> control = {});
     // All entries have to lie in the same folder. They get their names in this order.
     void Rename(std::vector<Renaming> renamings, Completion completed);
     // Chooses another name if this one is taken.
@@ -89,12 +99,20 @@ public:
     void CreateFile(std::wstring folder, std::wstring name, NewFileType type, Completion completed);
     // Shortcuts. Each gets another name if its name is taken.
     void CreateLinks(std::wstring folder, std::vector<NewLink> links, Completion completed);
-    void Recycle(std::vector<std::wstring> paths, Completion completed);
+    void Recycle(std::vector<std::wstring> paths, Completion completed,
+                 std::shared_ptr<OperationControl> control = {});
     // Without recycle bin and without a question. The user must have agreed before.
-    void DeletePermanently(std::vector<std::wstring> paths, Completion completed);
-    void Undo(std::vector<UndoStep> steps, Completion completed);
+    void DeletePermanently(std::vector<std::wstring> paths, Completion completed,
+                           std::shared_ptr<OperationControl> control = {});
+    // Creates folders again that are missing by now.
+    void Undo(std::vector<UndoStep> steps, Completion completed,
+              std::shared_ptr<OperationControl> control = {});
 
 private:
+    // Runs on the thread. Plans the operation and asks about names that are in use, unless nobody can answer.
+    void Transfer(TransferKind kind, std::vector<std::wstring> paths, std::wstring folder,
+                  Completion completed, std::shared_ptr<OperationControl> control);
+
     ShellThread& m_thread;
     WindowsDialogs m_dialogs;
 };

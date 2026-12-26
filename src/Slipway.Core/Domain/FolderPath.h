@@ -43,6 +43,13 @@ private:
 // Like Windows, ignores upper and lower case.
 [[nodiscard]] bool IsSamePath(std::wstring_view left, std::wstring_view right) noexcept;
 
+// The order for sets of paths. Ignores upper and lower case as well.
+struct PathLess
+{
+    using is_transparent = void;
+    [[nodiscard]] bool operator()(std::wstring_view left, std::wstring_view right) const noexcept;
+};
+
 // The drive or share of an absolute, normalized path, such as C:\ or \\server\share. For a server, the
 // server.
 [[nodiscard]] std::wstring_view RootOf(std::wstring_view path);

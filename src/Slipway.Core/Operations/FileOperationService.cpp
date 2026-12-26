@@ -1,6 +1,9 @@
 #include "Slipway.Core/Operations/FileOperationService.h"
 
 #include <algorithm>
+#include <iterator>
+#include <map>
+#include <set>
 #include <utility>
 
 #include <Windows.h>
@@ -15,6 +18,8 @@
 #include "Slipway.Core/Domain/FolderPath.h"
 #include "Slipway.Core/Domain/Result.h"
 #include "Slipway.Core/Operations/OperationRecorder.h"
+#include "Slipway.Core/Operations/ProgressRelay.h"
+#include "Slipway.Core/Operations/TransferPlan.h"
 #include "Slipway.Core/Shell/ShellItems.h"
 
 namespace slipway
@@ -35,7 +40,24 @@ struct Options
     DWORD flags{};
     std::wstring targetFolder;
     bool isPermanentDeletionAllowed{};
+    // Without it, Windows shows the progress.
+    Microsoft::WRL::ComPtr<ProgressRelay> progress;
+    // The user has agreed to replace files.
+    bool isReplacing{};
 };
+
+// Null without a control. The bytes are those of the other parts of the same operation.
+Microsoft::WRL::ComPtr<ProgressRelay> Follow(const std::shared_ptr<OperationControl>& control,
+                                             uint64_t bytesBefore = 0, uint64_t bytesAfter = 0)
+{
+    if (!control)
+    {
+        return nullptr;
+    }
+    auto progress = Microsoft::WRL::Make<ProgressRelay>(control, bytesBefore, bytesAfter);
+    THROW_IF_NULL_ALLOC(progress);
+    return progress;
+}
 
 FileOperationOutcome Run(WindowsDialogs dialogs, const Options& options, const Preparation& prepare)
 {
@@ -43,7 +65,9 @@ FileOperationOutcome Run(WindowsDialogs dialogs, const Options& options, const P
     DWORD flags = options.flags;
     if (dialogs == WindowsDialogs::Suppress)
     {
-        flags |= FOF_SILENT | FOF_NOERRORUI;
+        flags |= FOF_NOERRORUI;
+        // Would also keep the control from hearing anything.
+        WI_SetFlagIf(flags, FOF_SILENT, !options.progress);
     }
     THROW_IF_FAILED(operation->SetOperationFlags(flags));
     if (auto error = prepare(*operation))
@@ -51,9 +75,18 @@ FileOperationOutcome Run(WindowsDialogs dialogs, const Options& options, const P
         return {.error = std::move(error)};
     }
 
-    const auto recorder = Microsoft::WRL::Make<OperationRecorder>(
-        options.targetFolder, options.isPermanentDeletionAllowed,
-        dialogs == WindowsDialogs::Suppress && WI_IsFlagClear(options.flags, FOF_RENAMEONCOLLISION));
+    if (options.progress)
+    {
+        if (options.progress->IsCancelled())
+        {
+            return {.wasCancelled = true};
+        }
+        THROW_IF_FAILED(operation->SetProgressDialog(options.progress.Get()));
+    }
+    const auto recorder =
+        Microsoft::WRL::Make<OperationRecorder>(options.targetFolder, options.isPermanentDeletionAllowed,
+                                                dialogs == WindowsDialogs::Suppress && !options.isReplacing &&
+                                                    WI_IsFlagClear(options.flags, FOF_RENAMEONCOLLISION));
     THROW_IF_NULL_ALLOC(recorder);
     DWORD cookie = 0;
     THROW_IF_FAILED(operation->Advise(recorder.Get(), &cookie));
@@ -67,7 +100,10 @@ FileOperationOutcome Run(WindowsDialogs dialogs, const Options& options, const P
     {
         return outcome;
     }
-    if (wasAborted || result == COPYENGINE_E_USER_CANCELLED || result == HRESULT_FROM_WIN32(ERROR_CANCELLED))
+    // If the user cancels while Windows is still counting, it does nothing and reports a success.
+    const bool isStopped = options.progress && options.progress->IsCancelled();
+    if (isStopped || wasAborted || result == COPYENGINE_E_USER_CANCELLED ||
+        result == HRESULT_FROM_WIN32(ERROR_CANCELLED))
     {
         outcome.wasCancelled = true;
     }
@@ -103,6 +139,16 @@ std::optional<FileError> CheckRemovable(const std::vector<std::wstring>& paths)
                                : std::optional{FileError::FromWin32(ERROR_ACCESS_DENIED, *root)};
 }
 
+std::vector<TransferItem> ItemsFor(const std::vector<std::wstring>& paths, const std::wstring& folder)
+{
+    std::vector<TransferItem> items;
+    for (const std::wstring& path : paths)
+    {
+        items.push_back({path, folder, {}});
+    }
+    return items;
+}
+
 std::optional<FileError> ForEachItem(const std::vector<std::wstring>& paths,
                                      const std::function<HRESULT(IShellItem* item)>& add)
 {
@@ -116,6 +162,154 @@ std::optional<FileError> ForEachItem(const std::vector<std::wstring>& paths,
         THROW_IF_FAILED(add(item.get()));
     }
     return std::nullopt;
+}
+
+// Copies or moves entries to different places.
+FileOperationOutcome Run(WindowsDialogs dialogs, const Options& options, TransferKind kind,
+                         const std::vector<TransferItem>& items)
+{
+    return Run(dialogs, options, [&](IFileOperation& operation) -> std::optional<FileError> {
+        std::vector<std::wstring> sources;
+        std::ranges::transform(items, std::back_inserter(sources), &TransferItem::source);
+        const auto entries = FindShellItems(sources);
+        if (!entries.HasValue())
+        {
+            return entries.Error();
+        }
+        std::map<std::wstring, wil::com_ptr<IShellItem>, PathLess> folders;
+        for (size_t index = 0; index < items.size(); ++index)
+        {
+            auto& folder = folders[items[index].folder];
+            if (!folder)
+            {
+                const auto found = FindShellItem(items[index].folder);
+                if (!found.HasValue())
+                {
+                    return found.Error();
+                }
+                folder = found.Value();
+            }
+            IShellItem* const entry = entries.Value()[index].get();
+            const PCWSTR name = items[index].newName.empty() ? nullptr : items[index].newName.c_str();
+            THROW_IF_FAILED(kind == TransferKind::Move
+                                ? operation.MoveItem(entry, folder.get(), name, nullptr)
+                                : operation.CopyItem(entry, folder.get(), name, nullptr));
+        }
+        return std::nullopt;
+    });
+}
+
+// Adds what a further part of the same operation did.
+void Append(FileOperationOutcome& outcome, FileOperationOutcome part)
+{
+    std::ranges::move(part.created, std::back_inserter(outcome.created));
+    std::ranges::move(part.undo, std::back_inserter(outcome.undo));
+    outcome.wasCancelled = part.wasCancelled;
+    outcome.error = std::move(part.error);
+}
+
+// Moves the entries that the user wants to keep twice or to replace to where they belong. Those to skip are
+// not part of the operation at all.
+std::vector<TransferItem> Decide(TransferPlan& plan, const std::vector<ClashChoice>& choices)
+{
+    FAIL_FAST_IF(choices.size() != plan.clashes.size());
+    std::set<std::wstring, PathLess> taken;
+    for (const TransferItem& item : plan.items)
+    {
+        taken.insert(JoinPath(item.folder, NameIn(item.source)));
+    }
+    std::vector<TransferItem> replacing;
+    for (size_t index = 0; index < choices.size(); ++index)
+    {
+        const NameClash& clash = plan.clashes[index];
+        const std::wstring& target = clash.existing.path;
+        const std::wstring name = NameIn(target);
+        const std::wstring folder = target.substr(0, target.size() - name.size());
+        if (choices[index] == ClashChoice::KeepBoth)
+        {
+            std::wstring free = FindFreeName(folder, name, clash.incoming.isFolder, taken);
+            taken.insert(JoinPath(folder, free));
+            plan.items.push_back({clash.incoming.path, folder, std::move(free)});
+        }
+        else if (choices[index] == ClashChoice::Replace)
+        {
+            FAIL_FAST_IF(!clash.canReplace);
+            replacing.push_back({clash.incoming.path, folder, {}});
+        }
+    }
+    return replacing;
+}
+
+FileOperationOutcome Perform(WindowsDialogs dialogs, TransferKind kind, TransferPlan plan,
+                             const std::wstring& folder, const std::vector<ClashChoice>& choices,
+                             const std::shared_ptr<OperationControl>& control)
+{
+    uint64_t replacedBytes = 0;
+    for (size_t index = 0; index < choices.size(); ++index)
+    {
+        replacedBytes += choices[index] == ClashChoice::Replace ? plan.clashes[index].incoming.size : 0;
+    }
+    const std::vector<TransferItem> replacing = Decide(plan, choices);
+    const auto progress = Follow(control, 0, replacedBytes);
+    FileOperationOutcome outcome;
+    const auto isStopped = [&] { return outcome.error || outcome.wasCancelled; };
+    // If a name is in use by now, Windows asks.
+    if (!plan.items.empty())
+    {
+        outcome = Run(dialogs, {.flags = CopyFlags, .targetFolder = folder, .progress = progress}, kind,
+                      plan.items);
+    }
+    // On its own, because Windows can only replace without a question for a whole operation.
+    if (!isStopped() && !replacing.empty())
+    {
+        Append(outcome, Run(dialogs,
+                            {.flags = CopyFlags | FOF_NOCONFIRMATION,
+                             .targetFolder = folder,
+                             .progress = Follow(control, progress ? progress->AllBytes() : 0),
+                             .isReplacing = true},
+                            kind, replacing));
+    }
+    std::vector<TransferItem> emptied;
+    for (const TransferItem& merged : plan.merged)
+    {
+        if (!isStopped())
+        {
+            outcome.created.push_back(JoinPath(folder, NameIn(merged.source)));
+        }
+        if (kind == TransferKind::Move && ContainsNoFiles(merged.source))
+        {
+            emptied.push_back(merged);
+        }
+    }
+    // Windows then removes the empty folders that the moved files have left behind.
+    if (!isStopped() && !emptied.empty())
+    {
+        Append(outcome, Run(dialogs, {.flags = CopyFlags}, kind, emptied));
+    }
+    return outcome;
+}
+
+// Does nothing if the folder exists. A missing drive is an error later.
+std::optional<FileError> CreateMissing(WindowsDialogs dialogs, const std::wstring& folder)
+{
+    if (folder.empty() || IsRoot(folder) || PathExists(folder))
+    {
+        return std::nullopt;
+    }
+    const std::wstring name = NameIn(folder);
+    const std::wstring parent = folder.substr(0, folder.size() - name.size() - 1);
+    if (auto error = CreateMissing(dialogs, parent.ends_with(L':') ? parent + L'\\' : parent))
+    {
+        return error;
+    }
+    return Run(dialogs, {.flags = FOF_ALLOWUNDO},
+               [&](IFileOperation& operation) {
+                   return ForEachItem({parent + L'\\'}, [&](IShellItem* target) {
+                       return operation.NewItem(target, FILE_ATTRIBUTE_DIRECTORY, name.c_str(), nullptr,
+                                                nullptr);
+                   });
+               })
+        .error;
 }
 
 // Fills a file that was just created and is still empty.
@@ -160,51 +354,67 @@ FileOperationService::FileOperationService(ShellThread& thread, WindowsDialogs d
 }
 
 void FileOperationService::Copy(std::vector<std::wstring> paths, std::wstring folder, NameConflict conflict,
-                                Completion completed)
+                                Completion completed, std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
-        const DWORD flags =
-            conflict == NameConflict::KeepBoth ? CopyFlags | FOF_RENAMEONCOLLISION : CopyFlags;
-        completed(Run(dialogs, {flags, folder}, [&](IFileOperation& operation) -> std::optional<FileError> {
-            if (auto error = CheckTarget(paths, folder))
-            {
-                return error;
-            }
-            const auto target = FindShellItem(folder);
-            if (!target.HasValue())
-            {
-                return target.Error();
-            }
-            return ForEachItem(paths, [&](IShellItem* item) {
-                return operation.CopyItem(item, target.Value().get(), nullptr, nullptr);
-            });
-        }));
+    m_thread.Post([=, this] {
+        if (conflict == NameConflict::Ask)
+        {
+            Transfer(TransferKind::Copy, paths, folder, completed, control);
+            return;
+        }
+        completed(Run(
+            m_dialogs,
+            {.flags = CopyFlags | FOF_RENAMEONCOLLISION, .targetFolder = folder, .progress = Follow(control)},
+            TransferKind::Copy, ItemsFor(paths, folder)));
     });
 }
 
-void FileOperationService::Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed)
+void FileOperationService::Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed,
+                                std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
-        completed(
-            Run(dialogs, {CopyFlags, folder}, [&](IFileOperation& operation) -> std::optional<FileError> {
-                if (auto error = CheckTarget(paths, folder))
-                {
-                    return error;
-                }
-                if (auto error = CheckRemovable(paths))
-                {
-                    return error;
-                }
-                const auto target = FindShellItem(folder);
-                if (!target.HasValue())
-                {
-                    return target.Error();
-                }
-                return ForEachItem(paths, [&](IShellItem* item) {
-                    return operation.MoveItem(item, target.Value().get(), nullptr, nullptr);
-                });
-            }));
+    m_thread.Post([=, this] {
+        if (auto error = CheckRemovable(paths))
+        {
+            completed({.error = std::move(error)});
+            return;
+        }
+        Transfer(TransferKind::Move, paths, folder, completed, control);
     });
+}
+
+void FileOperationService::Transfer(TransferKind kind, std::vector<std::wstring> paths, std::wstring folder,
+                                    Completion completed, std::shared_ptr<OperationControl> control)
+{
+    if (auto error = CheckTarget(paths, folder))
+    {
+        completed({.error = std::move(error)});
+        return;
+    }
+    if (!control)
+    {
+        completed(
+            Run(m_dialogs, {.flags = CopyFlags, .targetFolder = folder}, kind, ItemsFor(paths, folder)));
+        return;
+    }
+    auto plan = PlanTransfer(paths, folder);
+    if (!plan.HasValue())
+    {
+        completed({.error = plan.Error()});
+        return;
+    }
+    if (plan.Value().clashes.empty())
+    {
+        completed(Perform(m_dialogs, kind, std::move(plan).Value(), folder, {}, control));
+        return;
+    }
+    auto clashes = plan.Value().clashes;
+    control->Ask(std::move(clashes),
+                 [=, this, plan = std::move(plan).Value()](std::optional<std::vector<ClashChoice>> choices) {
+                     m_thread.Post([=, this, choices = std::move(choices)] {
+                         completed(choices ? Perform(m_dialogs, kind, plan, folder, *choices, control)
+                                           : FileOperationOutcome{.wasCancelled = true});
+                     });
+                 });
 }
 
 void FileOperationService::Rename(std::vector<Renaming> renamings, Completion completed)
@@ -334,56 +544,75 @@ void FileOperationService::CreateLinks(std::wstring folder, std::vector<NewLink>
     });
 }
 
-void FileOperationService::Recycle(std::vector<std::wstring> paths, Completion completed)
+void FileOperationService::Recycle(std::vector<std::wstring> paths, Completion completed,
+                                   std::shared_ptr<OperationControl> control)
 {
     m_thread.Post([=, dialogs = m_dialogs] {
-        completed(Run(dialogs, {RecycleFlags}, [&](IFileOperation& operation) {
-            const auto error = CheckRemovable(paths);
-            return error ? error : ForEachItem(paths, [&](IShellItem* item) {
-                return operation.DeleteItem(item, nullptr);
-            });
-        }));
+        completed(Run(dialogs, {.flags = RecycleFlags, .progress = Follow(control)},
+                      [&](IFileOperation& operation) {
+                          const auto error = CheckRemovable(paths);
+                          return error ? error : ForEachItem(paths, [&](IShellItem* item) {
+                              return operation.DeleteItem(item, nullptr);
+                          });
+                      }));
     });
 }
 
-void FileOperationService::DeletePermanently(std::vector<std::wstring> paths, Completion completed)
+void FileOperationService::DeletePermanently(std::vector<std::wstring> paths, Completion completed,
+                                             std::shared_ptr<OperationControl> control)
 {
     m_thread.Post([=, dialogs = m_dialogs] {
-        completed(Run(dialogs, {FOF_NOCONFIRMATION, {}, true}, [&](IFileOperation& operation) {
-            const auto error = CheckRemovable(paths);
-            return error ? error : ForEachItem(paths, [&](IShellItem* item) {
-                return operation.DeleteItem(item, nullptr);
-            });
-        }));
+        completed(Run(
+            dialogs,
+            {.flags = FOF_NOCONFIRMATION, .isPermanentDeletionAllowed = true, .progress = Follow(control)},
+            [&](IFileOperation& operation) {
+                const auto error = CheckRemovable(paths);
+                return error ? error : ForEachItem(paths, [&](IShellItem* item) {
+                    return operation.DeleteItem(item, nullptr);
+                });
+            }));
     });
 }
 
-void FileOperationService::Undo(std::vector<UndoStep> steps, Completion completed)
+void FileOperationService::Undo(std::vector<UndoStep> steps, Completion completed,
+                                std::shared_ptr<OperationControl> control)
 {
     m_thread.Post([=, dialogs = m_dialogs] {
-        completed(Run(dialogs, {RecycleFlags & ~FOF_NOCONFIRMATION}, [&](IFileOperation& operation) {
-            for (const UndoStep& step : steps)
+        for (const UndoStep& step : steps)
+        {
+            if (step.kind == UndoStep::Kind::MoveBack)
             {
-                const auto item = FindShellItem(step.path);
-                if (!item.HasValue())
+                if (auto error = CreateMissing(dialogs, step.folder))
                 {
-                    return std::optional{item.Error()};
+                    completed({.error = std::move(error)});
+                    return;
                 }
-                if (step.kind == UndoStep::Kind::Recycle)
-                {
-                    THROW_IF_FAILED(operation.DeleteItem(item.Value().get(), nullptr));
-                    continue;
-                }
-                const auto folder = FindShellItem(step.folder);
-                if (!folder.HasValue())
-                {
-                    return std::optional{folder.Error()};
-                }
-                THROW_IF_FAILED(
-                    operation.MoveItem(item.Value().get(), folder.Value().get(), step.name.c_str(), nullptr));
             }
-            return std::optional<FileError>{};
-        }));
+        }
+        completed(Run(dialogs, {.flags = RecycleFlags & ~FOF_NOCONFIRMATION, .progress = Follow(control)},
+                      [&](IFileOperation& operation) {
+                          for (const UndoStep& step : steps)
+                          {
+                              const auto item = FindShellItem(step.path);
+                              if (!item.HasValue())
+                              {
+                                  return std::optional{item.Error()};
+                              }
+                              if (step.kind == UndoStep::Kind::Recycle)
+                              {
+                                  THROW_IF_FAILED(operation.DeleteItem(item.Value().get(), nullptr));
+                                  continue;
+                              }
+                              const auto folder = FindShellItem(step.folder);
+                              if (!folder.HasValue())
+                              {
+                                  return std::optional{folder.Error()};
+                              }
+                              THROW_IF_FAILED(operation.MoveItem(item.Value().get(), folder.Value().get(),
+                                                                 step.name.c_str(), nullptr));
+                          }
+                          return std::optional<FileError>{};
+                      }));
     });
 }
 

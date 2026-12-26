@@ -10,6 +10,8 @@ constexpr Texts Italian{
     .close = L"Chiudi",
     .cancel = L"Annulla",
     .cancelling = L"Annullamento…",
+    .pause = L"Pausa",
+    .resume = L"Riprendi",
     .errorOccurred = L"Si è verificato un errore ({0}).",
     .logFile = L"Registro: {0}",
     .logFailed = L"Impossibile scrivere il registro ({0}).",
