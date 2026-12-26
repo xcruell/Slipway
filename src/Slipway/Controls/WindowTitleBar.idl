@@ -1,0 +1,25 @@
+namespace Slipway
+{
+    // The bar at the top of the window. WindowFrame connects it to the window.
+    [default_interface]
+    runtimeclass WindowTitleBar : Microsoft.UI.Xaml.Controls.UserControl
+    {
+        WindowTitleBar();
+
+        String Title;
+        // Shown left of the title.
+        Microsoft.UI.Xaml.Media.ImageSource Logo;
+        Boolean IsTitleVisible;
+        // The space in front of the middle.
+        Double TitleWidth;
+        Boolean IsWindowMaximized;
+        // Fills the middle, and is usable like ordinary content.
+        Microsoft.UI.Xaml.FrameworkElement Center;
+        // Shown left of the window buttons and usable like ordinary content.
+        Microsoft.UI.Xaml.FrameworkElement Tools;
+
+        Microsoft.UI.Xaml.Controls.Button MinimizeButton { get; };
+        Microsoft.UI.Xaml.Controls.Button MaximizeButton { get; };
+        Microsoft.UI.Xaml.Controls.Button CloseButton { get; };
+    }
+}

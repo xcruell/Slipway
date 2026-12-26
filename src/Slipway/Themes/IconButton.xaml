@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Buttons that show only an icon. The whole button reacts, only the rounded inner plate is painted.
+    Padding is the distance between both. Background and BorderBrush are the colors of plate and glyph while the pointer is over the button.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Colors.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slipway/Themes/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="IconButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
+        <Setter Property="Background" Value="{ThemeResource SurfaceHover}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextPrimary}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Plate.Opacity" Value="1" />
+                                        <Setter Target="Glyph.Foreground" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Opacity" Value="{StaticResource DisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Plate.Opacity" Value="0.8" />
+                                        <Setter Target="Glyph.Foreground" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border
+                            x:Name="Plate"
+                            Margin="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            Opacity="0"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentPresenter
+                            x:Name="Glyph"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Minimize and maximize. -->
+    <Style x:Key="CaptionButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Setter Property="Width" Value="{StaticResource CaptionButtonWidth}" />
+        <Setter Property="Height" Value="{StaticResource TitleBarHeight}" />
+        <Setter Property="Padding" Value="{StaticResource CaptionButtonInset}" />
+        <Setter Property="FocusVisualMargin" Value="{StaticResource CaptionButtonInset}" />
+    </Style>
+
+    <Style x:Key="ToolbarButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Setter Property="Width" Value="{StaticResource ToolbarButtonSize}" />
+        <Setter Property="Height" Value="{StaticResource ToolbarButtonSize}" />
+        <Setter Property="Padding" Value="{StaticResource ToolbarButtonInset}" />
+    </Style>
+
+    <!-- An option that is on or off. -->
+    <Style x:Key="ToolbarToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Width" Value="{StaticResource ToolbarButtonSize}" />
+        <Setter Property="Height" Value="{StaticResource ToolbarButtonSize}" />
+        <Setter Property="Padding" Value="{StaticResource ToolbarButtonInset}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckedPlate.Opacity" Value="1" />
+                                        <Setter Target="Glyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckedPlate.Opacity" Value="0.8" />
+                                        <Setter Target="Glyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckedPlate.Opacity" Value="0.6" />
+                                        <Setter Target="Glyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border
+                            x:Name="HoverPlate"
+                            Margin="{TemplateBinding Padding}"
+                            Background="{ThemeResource SurfaceHover}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0" />
+                        <Border
+                            x:Name="CheckedPlate"
+                            Margin="{TemplateBinding Padding}"
+                            Background="{ThemeResource Selection}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            x:Name="Glyph"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Opacity="{StaticResource DisabledOpacity}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AddressButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Setter Property="Width" Value="{StaticResource AddressButtonWidth}" />
+        <Setter Property="Height" Value="{StaticResource AddressButtonHeight}" />
+        <Setter Property="Padding" Value="{StaticResource AddressButtonInset}" />
+    </Style>
+
+    <!-- A folder in the address, with its name as text. -->
+    <Style x:Key="CrumbStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Setter Property="Height" Value="{StaticResource AddressButtonHeight}" />
+        <Setter Property="Padding" Value="{StaticResource CrumbInset}" />
+    </Style>
+
+    <Style x:Key="CrumbTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="Margin" Value="{StaticResource CrumbTextMargin}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="CrumbSeparatorStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+        <!-- A click on it belongs to the address behind. -->
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <Style x:Key="TabCloseButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Setter Property="Width" Value="{StaticResource TabCloseButtonSize}" />
+        <Setter Property="Height" Value="{StaticResource TabCloseButtonSize}" />
+        <Setter Property="Padding" Value="{StaticResource TabCloseButtonInset}" />
+    </Style>
+
+    <Style x:Key="CloseButtonStyle" BasedOn="{StaticResource CaptionButtonStyle}" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource Danger}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource OnDanger}" />
+    </Style>
+</ResourceDictionary>

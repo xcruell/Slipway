@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compiled into every program that imports it. Its XAML lies below ms-appx:///Slipway/ there. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <SlipwayRoot>$(MSBuildThisFileDirectory)</SlipwayRoot>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(SlipwayRoot);$(GeneratedFilesDir)Slipway;$(GeneratedFilesDir)Slipway\Controls;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Page Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml"><Link>Slipway\Controls\Slipway.WindowTitleBar.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Colors.xaml"><Link>Slipway\Themes\Colors.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\IconButton.xaml"><Link>Slipway\Themes\IconButton.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Metrics.xaml"><Link>Slipway\Themes\Metrics.xaml</Link></Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="$(SlipwayRoot)Controls\CenteredPanel.idl" />
+    <Midl Include="$(SlipwayRoot)Controls\WindowTitleBar.idl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(SlipwayRoot)Controls\CenteredPanel.h"><DependentUpon>$(SlipwayRoot)Controls\CenteredPanel.idl</DependentUpon></ClInclude>
+    <ClInclude Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml.h"><DependentUpon>$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml</DependentUpon></ClInclude>
+    <ClCompile Include="$(SlipwayRoot)Controls\CenteredPanel.cpp"><DependentUpon>$(SlipwayRoot)Controls\CenteredPanel.idl</DependentUpon></ClCompile>
+    <ClCompile Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml.cpp"><DependentUpon>$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml</DependentUpon></ClCompile>
+  </ItemGroup>
+</Project>

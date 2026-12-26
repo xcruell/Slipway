@@ -1,0 +1,9 @@
+# IDEs
+.idea/
+.vs/
+.vscode/
+*.user
+
+# NuGet packages and build output
+packages/
+build/
