@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Example.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:slipway="using:Slipway"
+    Title="Slipway Example">
+    <Grid
+        x:Name="WindowSurface"
+        Background="{ThemeResource Window}"
+        KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <!-- Belongs to slipway::DesktopGlass. -->
+        <Canvas
+            x:Name="DesktopLayer"
+            Grid.RowSpan="2"
+            IsHitTestVisible="False"
+            Visibility="Collapsed" />
+        <Border
+            Grid.RowSpan="2"
+            Background="{ThemeResource WindowGlow}"
+            IsHitTestVisible="False" />
+        <slipway:WindowTitleBar x:Name="TitleBarView" Title="Slipway Example">
+            <slipway:WindowTitleBar.Tools>
+                <Button x:Name="SettingsButton" Style="{StaticResource ToolbarButtonStyle}" />
+            </slipway:WindowTitleBar.Tools>
+        </slipway:WindowTitleBar>
+        <Border
+            x:Name="PaneSurface"
+            Grid.Row="1"
+            Margin="12,6,12,12"
+            Background="{ThemeResource Pane}"
+            CornerRadius="{StaticResource SurfaceRadius}" />
+        <Border
+            Grid.RowSpan="2"
+            Background="{ThemeResource CornerGlow}"
+            IsHitTestVisible="False" />
+        <Border x:Name="ImageLayer" IsHitTestVisible="False" />
+        <Border x:Name="PageHost" Grid.Row="1" Margin="12,6,12,12" />
+    </Grid>
+</Window>

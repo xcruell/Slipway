@@ -1,0 +1,8 @@
+namespace Slipway
+{
+    // A page that is divided into topics, such as the settings.
+    [default_interface]
+    runtimeclass TopicsPage : Microsoft.UI.Xaml.Controls.UserControl
+    {
+    }
+}

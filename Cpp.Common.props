@@ -22,7 +22,7 @@
     <Link>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
       <!-- Windows libraries that every program needs. -->
-      <AdditionalDependencies>dwmapi.lib;ole32.lib;runtimeobject.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;CoreMessaging.lib;dwmapi.lib;dxguid.lib;gdi32.lib;ole32.lib;runtimeobject.lib;shell32.lib;shlwapi.lib;user32.lib;windowscodecs.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">

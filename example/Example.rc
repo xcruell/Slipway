@@ -1,0 +1,2 @@
+// Windows shows the first icon for the program. WindowFrame uses it as well.
+1 ICON "..\\assets\\icons\\app\\slipway.ico"

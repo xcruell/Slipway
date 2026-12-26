@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Slipway.AppearanceView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="{StaticResource SettingsCardSpacing}">
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <ToggleButton x:Name="ThemeHeading" Style="{StaticResource SettingsSectionStyle}" />
+                <StackPanel x:Name="ThemeContent" Margin="{StaticResource SettingsContentMargin}">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel x:Name="ThemeChoices" Orientation="Horizontal" />
+                        <Button
+                            x:Name="GlassHintButton"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource ToolbarButtonStyle}">
+                            <Image
+                                x:Name="GlassHintIcon"
+                                Width="{StaticResource ToolbarIconSize}"
+                                Height="{StaticResource ToolbarIconSize}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel x:Name="GlassOptions" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <ToggleButton x:Name="StyleHeading" Style="{StaticResource SettingsSectionStyle}" />
+                <StackPanel x:Name="StyleContent" Margin="{StaticResource SettingsContentMargin}">
+                    <VariableSizedWrapGrid
+                        x:Name="StyleChoices"
+                        ItemHeight="{StaticResource StyleChoiceHeight}"
+                        MaximumRowsOrColumns="7"
+                        Orientation="Horizontal" />
+                    <StackPanel x:Name="CustomColorsPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="CustomColorsHint" Style="{StaticResource SettingsTextStyle}" />
+                        <VariableSizedWrapGrid x:Name="ColorButtons" MaximumRowsOrColumns="2" Orientation="Horizontal" />
+                        <!-- Has colors of its own, because the picked ones may be unreadable. -->
+                        <Border
+                            x:Name="ContrastWarning"
+                            Margin="{StaticResource SettingsTextMargin}"
+                            Padding="{StaticResource NoticePadding}"
+                            Background="{ThemeResource Danger}"
+                            CornerRadius="{StaticResource ControlRadius}">
+                            <TextBlock
+                                x:Name="ContrastWarningText"
+                                AutomationProperties.LiveSetting="Polite"
+                                FontFamily="{StaticResource AppFont}"
+                                FontSize="{StaticResource BodyFontSize}"
+                                Foreground="{ThemeResource OnDanger}"
+                                TextWrapping="Wrap" />
+                        </Border>
+                        <Button
+                            x:Name="ResetColorsButton"
+                            Margin="{StaticResource SettingsTextMargin}"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource DialogButtonStyle}" />
+                    </StackPanel>
+                    <Border x:Name="RandomStyleHost" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <ToggleButton x:Name="ModeHeading" Style="{StaticResource SettingsSectionStyle}" />
+                <StackPanel
+                    x:Name="AppearanceChoices"
+                    Margin="{StaticResource SettingsContentMargin}"
+                    Orientation="Horizontal" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <ToggleButton x:Name="ImageHeading" Style="{StaticResource SettingsSectionStyle}" />
+                <StackPanel x:Name="ImageContent" Margin="{StaticResource SettingsContentMargin}">
+                    <TextBlock
+                        x:Name="ImageText"
+                        AutomationProperties.LiveSetting="Polite"
+                        Style="{StaticResource SettingsTextStyle}" />
+                    <VariableSizedWrapGrid
+                        x:Name="ShippedImages"
+                        MaximumRowsOrColumns="4"
+                        Orientation="Horizontal" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarTextSpacing}">
+                        <Button
+                            x:Name="ChooseImageButton"
+                            Margin="{StaticResource SettingRowMargin}"
+                            Style="{StaticResource DialogButtonStyle}" />
+                        <Button
+                            x:Name="RemoveImageButton"
+                            Margin="{StaticResource SettingRowMargin}"
+                            Style="{StaticResource DialogButtonStyle}" />
+                    </StackPanel>
+                    <StackPanel x:Name="ImageOptions" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

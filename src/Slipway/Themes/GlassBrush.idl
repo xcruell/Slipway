@@ -1,0 +1,9 @@
+namespace Slipway
+{
+    // Shows what lies behind an element of the window through glass, or a plain color.
+    [default_interface]
+    runtimeclass GlassBrush : Microsoft.UI.Xaml.Media.XamlCompositionBrushBase
+    {
+        GlassBrush();
+    }
+}

@@ -1,0 +1,93 @@
+#include "pch.h"
+#include "Pages/Pages.h"
+
+#include "Slipway/Controls/CommandButton.h"
+#include "Slipway/Controls/CommandMenu.h"
+#include "Slipway/Controls/SettingsCard.h"
+#include "Slipway/Themes/ThemeResource.h"
+
+using winrt::Windows::System::VirtualKey;
+using winrt::Windows::System::VirtualKeyModifiers;
+
+namespace example
+{
+
+using namespace winrt::Microsoft::UI::Xaml;
+using namespace winrt::Microsoft::UI::Xaml::Controls;
+
+namespace
+{
+
+slipway::Command CreateCommand(const wchar_t* name, slipway::IconName icon, VirtualKey key,
+                               TextBlock const& result, bool isAvailable = true)
+{
+    return {.name = name,
+            .shortcut = slipway::Shortcut{key, VirtualKeyModifiers::Control},
+            .canExecute = [isAvailable] { return isAvailable; },
+            .execute = [result, name] { result.Text(std::format(L"Chosen: {}", name)); },
+            .isChecked = [] { return false; },
+            .icon = icon};
+}
+
+slipway::Command CreateOption(const wchar_t* name, const std::shared_ptr<std::wstring>& active)
+{
+    return {.name = name,
+            .canExecute = [] { return true; },
+            .execute = [name, active] { *active = name; },
+            .isChecked = [name, active] { return *active == name; }};
+}
+
+} // namespace
+
+void ShowMenus(Panel const& page, Services& services)
+{
+    const auto card = slipway::AddCard(page, services.sections, L"Commands and menus", L"example.menus");
+    const auto result = slipway::AddHint(
+        card, L"A command has a name, an icon and a shortcut. Buttons and menus are made of it.");
+    const std::vector commands{CreateCommand(L"Cut", Icon::Cut, VirtualKey::X, result),
+                               CreateCommand(L"Copy", Icon::Copy, VirtualKey::C, result),
+                               CreateCommand(L"Paste", Icon::Paste, VirtualKey::V, result, false)};
+    StackPanel bar;
+    bar.Orientation(Orientation::Horizontal);
+    for (const slipway::Command& command : commands)
+    {
+        Button button;
+        button.Style(slipway::ThemeResource<Style>(L"ToolbarButtonStyle"));
+        slipway::ConnectCommandButton(button, command, services.icons, services.errors)();
+        bar.Children().Append(button);
+    }
+    card.Children().Append(bar);
+
+    const auto showMenu = [&services, commands, result, active = std::make_shared<std::wstring>(L"By name")](
+                              FrameworkElement const& owner,
+                              std::optional<winrt::Windows::Foundation::Point> position) {
+        slipway::CommandMenu menu{services.icons, services.errors};
+        menu.AddQuickActions(commands);
+        menu.AddSeparator();
+        menu.Add(CreateCommand(L"Undo", Icon::Undo, VirtualKey::Z, result));
+        menu.AddOptions(L"Sort", Icon::Files,
+                        {{CreateOption(L"By name", active), CreateOption(L"By size", active)}});
+        menu.Show(owner, position);
+    };
+    const auto open = slipway::AddButton(card, L"Open a menu", services.errors, [] {});
+    open.Click([&services, showMenu, weakButton = winrt::make_weak(open)](auto&&, auto&&) {
+        services.errors.Guard(L"Menu", [&] {
+            if (const auto button = weakButton.get())
+            {
+                showMenu(button, std::nullopt);
+            }
+        });
+    });
+    card.Background(Media::SolidColorBrush{winrt::Microsoft::UI::Colors::Transparent()});
+    card.RightTapped(
+        [&services, showMenu](auto const& sender, Input::RightTappedRoutedEventArgs const& args) {
+            services.errors.Guard(L"Menu", [&] {
+                const auto element = sender.template as<FrameworkElement>();
+                showMenu(element, args.GetPosition(element));
+                args.Handled(true);
+            });
+        });
+    slipway::AddHint(card, L"A right click on this card opens it as well.");
+}
+
+} // namespace example

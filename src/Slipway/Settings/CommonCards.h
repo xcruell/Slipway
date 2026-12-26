@@ -1,0 +1,40 @@
+#pragma once
+
+#include "Slipway.Core/Platform/ProgramFolders.h"
+#include "Slipway/Composition/UserSettings.h"
+#include "Slipway/Controls/CollapsibleSections.h"
+#include "Slipway/Controls/WheelScrolling.h"
+#include "Slipway/Controls/Slipway.TopicsPage.xaml.h"
+#include "Slipway/Themes/IconProvider.h"
+#include "Slipway/Updates/UpdateViewModel.h"
+
+namespace slipway
+{
+
+using TopicsPage = winrt::Slipway::implementation::TopicsPage;
+
+// changed runs after the user has chosen another language.
+void AddLanguageCard(TopicsPage& page, CollapsibleSections& sections, UserSettings& settings,
+                     ErrorReporter& errors, std::function<void()> changed);
+
+void AddScrollingCard(TopicsPage& page, CollapsibleSections& sections, WheelScrolling& scrolling,
+                      ErrorReporter& errors);
+
+struct AboutProgram
+{
+    ProgramIdentity program;
+    std::wstring version;
+    const wchar_t* author;
+    IconName logo;
+    // Whose icons and other works the program contains.
+    const wchar_t* credits;
+    std::function<void()> openLicenses;
+};
+void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutProgram& about,
+                  IconProvider& icons, ErrorReporter& errors);
+
+// closeProgram runs when a new version waits for this one to end.
+void AddUpdateCard(TopicsPage& page, CollapsibleSections& sections, UpdateViewModel& updates,
+                   ErrorReporter& errors, std::function<void()> closeProgram);
+
+} // namespace slipway

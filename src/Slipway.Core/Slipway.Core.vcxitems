@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The part of Slipway without a user interface. Compiled into every program that imports it. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)**\*.h" />
+    <!-- In a folder of their own, because a program may have files with the same name. -->
+    <ClCompile Include="$(MSBuildThisFileDirectory)**\*.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ObjectFileName>$(IntDir)Slipway.Core\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+</Project>

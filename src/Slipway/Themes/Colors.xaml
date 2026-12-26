@@ -1,42 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Colors by meaning. Fixed values until ThemeService moves here. -->
+<!--
+    Colors by meaning. Views use only these names, never color values.
+    ThemeService fills the brushes of "Default" (dark) and "Light" with the chosen style from ColorStyles.cpp,
+    changed by the theme from WindowThemes.cpp.
+-->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:slipway="using:Slipway">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="WindowBackground" Color="#0F1720" />
-            <SolidColorBrush x:Key="Window" Color="#0F1720" />
-            <SolidColorBrush x:Key="Pane" Color="#16212B" />
-            <SolidColorBrush x:Key="Card" Color="#0E151C" />
-            <SolidColorBrush x:Key="Popup" Color="#16212B" />
-            <SolidColorBrush x:Key="Surface" Color="#1B2733" />
-            <SolidColorBrush x:Key="SurfaceHover" Color="#223244" />
-            <SolidColorBrush x:Key="TextPrimary" Color="#EAF1F8" />
-            <SolidColorBrush x:Key="TextSecondary" Color="#9FB2C4" />
-            <SolidColorBrush x:Key="Danger" Color="#F0627A" />
-            <SolidColorBrush x:Key="OnDanger" Color="#1A0508" />
-            <SolidColorBrush x:Key="Selection" Color="#1F4468" />
-            <SolidColorBrush x:Key="Accent" Color="#3A9BF5" />
-            <SolidColorBrush x:Key="Track" Color="#2A3A4A" />
-            <SolidColorBrush x:Key="PreviewPlate" Color="#2A3A4A" />
+            <SolidColorBrush x:Key="WindowBackground" />
+            <!-- Behind everything. Transparent if the desktop shines through the window. -->
+            <SolidColorBrush x:Key="Window" />
+            <SolidColorBrush x:Key="Pane" />
+            <!-- These blur what lies behind them if the theme is clear. Otherwise they are ordinary colors. -->
+            <slipway:GlassBrush x:Key="DialogBackground" />
+            <slipway:GlassBrush x:Key="PopupGlass" />
+            <SolidColorBrush x:Key="Card" />
+            <SolidColorBrush x:Key="Popup" />
+            <SolidColorBrush x:Key="Surface" />
+            <SolidColorBrush x:Key="SurfaceHover" />
+            <SolidColorBrush x:Key="TextPrimary" />
+            <SolidColorBrush x:Key="TextSecondary" />
+            <SolidColorBrush x:Key="Danger" />
+            <SolidColorBrush x:Key="OnDanger" />
+            <SolidColorBrush x:Key="Selection" />
+            <SolidColorBrush x:Key="Accent" />
+            <SolidColorBrush x:Key="Track" />
+            <SolidColorBrush x:Key="PreviewPlate" />
+            <!-- A soft light in two corners of the window. -->
+            <RadialGradientBrush x:Key="WindowGlow" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="0.55" RadiusY="0.75" />
+            <RadialGradientBrush x:Key="CornerGlow" Center="1,1" GradientOrigin="1,1" RadiusX="0.5" RadiusY="0.7" />
+
+            <!-- Colors of the controls that come with WinUI. -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SurfaceHover" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="SurfaceHover" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackFill" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderOuterThumbBackground" ResourceKey="SurfaceHover" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="WindowBackground" Color="#EAF1F7" />
-            <SolidColorBrush x:Key="Window" Color="#EAF1F7" />
-            <SolidColorBrush x:Key="Pane" Color="#F7FAFC" />
-            <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="Popup" Color="#F7FAFC" />
-            <SolidColorBrush x:Key="Surface" Color="#EEF4F9" />
-            <SolidColorBrush x:Key="SurfaceHover" Color="#DDE9F3" />
-            <SolidColorBrush x:Key="TextPrimary" Color="#142433" />
-            <SolidColorBrush x:Key="TextSecondary" Color="#4A6074" />
-            <SolidColorBrush x:Key="Danger" Color="#C42B47" />
-            <SolidColorBrush x:Key="OnDanger" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="Selection" Color="#C5DFF8" />
-            <SolidColorBrush x:Key="Accent" Color="#1668B8" />
-            <SolidColorBrush x:Key="Track" Color="#C8D6E2" />
-            <SolidColorBrush x:Key="PreviewPlate" Color="#C8D6E2" />
+            <SolidColorBrush x:Key="WindowBackground" />
+            <!-- Behind everything. Transparent if the desktop shines through the window. -->
+            <SolidColorBrush x:Key="Window" />
+            <SolidColorBrush x:Key="Pane" />
+            <!-- These blur what lies behind them if the theme is clear. Otherwise they are ordinary colors. -->
+            <slipway:GlassBrush x:Key="DialogBackground" />
+            <slipway:GlassBrush x:Key="PopupGlass" />
+            <SolidColorBrush x:Key="Card" />
+            <SolidColorBrush x:Key="Popup" />
+            <SolidColorBrush x:Key="Surface" />
+            <SolidColorBrush x:Key="SurfaceHover" />
+            <SolidColorBrush x:Key="TextPrimary" />
+            <SolidColorBrush x:Key="TextSecondary" />
+            <SolidColorBrush x:Key="Danger" />
+            <SolidColorBrush x:Key="OnDanger" />
+            <SolidColorBrush x:Key="Selection" />
+            <SolidColorBrush x:Key="Accent" />
+            <SolidColorBrush x:Key="Track" />
+            <SolidColorBrush x:Key="PreviewPlate" />
+            <!-- A soft light in two corners of the window. -->
+            <RadialGradientBrush x:Key="WindowGlow" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="0.55" RadiusY="0.75" />
+            <RadialGradientBrush x:Key="CornerGlow" Center="1,1" GradientOrigin="1,1" RadiusX="0.5" RadiusY="0.7" />
+
+            <!-- Colors of the controls that come with WinUI. -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SurfaceHover" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Card" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="SurfaceHover" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackFill" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="Track" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="SliderOuterThumbBackground" ResourceKey="SurfaceHover" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="WindowBackground" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="Pane" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="Window" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="DialogBackground" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="Card" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="Popup" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PopupGlass" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="Surface" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="SurfaceHover" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="TextPrimary" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="TextSecondary" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="Danger" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="OnDanger" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="Selection" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="Accent" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="Track" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="PreviewPlate" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="WindowGlow" Color="Transparent" />
+            <SolidColorBrush x:Key="CornerGlow" Color="Transparent" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

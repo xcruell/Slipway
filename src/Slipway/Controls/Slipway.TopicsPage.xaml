@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Slipway.TopicsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.ColumnSpan="2" Padding="{StaticResource PageHeaderPadding}">
+            <TextBlock x:Name="PageHeading" Style="{StaticResource PageHeadingStyle}" />
+            <Button
+                x:Name="CloseButton"
+                HorizontalAlignment="Right"
+                Style="{StaticResource ToolbarButtonStyle}">
+                <PathIcon
+                    Width="{StaticResource CaptionGlyphSize}"
+                    Height="{StaticResource CaptionGlyphSize}"
+                    Data="M0.9,0 L5,4.1 L9.1,0 L10,0.9 L5.9,5 L10,9.1 L9.1,10 L5,5.9 L0.9,10 L0,9.1 L4.1,5 L0,0.9 Z" />
+            </Button>
+        </Grid>
+        <!-- AddTopic adds one button for each. -->
+        <ScrollView x:Name="TopicScroller" Grid.Row="1">
+            <StackPanel x:Name="Topics" Margin="{StaticResource SettingsTopicsMargin}" />
+        </ScrollView>
+        <ScrollView x:Name="PageScroller" Grid.Row="1" Grid.Column="1">
+            <Grid Margin="{StaticResource SettingsMargin}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition MaxWidth="{StaticResource SettingsWidth}" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="Page" Spacing="{StaticResource SettingsCardSpacing}" />
+            </Grid>
+        </ScrollView>
+    </Grid>
+</UserControl>

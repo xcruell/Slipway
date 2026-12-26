@@ -1,28 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compiled into every program that imports it. Its XAML lies below ms-appx:///Slipway/ there. -->
+<!-- The user interface of Slipway. Compiled into every program that imports it. Its XAML lies below
+     ms-appx:///Slipway/ there. Slipway.Core is needed as well. -->
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <SlipwayRoot>$(MSBuildThisFileDirectory)</SlipwayRoot>
+    <SlipwayAssets>$(MSBuildThisFileDirectory)..\..\assets\</SlipwayAssets>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SlipwayRoot);$(GeneratedFilesDir)Slipway;$(GeneratedFilesDir)Slipway\Controls;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Behind the folders of the program. Generated code looks for headers there. -->
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SlipwayRoot)..;$(SlipwayRoot);$(GeneratedFilesDir)Slipway;$(GeneratedFilesDir)Slipway\Controls;$(GeneratedFilesDir)Slipway\Settings</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <Page Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml"><Link>Slipway\Controls\Slipway.WindowTitleBar.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Settings\Slipway.AppearanceView.xaml"><Link>Slipway\Settings\Slipway.AppearanceView.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Controls\Slipway.TopicsPage.xaml"><Link>Slipway\Controls\Slipway.TopicsPage.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\All.xaml"><Link>Slipway\Themes\All.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Choice.xaml"><Link>Slipway\Themes\Choice.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Colors.xaml"><Link>Slipway\Themes\Colors.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Dialog.xaml"><Link>Slipway\Themes\Dialog.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\IconButton.xaml"><Link>Slipway\Themes\IconButton.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Menu.xaml"><Link>Slipway\Themes\Menu.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Metrics.xaml"><Link>Slipway\Themes\Metrics.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Pane.xaml"><Link>Slipway\Themes\Pane.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Section.xaml"><Link>Slipway\Themes\Section.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\Settings.xaml"><Link>Slipway\Themes\Settings.xaml</Link></Page>
   </ItemGroup>
   <ItemGroup>
-    <Midl Include="$(SlipwayRoot)Controls\CenteredPanel.idl" />
     <Midl Include="$(SlipwayRoot)Controls\WindowTitleBar.idl" />
+    <Midl Include="$(SlipwayRoot)Settings\AppearanceView.idl" />
+    <Midl Include="$(SlipwayRoot)Controls\TopicsPage.idl" />
+    <Midl Include="$(SlipwayRoot)Themes\GlassBrush.idl" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(SlipwayRoot)Controls\CenteredPanel.h"><DependentUpon>$(SlipwayRoot)Controls\CenteredPanel.idl</DependentUpon></ClInclude>
+    <!-- Headers and sources of the types above. -->
     <ClInclude Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml.h"><DependentUpon>$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml</DependentUpon></ClInclude>
-    <ClCompile Include="$(SlipwayRoot)Controls\CenteredPanel.cpp"><DependentUpon>$(SlipwayRoot)Controls\CenteredPanel.idl</DependentUpon></ClCompile>
+    <ClInclude Include="$(SlipwayRoot)Settings\Slipway.AppearanceView.xaml.h"><DependentUpon>$(SlipwayRoot)Settings\Slipway.AppearanceView.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="$(SlipwayRoot)Controls\Slipway.TopicsPage.xaml.h"><DependentUpon>$(SlipwayRoot)Controls\Slipway.TopicsPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="$(SlipwayRoot)Themes\GlassBrush.h"><DependentUpon>$(SlipwayRoot)Themes\GlassBrush.idl</DependentUpon></ClInclude>
     <ClCompile Include="$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml.cpp"><DependentUpon>$(SlipwayRoot)Controls\Slipway.WindowTitleBar.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="$(SlipwayRoot)Settings\Slipway.AppearanceView.xaml.cpp"><DependentUpon>$(SlipwayRoot)Settings\Slipway.AppearanceView.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="$(SlipwayRoot)Controls\Slipway.TopicsPage.xaml.cpp"><DependentUpon>$(SlipwayRoot)Controls\Slipway.TopicsPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="$(SlipwayRoot)Themes\GlassBrush.cpp"><DependentUpon>$(SlipwayRoot)Themes\GlassBrush.idl</DependentUpon></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- In a folder of their own, because a program may have files with the same name. -->
+    <ClCompile Include="$(SlipwayRoot)**\*.cpp" Exclude="@(ClCompile)"><ObjectFileName>$(IntDir)Slipway\</ObjectFileName></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The icons in Themes\Icons.h. A program copies the other ones that it needs. -->
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\copy.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\cut.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\delete.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\folder.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\info.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\more.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\open.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\paste.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\refresh.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\custom\undo.svg"><DestinationFolders>$(OutDir)icons\custom</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\add-circle.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\apps-list.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\arrow-sync.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\chat-multiple.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\checkmark-circle.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\dismiss-circle.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\document.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\document-folder.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\edit.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\history.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\image.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\link.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\options.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\paint-brush.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\settings.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\warning.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <!-- The program offers every image in this folder as a background. -->
+    <CopyFileToFolders Include="$(SlipwayAssets)backgrounds\*.jpg;$(SlipwayAssets)backgrounds\*.jpeg;$(SlipwayAssets)backgrounds\*.png"><DestinationFolders>$(OutDir)backgrounds</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\LICENSE-*.txt"><DestinationFolders>$(OutDir)licenses</DestinationFolders></CopyFileToFolders>
   </ItemGroup>
 </Project>

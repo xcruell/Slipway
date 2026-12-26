@@ -143,36 +143,6 @@
         </Setter>
     </Style>
 
-    <Style x:Key="AddressButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
-        <Setter Property="Width" Value="{StaticResource AddressButtonWidth}" />
-        <Setter Property="Height" Value="{StaticResource AddressButtonHeight}" />
-        <Setter Property="Padding" Value="{StaticResource AddressButtonInset}" />
-    </Style>
-
-    <!-- A folder in the address, with its name as text. -->
-    <Style x:Key="CrumbStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
-        <Setter Property="Height" Value="{StaticResource AddressButtonHeight}" />
-        <Setter Property="Padding" Value="{StaticResource CrumbInset}" />
-    </Style>
-
-    <Style x:Key="CrumbTextStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
-        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
-        <Setter Property="Margin" Value="{StaticResource CrumbTextMargin}" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        <Setter Property="TextWrapping" Value="NoWrap" />
-    </Style>
-
-    <Style x:Key="CrumbSeparatorStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
-        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
-        <!-- A click on it belongs to the address behind. -->
-        <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-
     <Style x:Key="TabCloseButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
         <Setter Property="Width" Value="{StaticResource TabCloseButtonSize}" />
         <Setter Property="Height" Value="{StaticResource TabCloseButtonSize}" />

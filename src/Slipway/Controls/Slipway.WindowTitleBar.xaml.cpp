@@ -4,6 +4,8 @@
 #include "Slipway.WindowTitleBar.g.cpp"
 #endif
 
+#include "Slipway.Core/Language/Language.h"
+
 namespace winrt::Slipway::implementation
 {
 
@@ -12,9 +14,9 @@ using namespace Microsoft::UI::Xaml;
 void WindowTitleBar::InitializeComponent()
 {
     WindowTitleBarT::InitializeComponent();
-    Automation::AutomationProperties::SetName(MinimizeButton(), L"Minimize");
-    Automation::AutomationProperties::SetName(MaximizeButton(), L"Maximize");
-    Automation::AutomationProperties::SetName(CloseButton(), L"Close");
+    Automation::AutomationProperties::SetName(MinimizeButton(), slipway::CurrentTexts().minimize());
+    Automation::AutomationProperties::SetName(MaximizeButton(), slipway::CurrentTexts().maximize());
+    Automation::AutomationProperties::SetName(CloseButton(), slipway::CurrentTexts().close());
 }
 
 hstring WindowTitleBar::Title()
@@ -87,7 +89,8 @@ void WindowTitleBar::IsWindowMaximized(bool value)
     m_isWindowMaximized = value;
     MaximizeGlyph().Visibility(value ? Visibility::Collapsed : Visibility::Visible);
     RestoreGlyph().Visibility(value ? Visibility::Visible : Visibility::Collapsed);
-    Automation::AutomationProperties::SetName(MaximizeButton(), value ? L"Restore" : L"Maximize");
+    Automation::AutomationProperties::SetName(MaximizeButton(), value ? slipway::CurrentTexts().restore()
+                                                                      : slipway::CurrentTexts().maximize());
 }
 
 } // namespace winrt::Slipway::implementation

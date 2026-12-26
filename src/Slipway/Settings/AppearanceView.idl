@@ -1,0 +1,8 @@
+namespace Slipway
+{
+    // Theme, colors, light or dark, and the background image.
+    [default_interface]
+    runtimeclass AppearanceView : Microsoft.UI.Xaml.Controls.UserControl
+    {
+    }
+}

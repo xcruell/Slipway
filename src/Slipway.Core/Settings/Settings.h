@@ -1,0 +1,68 @@
+#pragma once
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "Slipway.Core/Platform/Json.h"
+#include "Slipway.Core/Themes/CustomColors.h"
+
+namespace slipway
+{
+
+enum class Appearance
+{
+    // Like Windows.
+    System,
+    Light,
+    Dark,
+};
+
+// Where the background image is visible.
+enum class ImageArea
+{
+    Window,
+    // Only behind the files and pages, not behind the sidebar and the header.
+    Content,
+};
+
+// The settings that every program has. It keeps its own ones besides.
+struct Settings
+{
+    // For example "de-DE". Empty: like Windows.
+    std::wstring language;
+    // Empty: the standard style.
+    std::wstring colorStyle;
+    // Empty: the standard theme.
+    std::wstring theme;
+    // Every start takes another style, which then replaces colorStyle.
+    bool usesRandomColorStyle{};
+    Appearance appearance{Appearance::System};
+    // How fast the mouse wheel scrolls, 1 is normal. Empty: the standard speed.
+    std::optional<double> scrollSpeed;
+    // Ids of the sections of which only the heading is shown.
+    std::vector<std::wstring> collapsedSections;
+    // Ids of the opened ones among those that are closed at first.
+    std::vector<std::wstring> expandedSections;
+    // Empty: never changed.
+    std::optional<CustomColors> customDarkColors;
+    std::optional<CustomColors> customLightColors;
+    // The path of an image behind everything. Empty: none.
+    std::wstring backgroundImage;
+    ImageArea backgroundArea{ImageArea::Window};
+    // From 0 for invisible to 1. Empty: the standard.
+    std::optional<double> backgroundOpacity;
+    // How clear and how blurred glass is, compared to the standard. Empty: the standard.
+    std::optional<double> glassClarity;
+    std::optional<double> glassBlur;
+    // The part of the space that the left half of a split view gets. Empty: one half.
+    std::optional<double> splitShare;
+};
+
+// Entries that are missing or damaged leave the standard.
+void ReadSettings(ABI::Windows::Data::Json::IJsonObject* object, Settings& settings);
+void WriteSettings(ABI::Windows::Data::Json::IJsonObject* object, const Settings& settings);
+// Of the entries that WriteSettings leaves out while they are at their standard.
+[[nodiscard]] std::vector<const wchar_t*> OptionalSettingNames();
+
+} // namespace slipway

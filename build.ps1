@@ -1,4 +1,4 @@
-# Restores the NuGet packages and builds the sample program, and Slipway with it, for x64.
+# Restores the NuGet packages and builds the example, and Slipway with it, for x64.
 # Usage: powershell -ExecutionPolicy Bypass -File build.ps1 [-Configuration Release]
 param(
     [ValidateSet('Debug', 'Release')]
@@ -8,5 +8,5 @@ param(
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\scripts\VisualStudio.ps1"
 
-Invoke-MSBuild -Project "$PSScriptRoot\sample\Sample.vcxproj" -Configuration $Configuration
+Invoke-MSBuild -Project "$PSScriptRoot\example\Example.vcxproj" -Configuration $Configuration
 Write-Host "Build succeeded ($Configuration)." -ForegroundColor Green

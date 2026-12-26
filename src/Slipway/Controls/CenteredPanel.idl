@@ -1,9 +1,0 @@
-namespace Slipway
-{
-    // Shows its children on top of each other in the middle.
-    [default_interface]
-    runtimeclass CenteredPanel : Microsoft.UI.Xaml.Controls.Panel
-    {
-        CenteredPanel();
-    }
-}
