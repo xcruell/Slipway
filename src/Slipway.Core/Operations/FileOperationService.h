@@ -18,7 +18,7 @@ enum class NameConflict
 {
     // The control asks before anything changes. Without one, Windows asks.
     Ask,
-    // The new entry gets another name, such as "Text - Kopie.txt".
+    // The new entry gets another name, such as "Text - Copy.txt".
     KeepBoth,
 };
 
@@ -91,7 +91,8 @@ public:
               Completion completed, std::shared_ptr<OperationControl> control = {});
     void Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed,
               std::shared_ptr<OperationControl> control = {});
-    // All entries have to lie in the same folder. They get their names in this order.
+    // All entries have to lie in the same folder. They get their names in this order. One may appear a second
+    // time with its new path, so that entries can exchange their names.
     void Rename(std::vector<Renaming> renamings, Completion completed);
     // Chooses another name if this one is taken.
     void CreateFolder(std::wstring folder, std::wstring name, Completion completed);
@@ -101,6 +102,9 @@ public:
     void CreateLinks(std::wstring folder, std::vector<NewLink> links, Completion completed);
     void Recycle(std::vector<std::wstring> paths, Completion completed,
                  std::shared_ptr<OperationControl> control = {});
+    // At once, for other work on the same thread that has to tidy up. The program may be about to end, which
+    // discards what waits.
+    [[nodiscard]] FileOperationOutcome RecycleNow(const std::vector<std::wstring>& paths) const;
     // Without recycle bin and without a question. The user must have agreed before.
     void DeletePermanently(std::vector<std::wstring> paths, Completion completed,
                            std::shared_ptr<OperationControl> control = {});

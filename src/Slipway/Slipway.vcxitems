@@ -79,6 +79,7 @@
     <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\paint-brush.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\settings.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\fluent-color\warning.svg"><DestinationFolders>$(OutDir)icons\fluent-color</DestinationFolders></CopyFileToFolders>
+    <CopyFileToFolders Include="$(SlipwayAssets)icons\flags\*.svg"><DestinationFolders>$(OutDir)icons\flags</DestinationFolders></CopyFileToFolders>
     <!-- The program offers every image in this folder as a background. -->
     <CopyFileToFolders Include="$(SlipwayAssets)backgrounds\*.jpg;$(SlipwayAssets)backgrounds\*.jpeg;$(SlipwayAssets)backgrounds\*.png"><DestinationFolders>$(OutDir)backgrounds</DestinationFolders></CopyFileToFolders>
     <CopyFileToFolders Include="$(SlipwayAssets)icons\LICENSE-*.txt"><DestinationFolders>$(OutDir)licenses</DestinationFolders></CopyFileToFolders>

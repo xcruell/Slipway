@@ -28,6 +28,8 @@ constexpr Texts Portuguese{
     .intoItself = L"Uma pasta não cabe dentro de si mesma.",
     .diskFull = L"Não há espaço suficiente na unidade.",
     .damaged = L"O arquivo está danificado ou incompleto.",
+    .isProtected = L"O arquivo está protegido por senha.",
+    .isUnsupported = L"Este formato não é compatível.",
     .cancelled = L"A operação foi cancelada.",
     .noConnection = L"Não é possível acessar o GitHub. Há conexão com a Internet?",
     .unexpectedReply = L"O GitHub respondeu de forma inesperada. Tente novamente mais tarde.",

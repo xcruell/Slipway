@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Slipway.Core/Language/Language.h"
 #include "Slipway/Themes/Icons.h"
 
 namespace slipway
@@ -16,6 +17,7 @@ public:
     IconProvider& operator=(const IconProvider&) = delete;
 
     [[nodiscard]] ImageSource Get(IconName icon);
+    [[nodiscard]] ImageSource Flag(const Language& language);
 
 protected:
     // path as in IconName.

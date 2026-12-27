@@ -27,6 +27,8 @@ constexpr Texts Japanese{
     .intoItself = L"フォルダーをそれ自身の中に入れることはできません。",
     .diskFull = L"ドライブの空き領域が不足しています。",
     .damaged = L"ファイルが破損しているか、不完全です。",
+    .isProtected = L"このファイルはパスワードで保護されています。",
+    .isUnsupported = L"この形式には対応していません。",
     .cancelled = L"操作はキャンセルされました。",
     .noConnection = L"GitHub にアクセスできません。インターネットに接続していますか?",
     .unexpectedReply = L"GitHub から予期しない応答がありました。後でもう一度お試しください。",

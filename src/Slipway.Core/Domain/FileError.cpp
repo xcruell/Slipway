@@ -54,6 +54,10 @@ FileErrorKind KindOf(unsigned long code)
         return FileErrorKind::InvalidPath;
     case ERROR_FILE_CORRUPT:
         return FileErrorKind::Damaged;
+    case ERROR_FILE_ENCRYPTED:
+        return FileErrorKind::Protected;
+    case ERROR_UNSUPPORTED_COMPRESSION:
+        return FileErrorKind::Unsupported;
     case ERROR_CANCELLED:
         return FileErrorKind::Cancelled;
     case ERROR_WINHTTP_CANNOT_CONNECT:
@@ -137,6 +141,10 @@ std::wstring FileError::Message() const
         return texts.diskFull();
     case FileErrorKind::Damaged:
         return texts.damaged();
+    case FileErrorKind::Protected:
+        return texts.isProtected();
+    case FileErrorKind::Unsupported:
+        return texts.isUnsupported();
     case FileErrorKind::Cancelled:
         return texts.cancelled();
     case FileErrorKind::NoConnection:

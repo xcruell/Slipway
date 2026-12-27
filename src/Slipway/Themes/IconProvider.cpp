@@ -9,6 +9,11 @@ IconProvider::ImageSource IconProvider::Get(IconName icon)
     return Load(icon.path);
 }
 
+IconProvider::ImageSource IconProvider::Flag(const Language& language)
+{
+    return Load(std::format(L"flags/{}", language.tag));
+}
+
 IconProvider::ImageSource IconProvider::Load(const std::wstring& path)
 {
     const auto loaded = m_loaded.find(path);

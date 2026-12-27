@@ -221,6 +221,18 @@ SavedWindow WindowFrame::Position() const
     return ReadPosition(m_hwnd);
 }
 
+void WindowFrame::ComeToFront() const
+{
+    if (IsIconic(m_hwnd))
+    {
+        ShowWindow(m_hwnd, SW_RESTORE);
+    }
+    if (const auto window = m_window.get())
+    {
+        window.Activate();
+    }
+}
+
 void WindowFrame::Restore(const std::optional<SavedWindow>& position) const
 {
     if (position)

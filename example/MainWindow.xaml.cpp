@@ -241,8 +241,8 @@ void MainWindow::ShowSettings()
             m_services.icons, m_services.errors);
     });
     m_languageTopic = m_page->AddTopic(texts.language(), Icon::Language, [this] {
-        slipway::AddLanguageCard(*m_page, m_services.sections, m_services.settings, m_services.errors,
-                                 m_changeLanguage);
+        slipway::AddLanguageCard(*m_page, m_services.sections, m_services.settings, m_services.icons,
+                                 m_services.errors, m_changeLanguage);
     });
     m_page->AddTopic(texts.about(example::Identity.name).c_str(), Icon::Update, [this] {
         slipway::AddAboutCard(
@@ -251,7 +251,8 @@ void MainWindow::ShowSettings()
              .version = example::Version,
              .author = L"xcruell",
              .logo = Icon::Slipway,
-             .credits = L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified).",
+             .credits = L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified) and circle-flags "
+                        L"(MIT).",
              .openLicenses =
                  [] { example::OpenWithWindows((slipway::ProgramDirectory() / L"licenses").wstring()); }},
             m_services.icons, m_services.errors);

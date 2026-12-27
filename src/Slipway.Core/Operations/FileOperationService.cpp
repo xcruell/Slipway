@@ -205,6 +205,7 @@ void Append(FileOperationOutcome& outcome, FileOperationOutcome part)
     std::ranges::move(part.created, std::back_inserter(outcome.created));
     std::ranges::move(part.undo, std::back_inserter(outcome.undo));
     outcome.wasCancelled = part.wasCancelled;
+    outcome.needsPermanentDeletion = part.needsPermanentDeletion;
     outcome.error = std::move(part.error);
 }
 
@@ -339,11 +340,43 @@ std::optional<FileError> WriteLink(const std::wstring& path, IShellItem* item, c
     return FAILED(result) ? std::optional{FileError::FromHresult(result, path)} : std::nullopt;
 }
 
+// Windows looks for all entries before the operation begins. Those that only get their place during it need a
+// further one. resultOf returns where a change puts its entry.
+template <typename Change>
+std::vector<std::vector<Change>> SplitIntoRounds(const std::vector<Change>& changes,
+                                                 std::wstring (*resultOf)(const Change& change))
+{
+    std::vector<std::vector<Change>> rounds;
+    std::set<std::wstring, PathLess> results;
+    for (const Change& change : changes)
+    {
+        if (rounds.empty() || results.contains(change.path))
+        {
+            rounds.emplace_back();
+            results.clear();
+        }
+        rounds.back().push_back(change);
+        results.insert(resultOf(change));
+    }
+    return rounds;
+}
+
 std::optional<FileError> CheckName(const std::wstring& name)
 {
     return IsValidFileName(name)
                ? std::nullopt
                : std::optional{FileError{FileErrorKind::InvalidName, ERROR_INVALID_NAME, name}};
+}
+
+FileOperationOutcome RunRecycling(WindowsDialogs dialogs, const std::vector<std::wstring>& paths,
+                                  const std::shared_ptr<OperationControl>& control)
+{
+    return Run(dialogs, {.flags = RecycleFlags, .progress = Follow(control)}, [&](IFileOperation& operation) {
+        const auto error = CheckRemovable(paths);
+        return error ? error : ForEachItem(paths, [&](IShellItem* item) {
+            return operation.DeleteItem(item, nullptr);
+        });
+    });
 }
 
 } // namespace
@@ -422,28 +455,42 @@ void FileOperationService::Rename(std::vector<Renaming> renamings, Completion co
     m_thread.Post([=, dialogs = m_dialogs] {
         const std::wstring& first = renamings.front().path;
         const std::wstring folder = first.substr(0, first.rfind(L'\\'));
-        FileOperationOutcome outcome =
-            Run(dialogs, {FOF_ALLOWUNDO, folder}, [&](IFileOperation& operation) -> std::optional<FileError> {
-                for (const Renaming& renaming : renamings)
-                {
-                    if (auto error = CheckName(renaming.newName))
-                    {
-                        return error;
-                    }
-                    if (auto error = CheckRemovable({renaming.path}))
-                    {
-                        return error;
-                    }
-                    const auto item = FindShellItem(renaming.path);
-                    if (!item.HasValue())
-                    {
-                        return item.Error();
-                    }
-                    THROW_IF_FAILED(
-                        operation.RenameItem(item.Value().get(), renaming.newName.c_str(), nullptr));
-                }
-                return std::nullopt;
-            });
+        const auto rename = [&](const std::vector<Renaming>& round) {
+            return Run(dialogs, {FOF_ALLOWUNDO, folder},
+                       [&](IFileOperation& operation) -> std::optional<FileError> {
+                           for (const Renaming& renaming : round)
+                           {
+                               if (auto error = CheckName(renaming.newName))
+                               {
+                                   return error;
+                               }
+                               if (auto error = CheckRemovable({renaming.path}))
+                               {
+                                   return error;
+                               }
+                               const auto item = FindShellItem(renaming.path);
+                               if (!item.HasValue())
+                               {
+                                   return item.Error();
+                               }
+                               THROW_IF_FAILED(operation.RenameItem(item.Value().get(),
+                                                                    renaming.newName.c_str(), nullptr));
+                           }
+                           return std::nullopt;
+                       });
+        };
+        FileOperationOutcome outcome;
+        for (const auto& round : SplitIntoRounds<Renaming>(renamings, [](const Renaming& renaming) {
+                 const std::wstring& path = renaming.path;
+                 return path.substr(0, path.rfind(L'\\') + 1) + renaming.newName;
+             }))
+        {
+            Append(outcome, rename(round));
+            if (outcome.error || outcome.wasCancelled)
+            {
+                break;
+            }
+        }
         // An old name may be in use by another entry until that has its own old name again.
         std::ranges::reverse(outcome.undo);
         completed(std::move(outcome));
@@ -547,15 +594,12 @@ void FileOperationService::CreateLinks(std::wstring folder, std::vector<NewLink>
 void FileOperationService::Recycle(std::vector<std::wstring> paths, Completion completed,
                                    std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
-        completed(Run(dialogs, {.flags = RecycleFlags, .progress = Follow(control)},
-                      [&](IFileOperation& operation) {
-                          const auto error = CheckRemovable(paths);
-                          return error ? error : ForEachItem(paths, [&](IShellItem* item) {
-                              return operation.DeleteItem(item, nullptr);
-                          });
-                      }));
-    });
+    m_thread.Post([=, dialogs = m_dialogs] { completed(RunRecycling(dialogs, paths, control)); });
+}
+
+FileOperationOutcome FileOperationService::RecycleNow(const std::vector<std::wstring>& paths) const
+{
+    return RunRecycling(m_dialogs, paths, nullptr);
 }
 
 void FileOperationService::DeletePermanently(std::vector<std::wstring> paths, Completion completed,
@@ -589,30 +633,45 @@ void FileOperationService::Undo(std::vector<UndoStep> steps, Completion complete
                 }
             }
         }
-        completed(Run(dialogs, {.flags = RecycleFlags & ~FOF_NOCONFIRMATION, .progress = Follow(control)},
-                      [&](IFileOperation& operation) {
-                          for (const UndoStep& step : steps)
-                          {
-                              const auto item = FindShellItem(step.path);
-                              if (!item.HasValue())
-                              {
-                                  return std::optional{item.Error()};
-                              }
-                              if (step.kind == UndoStep::Kind::Recycle)
-                              {
-                                  THROW_IF_FAILED(operation.DeleteItem(item.Value().get(), nullptr));
-                                  continue;
-                              }
-                              const auto folder = FindShellItem(step.folder);
-                              if (!folder.HasValue())
-                              {
-                                  return std::optional{folder.Error()};
-                              }
-                              THROW_IF_FAILED(operation.MoveItem(item.Value().get(), folder.Value().get(),
-                                                                 step.name.c_str(), nullptr));
-                          }
-                          return std::optional<FileError>{};
-                      }));
+        const auto undo = [&](const std::vector<UndoStep>& round) {
+            return Run(dialogs, {.flags = RecycleFlags & ~FOF_NOCONFIRMATION, .progress = Follow(control)},
+                       [&](IFileOperation& operation) {
+                           for (const UndoStep& step : round)
+                           {
+                               const auto item = FindShellItem(step.path);
+                               if (!item.HasValue())
+                               {
+                                   return std::optional{item.Error()};
+                               }
+                               if (step.kind == UndoStep::Kind::Recycle)
+                               {
+                                   THROW_IF_FAILED(operation.DeleteItem(item.Value().get(), nullptr));
+                                   continue;
+                               }
+                               const auto folder = FindShellItem(step.folder);
+                               if (!folder.HasValue())
+                               {
+                                   return std::optional{folder.Error()};
+                               }
+                               THROW_IF_FAILED(operation.MoveItem(item.Value().get(), folder.Value().get(),
+                                                                  step.name.c_str(), nullptr));
+                           }
+                           return std::optional<FileError>{};
+                       });
+        };
+        FileOperationOutcome outcome;
+        for (const auto& round : SplitIntoRounds<UndoStep>(steps, [](const UndoStep& step) {
+                 return step.kind == UndoStep::Kind::MoveBack ? JoinPath(step.folder, step.name)
+                                                              : std::wstring{};
+             }))
+        {
+            Append(outcome, undo(round));
+            if (outcome.error || outcome.wasCancelled || outcome.needsPermanentDeletion)
+            {
+                break;
+            }
+        }
+        completed(std::move(outcome));
     });
 }
 

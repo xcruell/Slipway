@@ -34,6 +34,8 @@ struct Texts
     Phrase<> intoItself;
     Phrase<> diskFull;
     Phrase<> damaged;
+    Phrase<> isProtected;
+    Phrase<> isUnsupported;
     Phrase<> cancelled;
     Phrase<> noConnection;
     Phrase<> unexpectedReply;
@@ -167,5 +169,17 @@ extern const Texts Russian;
 extern const Texts Chinese;
 extern const Texts Japanese;
 extern const Texts Korean;
+extern const Texts Polish;
+extern const Texts Dutch;
+extern const Texts Turkish;
+extern const Texts Ukrainian;
+extern const Texts Swedish;
+extern const Texts Czech;
+extern const Texts Norwegian;
+extern const Texts Finnish;
+extern const Texts Romanian;
+extern const Texts Indonesian;
+extern const Texts Vietnamese;
+extern const Texts Hungarian;
 
 } // namespace slipway

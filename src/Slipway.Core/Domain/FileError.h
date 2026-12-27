@@ -21,6 +21,10 @@ enum class FileErrorKind
     DiskFull,
     // Damaged content, for example a wrong checksum.
     Damaged,
+    // Needs a password.
+    Protected,
+    // Uses a method that the program does not know.
+    Unsupported,
     Cancelled,
     // GitHub cannot be reached, or answers with something else.
     NoConnection,

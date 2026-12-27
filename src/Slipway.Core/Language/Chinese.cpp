@@ -27,6 +27,8 @@ constexpr Texts Chinese{
     .intoItself = L"文件夹不能放入其自身。",
     .diskFull = L"驱动器空间不足。",
     .damaged = L"文件已损坏或不完整。",
+    .isProtected = L"该文件受密码保护。",
+    .isUnsupported = L"不支持此格式。",
     .cancelled = L"操作已取消。",
     .noConnection = L"无法访问 GitHub。是否已连接到互联网？",
     .unexpectedReply = L"GitHub 返回了意外的响应。请稍后重试。",

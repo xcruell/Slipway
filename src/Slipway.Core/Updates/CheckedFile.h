@@ -6,10 +6,10 @@
 #include <string>
 
 #include <Windows.h>
-#include <bcrypt.h>
 #include <wil/resource.h>
 
 #include "Slipway.Core/Domain/FileError.h"
+#include "Slipway.Core/Platform/Sha256.h"
 
 namespace slipway
 {
@@ -29,7 +29,7 @@ public:
 private:
     std::filesystem::path m_path;
     wil::unique_hfile m_file;
-    wil::unique_bcrypt_hash m_hash;
+    Sha256 m_checksum;
 };
 
 } // namespace slipway

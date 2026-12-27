@@ -28,6 +28,8 @@ constexpr Texts Korean{
     .intoItself = L"폴더를 그 폴더 안에 넣을 수 없습니다.",
     .diskFull = L"드라이브에 공간이 부족합니다.",
     .damaged = L"파일이 손상되었거나 완전하지 않습니다.",
+    .isProtected = L"암호로 보호된 파일입니다.",
+    .isUnsupported = L"지원하지 않는 형식입니다.",
     .cancelled = L"작업이 취소되었습니다.",
     .noConnection = L"GitHub에 연결할 수 없습니다. 인터넷에 연결되어 있나요?",
     .unexpectedReply = L"GitHub에서 예기치 않은 응답을 보냈습니다. 나중에 다시 시도하세요.",

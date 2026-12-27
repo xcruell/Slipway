@@ -20,16 +20,20 @@ What is where. Look here before writing something new, and add new parts.
 | `Language/Texts` | All texts of Slipway in one structure, with one file for each language. |
 | `Language/Phrase` | A text with gaps. The build fails if a translation lacks a text or a gap. |
 | `Language/Language` | The languages, the choice between them, and `CurrentTexts()`. |
-| `Operations/FileOperationService` | The only place that changes files: copy, move, rename, recycle, create, undo. |
+| `Operations/FileOperationService` | The only place that changes files as a whole: copy, move, rename, recycle, create, undo. `RecycleNow` does it on the thread of the caller. |
 | `Operations/OperationRecorder` | What Windows really did during an operation. Prevents deleting for good without a question. |
 | `Operations/OperationControl`, `Operations/ProgressRelay` | Following, holding and cancelling an operation, and the question about names that are in use. |
+| `Operations/SafeFileWriter` | Writes the content of a file so that there is always a complete one: a temporary file, read again and compared, then `ReplaceFileW`. Refuses to replace a state that the caller does not know. |
 | `Operations/TransferPlan` | What copying or moving would do, found out before anything changes. |
 | `Platform/ProgramFolders` | `ProgramIdentity`, and the folders of a program. |
 | `Platform/SlipwayVersion` | The version of Slipway, shown in the settings of every program. |
 | `Platform/PlatformCapabilities` | The only place that asks for the version of Windows. |
 | `Platform/Logger` | The log, one file for each day. |
+| `Platform/FileStamp` | The state of a file, by size and time. |
+| `Platform/SingleInstance` | One running instance of a program. Later starts hand over their files. |
 | `Platform/ShellThread` | A thread for calls to the Windows shell. |
 | `Platform/HttpsRequest` | The only place with internet access. |
+| `Platform/Sha256` | Checksums. |
 | `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking the one inside a single `.exe`. |
 | `Platform/ImageFile`, `Platform/LocalContent` | Reading images, and whether a file is on this computer or only in the cloud. |
 | `Platform/Json`, `Platform/Utf8`, `Platform/MouseSettings` | JSON, text encoding, the mouse wheel settings of Windows. |
@@ -77,7 +81,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Settings/AppearanceView`, `Settings/CommonCards` | The settings that every program has: appearance, language, scrolling, about, updates. |
 | `Settings/ShortcutsCard` | Shows all shortcuts and lets the user change them. |
 | `Settings/Welcome` | Language, color style and mode at the very first start. |
-| `Settings/StyleChoices` | The tiles for color styles and modes. |
+| `Settings/StyleChoices`, `Settings/LanguageChoices` | The tiles for color styles and modes, and the languages with their flags. |
 | `Themes/All.xaml` | Merges all dictionaries. `Colors.xaml` has brushes by meaning, `Metrics.xaml` all sizes, the others the styles. |
 | `Themes/ThemeService` | The only place that switches colors and themes. |
 | `Themes/Icons`, `Themes/IconProvider`, `Themes/PictureBitmap` | The icons of every program, loading them, and pixels as an image for WinUI. |

@@ -2,8 +2,8 @@
 #include "Slipway/Settings/Welcome.h"
 
 #include "Slipway.Core/Language/Language.h"
-#include "Slipway/Controls/ChoiceButton.h"
 #include "Slipway/Controls/StyledElements.h"
+#include "Slipway/Settings/LanguageChoices.h"
 #include "Slipway/Settings/StyleChoices.h"
 #include "Slipway/Themes/ThemeResource.h"
 
@@ -15,31 +15,6 @@ using namespace winrt::Microsoft::UI::Xaml::Controls;
 
 namespace
 {
-
-void AddLanguages(Panel const& panel, const WelcomeServices& services, std::function<void()> changed)
-{
-    const std::wstring& current = services.settings.Current().language;
-    const auto add = [&](const wchar_t* name, const wchar_t* tag) {
-        const winrt::hstring text{name};
-        const auto button =
-            CreateChoiceButton(text, winrt::box_value(text), current == tag, services.errors,
-                               [&settings = services.settings, changed, tag] {
-                                   settings.Change([tag](Settings& values) { values.language = tag; });
-                                   // Like Windows may be the language that is shown already.
-                                   if (&ChooseLanguage(tag, WindowsLanguages()) != &CurrentLanguage())
-                                   {
-                                       changed();
-                                   }
-                               });
-        button.Width(ThemeResource<double>(L"WelcomeChoiceWidth"));
-        panel.Children().Append(button);
-    };
-    add(CurrentTexts().languageLikeWindows(), L"");
-    for (const Language& language : AllLanguages())
-    {
-        add(language.name, language.tag);
-    }
-}
 
 void Greet(FrameworkElement const& owner, const wchar_t* programName, IconName logo,
            const WelcomeServices& services, std::function<void()> changeLanguage)
@@ -61,21 +36,31 @@ void Greet(FrameworkElement const& owner, const wchar_t* programName, IconName l
         return group;
     };
     const auto image = CreateIcon(services.icons.Get(logo), L"LogoSize");
-    image.HorizontalAlignment(HorizontalAlignment::Left);
-    content.Children().Append(image);
-    content.Children().Append(CreateText(texts.welcomeHint(), L"WelcomeHintStyle"));
+    const auto hint = CreateText(texts.welcomeHint(), L"WelcomeHintStyle");
+    Grid::SetColumn(hint, 1);
+    Grid greeting;
+    ColumnDefinition logoColumn;
+    logoColumn.Width(GridLengthHelper::Auto());
+    greeting.ColumnDefinitions().ReplaceAll({logoColumn, ColumnDefinition{}});
+    greeting.Children().ReplaceAll({image, hint});
+    content.Children().Append(greeting);
 
     const auto isLanguageChosen = std::make_shared<bool>(false);
-    const auto languages = addGroup(texts.language());
-    languages.ItemHeight(ThemeResource<double>(L"ChoiceHeight"));
-    languages.MaximumRowsOrColumns(4);
-    AddLanguages(languages, services, [isLanguageChosen, weakDialog = winrt::make_weak(dialog)] {
+    content.Children().Append(CreateText(texts.language(), L"WelcomeHeadingStyle"));
+    const auto languageChanged = [isLanguageChosen, &settings = services.settings,
+                                  weakDialog = winrt::make_weak(dialog)] {
+        // Like Windows may be the language that is shown already.
+        if (&ChooseLanguage(settings.Current().language, WindowsLanguages()) == &CurrentLanguage())
+        {
+            return;
+        }
         *isLanguageChosen = true;
         if (const auto open = weakDialog.get())
         {
             open.Hide();
         }
-    });
+    };
+    AddLanguageChoices(content, services.settings, services.icons, services.errors, languageChanged);
     const auto styles = addGroup(texts.colorStyle());
     styles.ItemHeight(ThemeResource<double>(L"StyleChoiceHeight"));
     styles.MaximumRowsOrColumns(6);

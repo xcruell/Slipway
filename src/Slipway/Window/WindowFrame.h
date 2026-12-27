@@ -42,6 +42,8 @@ public:
     [[nodiscard]] WindowPlace Place() const;
     // Only before the window is shown. It then appears there without an animation, and arrived runs.
     void TakePlace(const WindowPlace& place, std::function<void()> arrived);
+    // Also if it is minimized.
+    void ComeToFront() const;
     // For the next start.
     [[nodiscard]] SavedWindow Position() const;
     // Only before the window is shown. Does nothing without a position.

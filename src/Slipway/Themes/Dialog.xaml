@@ -100,6 +100,7 @@
     <Style x:Key="WelcomeHintStyle" BasedOn="{StaticResource FormTextStyle}" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Margin" Value="{StaticResource WelcomeHintMargin}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <!-- As wide as the dialog. -->

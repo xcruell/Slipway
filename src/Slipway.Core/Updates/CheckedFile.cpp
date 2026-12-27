@@ -1,19 +1,13 @@
 #include "Slipway.Core/Updates/CheckedFile.h"
 
-#include <array>
-#include <format>
 #include <utility>
 
-#include <wil/result.h>
 #include <wil/safecast.h>
 
 namespace slipway
 {
 
-CheckedFile::CheckedFile(std::filesystem::path path) : m_path{std::move(path)}
-{
-    THROW_IF_NTSTATUS_FAILED(BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE, &m_hash, nullptr, 0, nullptr, 0, 0));
-}
+CheckedFile::CheckedFile(std::filesystem::path path) : m_path{std::move(path)} {}
 
 std::optional<FileError> CheckedFile::Create()
 {
@@ -30,23 +24,15 @@ std::optional<FileError> CheckedFile::Write(std::span<const char> bytes)
     {
         return FileError::FromWin32(GetLastError(), m_path);
     }
-    // The function only reads, although its parameter is not const.
-    THROW_IF_NTSTATUS_FAILED(
-        BCryptHashData(m_hash.get(), reinterpret_cast<PUCHAR>(const_cast<char*>(bytes.data())), size, 0));
+    m_checksum.Add(bytes);
     return std::nullopt;
 }
 
 std::optional<FileError> CheckedFile::Finish(const std::wstring& sha256)
 {
     m_file.reset();
-    std::array<UCHAR, 32> hash{};
-    THROW_IF_NTSTATUS_FAILED(BCryptFinishHash(m_hash.get(), hash.data(), static_cast<ULONG>(hash.size()), 0));
-    std::wstring digits;
-    for (const UCHAR byte : hash)
-    {
-        digits += std::format(L"{:02x}", byte);
-    }
-    return digits == sha256 ? std::nullopt : std::optional{FileError::FromWin32(ERROR_FILE_CORRUPT, m_path)};
+    return m_checksum.Finish() == sha256 ? std::nullopt
+                                         : std::optional{FileError::FromWin32(ERROR_FILE_CORRUPT, m_path)};
 }
 
 } // namespace slipway

@@ -41,7 +41,7 @@
 
 - **A settings page** for appearance, language, shortcuts, scrolling and updates, and a welcome at the very first start
 - **Shortcuts that the user can change**
-- **Ten languages** that change at once. All translations are AI-generated
+- **22 languages** that change at once. All translations are AI-generated
 - **Recent files**, and the question whether to save before something closes
 - **File operations with undo**. Deleted files go to the recycle bin
 - **Updates from GitHub**, but only when the user asks for them, and a log on the own computer. No telemetry

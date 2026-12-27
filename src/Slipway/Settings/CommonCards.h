@@ -15,7 +15,7 @@ using TopicsPage = winrt::Slipway::implementation::TopicsPage;
 
 // changed runs after the user has chosen another language.
 void AddLanguageCard(TopicsPage& page, CollapsibleSections& sections, UserSettings& settings,
-                     ErrorReporter& errors, std::function<void()> changed);
+                     IconProvider& icons, ErrorReporter& errors, std::function<void()> changed);
 
 void AddScrollingCard(TopicsPage& page, CollapsibleSections& sections, WheelScrolling& scrolling,
                       ErrorReporter& errors);

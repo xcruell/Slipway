@@ -22,19 +22,32 @@ enum class LanguageId
     Chinese,
     Japanese,
     Korean,
+    Polish,
+    Dutch,
+    Turkish,
+    Ukrainian,
+    Swedish,
+    Czech,
+    Norwegian,
+    Finnish,
+    Romanian,
+    Indonesian,
+    Vietnamese,
+    Hungarian,
 };
 
 struct Language
 {
     // For the texts of the program itself.
     LanguageId id;
-    // As Windows names it, for example "de-DE". Also stands in the settings file.
+    // As Windows names it, for example "de-DE". Also stands in the settings file, and names its flag.
     const wchar_t* tag;
     // In the language itself.
     const wchar_t* name;
     const Texts* texts;
 };
 
+// English first, then sorted by the names, those in other scripts last.
 [[nodiscard]] std::span<const Language> AllLanguages() noexcept;
 
 // The languages of the Windows user interface, most preferred first.

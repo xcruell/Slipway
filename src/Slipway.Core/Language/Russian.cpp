@@ -28,6 +28,8 @@ constexpr Texts Russian{
     .intoItself = L"Папку нельзя поместить в саму себя.",
     .diskFull = L"На диске недостаточно места.",
     .damaged = L"Файл повреждён или неполон.",
+    .isProtected = L"Файл защищён паролем.",
+    .isUnsupported = L"Этот формат не поддерживается.",
     .cancelled = L"Операция отменена.",
     .noConnection = L"GitHub недоступен. Есть ли подключение к Интернету?",
     .unexpectedReply = L"GitHub прислал неожиданный ответ. Повторите попытку позже.",

@@ -28,6 +28,8 @@ constexpr Texts French{
     .intoItself = L"Un dossier ne peut pas être placé dans lui-même.",
     .diskFull = L"Il n’y a pas assez d’espace sur le lecteur.",
     .damaged = L"Le fichier est endommagé ou incomplet.",
+    .isProtected = L"Le fichier est protégé par un mot de passe.",
+    .isUnsupported = L"Ce format n’est pas pris en charge.",
     .cancelled = L"L’opération a été annulée.",
     .noConnection = L"GitHub est inaccessible. Y a-t-il une connexion Internet ?",
     .unexpectedReply = L"GitHub a envoyé une réponse inattendue. Réessayez plus tard.",

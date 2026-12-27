@@ -6,6 +6,7 @@
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/StyledElements.h"
 #include "Slipway/Controls/ValueSlider.h"
+#include "Slipway/Settings/LanguageChoices.h"
 #include "Slipway/Themes/ThemeResource.h"
 
 namespace slipway
@@ -59,23 +60,14 @@ Controls::Border CreateAboutRow(Media::ImageSource const& icon, std::wstring_vie
 } // namespace
 
 void AddLanguageCard(TopicsPage& page, CollapsibleSections& sections, UserSettings& settings,
-                     ErrorReporter& errors, std::function<void()> changed)
+                     IconProvider& icons, ErrorReporter& errors, std::function<void()> changed)
 {
     const Texts& texts = CurrentTexts();
     const auto card = AddCard(page.Page(), sections, texts.language(), L"settings.language");
-    std::vector<SettingChoice> choices;
-    const auto add = [&](const wchar_t* name, const wchar_t* tag) {
-        choices.push_back({name, settings.Current().language == tag, [&settings, changed, tag] {
-                               settings.Change([tag](Settings& values) { values.language = tag; });
-                               changed();
-                           }});
-    };
-    add(texts.languageLikeWindows(), L"");
-    for (const Language& language : AllLanguages())
-    {
-        add(language.name, language.tag);
-    }
-    AddChoices(card, texts.languageHint(), std::move(choices), errors);
+    const auto label = CreateText(texts.languageHint(), L"SettingNameStyle");
+    label.Margin(ThemeResource<Thickness>(L"SettingRowMargin"));
+    card.Children().Append(label);
+    AddLanguageChoices(card, settings, icons, errors, std::move(changed));
 }
 
 void AddScrollingCard(TopicsPage& page, CollapsibleSections& sections, WheelScrolling& scrolling,
