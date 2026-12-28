@@ -2,9 +2,11 @@
 #include "Slipway/Settings/CommonCards.h"
 
 #include "Slipway.Core/Language/Language.h"
+#include "Slipway.Core/Platform/ProgramRegistration.h"
 #include "Slipway.Core/Platform/SlipwayVersion.h"
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/StyledElements.h"
+#include "Slipway/Controls/SwitchButton.h"
 #include "Slipway/Controls/ValueSlider.h"
 #include "Slipway/Settings/LanguageChoices.h"
 #include "Slipway/Themes/ThemeResource.h"
@@ -117,6 +119,30 @@ void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutPr
     rows.Children().Append(CreateAboutRow(icons.Get(Icon::Slipway), texts.madeWith(SlipwayVersion),
                                           texts.aboutSlipway(), CreateRepositoryLink(SlipwayRepository)));
     rows.Children().Append(CreateAboutRow(icons.Get(Icon::Look), texts.icons(), about.credits, nullptr));
+}
+
+void AddOtherProgramsCard(TopicsPage& page, CollapsibleSections& sections, const ProgramIdentity& program,
+                          ErrorReporter& errors)
+{
+    const Texts& texts = CurrentTexts();
+    const auto card = AddCard(page.Page(), sections, texts.otherPrograms(), L"settings.otherPrograms");
+    AddHint(card, texts.findableHint(program.name));
+    const std::filesystem::path file = StartedProgram(program);
+    const auto shown = std::make_shared<winrt::weak_ref<Controls::Primitives::ToggleButton>>();
+    const auto button =
+        CreateSwitchButton(winrt::hstring{texts.findable(program.name)}, IsRegistered(program, file), errors,
+                           [program, file, shown](bool isOn) {
+                               // If Windows refuses, the switch goes back.
+                               const auto update = wil::scope_exit([&] {
+                                   if (const auto own = shown->get())
+                                   {
+                                       own.IsChecked(IsRegistered(program, file));
+                                   }
+                               });
+                               isOn ? Register(program, file) : Unregister(program);
+                           });
+    *shown = winrt::make_weak(button);
+    card.Children().Append(button);
 }
 
 void AddUpdateCard(TopicsPage& page, CollapsibleSections& sections, UpdateViewModel& updates,

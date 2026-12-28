@@ -148,6 +148,10 @@ constexpr Texts Norwegian{
     .welcome = L"Velkommen til {0}",
     .welcomeHint = L"Velg hvordan det skal se ut. Du kan endre alt senere i innstillingene.",
     .letsGo = L"Kom i gang",
+    .otherPrograms = L"Andre programmer",
+    .findable = L"La andre programmer finne {0}",
+    .findableHint =
+        L"Legger til en oppføring i Windows, bare for deg, slik at andre programmer kan tilby å åpne filer med {0}. Når du slår av, fjernes oppføringen.",
 };
 
 } // namespace slipway

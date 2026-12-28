@@ -153,6 +153,10 @@ constexpr Texts French{
     .welcomeHint =
         L"Choisis l’apparence qui te plaît. Tu pourras tout modifier plus tard dans les paramètres.",
     .letsGo = L"C’est parti",
+    .otherPrograms = L"Autres programmes",
+    .findable = L"Permettre aux autres programmes de trouver {0}",
+    .findableHint =
+        L"Ajoute une entrée dans Windows, pour toi seulement, afin que d’autres programmes puissent proposer d’ouvrir des fichiers avec {0}. La désactivation supprime l’entrée.",
 };
 
 } // namespace slipway

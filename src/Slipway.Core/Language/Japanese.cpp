@@ -150,6 +150,10 @@ constexpr Texts Japanese{
     .welcome = L"{0} へようこそ",
     .welcomeHint = L"お好みの外観を選んでください。すべて後から設定で変更できます。",
     .letsGo = L"始める",
+    .otherPrograms = L"ほかのプログラム",
+    .findable = L"ほかのプログラムが {0} を見つけられるようにする",
+    .findableHint =
+        L"ほかのプログラムが {0} でファイルを開く項目を表示できるように、あなた専用の項目を Windows に追加します。オフにすると削除されます。",
 };
 
 } // namespace slipway

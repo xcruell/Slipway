@@ -146,6 +146,10 @@ constexpr Texts Korean{
     .welcome = L"{0}에 오신 것을 환영합니다",
     .welcomeHint = L"원하는 모양을 선택하세요. 나중에 설정에서 모두 바꿀 수 있습니다.",
     .letsGo = L"시작하기",
+    .otherPrograms = L"다른 프로그램",
+    .findable = L"다른 프로그램이 {0}을(를) 찾을 수 있게 하기",
+    .findableHint =
+        L"다른 프로그램에서 {0}(으)로 파일 열기를 제공할 수 있도록 현재 사용자용 항목을 Windows에 추가합니다. 끄면 항목이 제거됩니다.",
 };
 
 } // namespace slipway

@@ -152,6 +152,10 @@ constexpr Texts Hungarian{
     .welcome = L"Üdvözöl a {0}",
     .welcomeHint = L"Válaszd ki, hogyan nézzen ki. Később mindent módosíthatsz a beállításokban.",
     .letsGo = L"Kezdjük",
+    .otherPrograms = L"Más programok",
+    .findable = L"Más programok megtalálhatják: {0}",
+    .findableHint =
+        L"Csak neked felvesz egy bejegyzést a Windowsba, hogy más programok felajánlhassák a fájlok megnyitását ezzel: {0}. Kikapcsoláskor a bejegyzés törlődik.",
 };
 
 } // namespace slipway

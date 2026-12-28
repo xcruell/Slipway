@@ -148,6 +148,10 @@ constexpr Texts Polish{
     .welcome = L"Witamy w {0}",
     .welcomeHint = L"Wybierz wygląd. Wszystko można później zmienić w ustawieniach.",
     .letsGo = L"Zaczynamy",
+    .otherPrograms = L"Inne programy",
+    .findable = L"Pozwól innym programom znaleźć {0}",
+    .findableHint =
+        L"Dodaje w systemie Windows wpis tylko dla Ciebie, aby inne programy mogły proponować otwieranie plików w {0}. Wyłączenie usuwa wpis.",
 };
 
 } // namespace slipway

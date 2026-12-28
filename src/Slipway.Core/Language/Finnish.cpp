@@ -147,6 +147,10 @@ constexpr Texts Finnish{
     .welcome = L"Tervetuloa: {0}",
     .welcomeHint = L"Valitse, miltä ohjelma näyttää. Voit muuttaa kaikkea myöhemmin asetuksissa.",
     .letsGo = L"Aloitetaan",
+    .otherPrograms = L"Muut ohjelmat",
+    .findable = L"Anna muiden ohjelmien löytää {0}",
+    .findableHint =
+        L"Lisää Windowsiin merkinnän vain sinulle, jotta muut ohjelmat voivat tarjota tiedostojen avaamista ohjelmalla {0}. Poistaminen käytöstä poistaa merkinnän.",
 };
 
 } // namespace slipway

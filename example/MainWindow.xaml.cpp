@@ -251,11 +251,13 @@ void MainWindow::ShowSettings()
              .version = example::Version,
              .author = L"xcruell",
              .logo = Icon::Slipway,
-             .credits = L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified) and circle-flags "
-                        L"(MIT).",
+             .credits =
+                 L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified) and circle-flags "
+                 L"(MIT).",
              .openLicenses =
                  [] { example::OpenWithWindows((slipway::ProgramDirectory() / L"licenses").wstring()); }},
             m_services.icons, m_services.errors);
+        slipway::AddOtherProgramsCard(*m_page, m_services.sections, example::Identity, m_services.errors);
         slipway::AddUpdateCard(*m_page, m_services.sections, m_services.updates, m_services.errors,
                                [weakSelf = get_weak()] {
                                    if (const auto self = weakSelf.get())

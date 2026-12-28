@@ -148,6 +148,10 @@ constexpr Texts Swedish{
     .welcome = L"Välkommen till {0}",
     .welcomeHint = L"Välj hur det ska se ut. Du kan ändra allt senare i inställningarna.",
     .letsGo = L"Nu kör vi",
+    .otherPrograms = L"Andra program",
+    .findable = L"Låt andra program hitta {0}",
+    .findableHint =
+        L"Lägger till en post i Windows, bara för dig, så att andra program kan erbjuda att öppna filer med {0}. När du stänger av tas posten bort.",
 };
 
 } // namespace slipway

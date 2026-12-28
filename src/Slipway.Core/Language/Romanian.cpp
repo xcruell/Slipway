@@ -149,6 +149,10 @@ constexpr Texts Romanian{
     .welcome = L"Bun venit la {0}",
     .welcomeHint = L"Alege cum să arate. Poți schimba totul mai târziu în setări.",
     .letsGo = L"Să începem",
+    .otherPrograms = L"Alte programe",
+    .findable = L"Permite altor programe să găsească {0}",
+    .findableHint =
+        L"Adaugă în Windows o intrare doar pentru tine, ca alte programe să poată oferi deschiderea fișierelor cu {0}. Dezactivarea elimină intrarea.",
 };
 
 } // namespace slipway

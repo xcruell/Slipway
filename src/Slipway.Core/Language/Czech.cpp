@@ -145,6 +145,10 @@ constexpr Texts Czech{
     .welcome = L"Vítejte v {0}",
     .welcomeHint = L"Zvolte, jak to má vypadat. Vše můžete později změnit v nastavení.",
     .letsGo = L"Jdeme na to",
+    .otherPrograms = L"Ostatní programy",
+    .findable = L"Povolit ostatním programům najít {0}",
+    .findableHint =
+        L"Přidá do Windows záznam jen pro tebe, aby ostatní programy mohly nabízet otevření souborů v {0}. Vypnutím se záznam odstraní.",
 };
 
 } // namespace slipway

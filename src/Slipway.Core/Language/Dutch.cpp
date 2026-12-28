@@ -150,6 +150,10 @@ constexpr Texts Dutch{
     .welcome = L"Welkom bij {0}",
     .welcomeHint = L"Kies hoe het eruit moet zien. Je kunt alles later in de instellingen wijzigen.",
     .letsGo = L"Aan de slag",
+    .otherPrograms = L"Andere programma’s",
+    .findable = L"Andere programma’s mogen {0} vinden",
+    .findableHint =
+        L"Voegt alleen voor jou een vermelding toe aan Windows, zodat andere programma’s kunnen aanbieden bestanden met {0} te openen. Uitschakelen verwijdert die weer.",
 };
 
 } // namespace slipway

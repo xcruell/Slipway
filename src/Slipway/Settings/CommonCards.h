@@ -33,6 +33,10 @@ struct AboutProgram
 void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutProgram& about,
                   IconProvider& icons, ErrorReporter& errors);
 
+// Lets the user decide whether other programs can offer to open files with this one.
+void AddOtherProgramsCard(TopicsPage& page, CollapsibleSections& sections, const ProgramIdentity& program,
+                          ErrorReporter& errors);
+
 // closeProgram runs when a new version waits for this one to end.
 void AddUpdateCard(TopicsPage& page, CollapsibleSections& sections, UpdateViewModel& updates,
                    ErrorReporter& errors, std::function<void()> closeProgram);

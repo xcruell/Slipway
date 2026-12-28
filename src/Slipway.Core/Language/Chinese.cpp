@@ -141,6 +141,10 @@ constexpr Texts Chinese{
     .welcome = L"欢迎使用 {0}",
     .welcomeHint = L"选择你喜欢的外观。之后都可以在设置中更改。",
     .letsGo = L"开始使用",
+    .otherPrograms = L"其他程序",
+    .findable = L"允许其他程序找到 {0}",
+    .findableHint =
+        L"仅为你在 Windows 中添加一个条目，让其他程序可以提供用 {0} 打开文件的选项。关闭后会删除该条目。",
 };
 
 } // namespace slipway

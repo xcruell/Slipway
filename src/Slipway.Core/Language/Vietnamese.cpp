@@ -145,6 +145,10 @@ constexpr Texts Vietnamese{
     .welcome = L"Chào mừng đến với {0}",
     .welcomeHint = L"Chọn giao diện bạn thích. Bạn có thể đổi mọi thứ sau trong cài đặt.",
     .letsGo = L"Bắt đầu",
+    .otherPrograms = L"Chương trình khác",
+    .findable = L"Cho phép chương trình khác tìm thấy {0}",
+    .findableHint =
+        L"Thêm một mục vào Windows chỉ cho riêng bạn, để các chương trình khác có thể đề nghị mở tệp bằng {0}. Tắt đi sẽ xóa mục này.",
 };
 
 } // namespace slipway

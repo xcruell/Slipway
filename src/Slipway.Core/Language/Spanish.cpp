@@ -150,6 +150,10 @@ constexpr Texts Spanish{
     .welcome = L"Te damos la bienvenida a {0}",
     .welcomeHint = L"Elige el aspecto que quieres. Puedes cambiarlo todo más tarde en la configuración.",
     .letsGo = L"Empezar",
+    .otherPrograms = L"Otros programas",
+    .findable = L"Permitir que otros programas encuentren {0}",
+    .findableHint =
+        L"Añade una entrada en Windows, solo para ti, para que otros programas puedan ofrecer abrir archivos con {0}. Al desactivarlo, se elimina.",
 };
 
 } // namespace slipway

@@ -147,6 +147,10 @@ constexpr Texts Turkish{
     .welcome = L"{0} programına hoş geldiniz",
     .welcomeHint = L"Nasıl görüneceğini seçin. Her şeyi daha sonra ayarlardan değiştirebilirsiniz.",
     .letsGo = L"Başlayalım",
+    .otherPrograms = L"Diğer programlar",
+    .findable = L"Diğer programlar {0} programını bulabilsin",
+    .findableHint =
+        L"Diğer programların dosyaları {0} ile açmayı önerebilmesi için Windows’a yalnızca senin için bir kayıt ekler. Kapatınca kayıt silinir.",
 };
 
 } // namespace slipway

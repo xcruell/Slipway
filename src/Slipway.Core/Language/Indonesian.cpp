@@ -149,6 +149,10 @@ constexpr Texts Indonesian{
     .welcome = L"Selamat datang di {0}",
     .welcomeHint = L"Pilih seperti apa tampilannya. Semuanya bisa diubah nanti di pengaturan.",
     .letsGo = L"Ayo mulai",
+    .otherPrograms = L"Program lain",
+    .findable = L"Izinkan program lain menemukan {0}",
+    .findableHint =
+        L"Menambahkan entri di Windows hanya untukmu, agar program lain dapat menawarkan membuka file dengan {0}. Mematikannya akan menghapus entri itu.",
 };
 
 } // namespace slipway

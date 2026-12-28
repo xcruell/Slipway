@@ -34,6 +34,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Platform/ShellThread` | A thread for calls to the Windows shell. |
 | `Platform/HttpsRequest` | The only place with internet access. |
 | `Platform/Sha256` | Checksums. |
+| `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one. Only if the user wants it. |
 | `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking the one inside a single `.exe`. |
 | `Platform/ImageFile`, `Platform/LocalContent` | Reading images, and whether a file is on this computer or only in the cloud. |
 | `Platform/Json`, `Platform/Utf8`, `Platform/MouseSettings` | JSON, text encoding, the mouse wheel settings of Windows. |
@@ -78,7 +79,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Controls/SplitPanes` | Two halves with a border that can be moved. |
 | `Controls/WheelScrolling` | Even scrolling with the mouse wheel, at a speed the user can choose. |
 | `Controls/InstantToolTip`, `Controls/MiddleClick`, `Controls/PageClosing`, `Controls/StyledElements` | Small helpers for elements. |
-| `Settings/AppearanceView`, `Settings/CommonCards` | The settings that every program has: appearance, language, scrolling, about, updates. |
+| `Settings/AppearanceView`, `Settings/CommonCards` | The settings that every program has: appearance, language, scrolling, about, updates, and whether other programs may find this one. |
 | `Settings/ShortcutsCard` | Shows all shortcuts and lets the user change them. |
 | `Settings/Welcome` | Language, color style and mode at the very first start. |
 | `Settings/StyleChoices`, `Settings/LanguageChoices` | The tiles for color styles and modes, and the languages with their flags. |

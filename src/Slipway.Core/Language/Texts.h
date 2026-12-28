@@ -157,6 +157,9 @@ struct Texts
     Phrase<1> welcome;
     Phrase<> welcomeHint;
     Phrase<> letsGo;
+    Phrase<> otherPrograms;
+    Phrase<1> findable;
+    Phrase<1> findableHint;
 };
 
 extern const Texts English;

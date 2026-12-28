@@ -149,6 +149,10 @@ constexpr Texts English{
     .welcome = L"Welcome to {0}",
     .welcomeHint = L"Choose how it should look. You can change everything later in the settings.",
     .letsGo = L"Let’s go",
+    .otherPrograms = L"Other programs",
+    .findable = L"Let other programs find {0}",
+    .findableHint =
+        L"Adds an entry to Windows, only for you, so that other programs can offer to open files with {0}. Turning this off removes the entry.",
 };
 
 } // namespace slipway
