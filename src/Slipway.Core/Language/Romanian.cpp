@@ -81,7 +81,7 @@ constexpr Texts Romanian{
     .madeBy = L"Creat de {0}",
     .madeWith = L"Creat cu Slipway v{0}",
     .aboutSlipway = L"Baza comună pentru fereastră, culori și setări",
-    .icons = L"Pictograme",
+    .credits = L"Lucrări incluse",
     .customStyle = L"Personalizat",
     .customColorsHint =
         L"Modurile luminos și întunecat au culori proprii. Modifici culorile modului pe care îl vezi acum.",
@@ -153,6 +153,8 @@ constexpr Texts Romanian{
     .findable = L"Permite altor programe să găsească {0}",
     .findableHint =
         L"Adaugă în Windows o intrare doar pentru tine, ca alte programe să poată oferi deschiderea fișierelor cu {0}. Dezactivarea elimină intrarea.",
+    .programMissing =
+        L"{0} nu poate porni: lipsește {1}. Extrage tot fișierul zip și păstrează {2} lângă folderul „app”.",
 };
 
 } // namespace slipway

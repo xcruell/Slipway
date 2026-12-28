@@ -19,15 +19,16 @@ namespace
 {
 
 // Returns a Windows error code.
-DWORD Start(const std::filesystem::path& program, const std::wstring& arguments, DWORD flags,
-            wil::unique_process_information& process)
+DWORD Start(const std::filesystem::path& program, const std::wstring& arguments, StartFolder folder,
+            DWORD flags, wil::unique_process_information& process)
 {
     // CreateProcess may write into this text.
     std::wstring commandLine = std::format(L"\"{}\" {}", program.wstring(), arguments);
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
     return CreateProcessW(program.c_str(), commandLine.data(), nullptr, nullptr, FALSE, flags, nullptr,
-                          program.parent_path().c_str(), &startup, &process)
+                          folder == StartFolder::OfProgram ? program.parent_path().c_str() : nullptr,
+                          &startup, &process)
                ? ERROR_SUCCESS
                : GetLastError();
 }
@@ -63,10 +64,11 @@ wil::unique_process_handle FindElsewhere(const std::filesystem::path& program)
 
 } // namespace
 
-std::optional<FileError> StartProgram(const std::filesystem::path& program, const std::wstring& arguments)
+std::optional<FileError> StartProgram(const std::filesystem::path& program, const std::wstring& arguments,
+                                      StartFolder folder)
 {
     wil::unique_process_information process;
-    if (const DWORD error = Start(program, arguments, 0, process); error != ERROR_SUCCESS)
+    if (const DWORD error = Start(program, arguments, folder, 0, process); error != ERROR_SUCCESS)
     {
         return FileError::FromWin32(error, program);
     }
@@ -76,7 +78,8 @@ std::optional<FileError> StartProgram(const std::filesystem::path& program, cons
 std::optional<FileError> RunTool(const std::filesystem::path& program, const std::wstring& arguments)
 {
     wil::unique_process_information process;
-    if (const DWORD error = Start(program, arguments, CREATE_NO_WINDOW, process); error != ERROR_SUCCESS)
+    if (const DWORD error = Start(program, arguments, StartFolder::OfProgram, CREATE_NO_WINDOW, process);
+        error != ERROR_SUCCESS)
     {
         return FileError::FromWin32(error, program);
     }

@@ -80,7 +80,7 @@ constexpr Texts Turkish{
     .madeBy = L"Yapan: {0}",
     .madeWith = L"Slipway v{0} ile yapıldı",
     .aboutSlipway = L"Pencere, renkler ve ayarlar için ortak temel",
-    .icons = L"Simgeler",
+    .credits = L"İçerilen eserler",
     .customStyle = L"Özel",
     .customColorsHint =
         L"Açık ve koyu modun kendi renkleri vardır. Şu anda gördüğünüz modun renklerini değiştiriyorsunuz.",
@@ -151,6 +151,8 @@ constexpr Texts Turkish{
     .findable = L"Diğer programlar {0} programını bulabilsin",
     .findableHint =
         L"Diğer programların dosyaları {0} ile açmayı önerebilmesi için Windows’a yalnızca senin için bir kayıt ekler. Kapatınca kayıt silinir.",
+    .programMissing =
+        L"{0} başlatılamıyor: {1} eksik. Zip dosyasının tamamını çıkartın ve {2} dosyasını “app” klasörünün yanında tutun.",
 };
 
 } // namespace slipway

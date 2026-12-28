@@ -110,4 +110,10 @@
         <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
         <Setter Property="IsSpellCheckEnabled" Value="False" />
     </Style>
+
+    <!-- For AddField. The usual colors can hardly be seen on a card. -->
+    <Style x:Key="CardFieldStyle" BasedOn="{StaticResource DialogFieldStyle}" TargetType="TextBox">
+        <Setter Property="Background" Value="{ThemeResource SurfaceHover}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextSecondary}" />
+    </Style>
 </ResourceDictionary>

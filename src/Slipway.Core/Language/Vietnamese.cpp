@@ -79,7 +79,7 @@ constexpr Texts Vietnamese{
     .madeBy = L"Tạo bởi {0}",
     .madeWith = L"Tạo bằng Slipway v{0}",
     .aboutSlipway = L"Nền tảng chung cho cửa sổ, màu sắc và cài đặt",
-    .icons = L"Biểu tượng",
+    .credits = L"Tác phẩm đi kèm",
     .customStyle = L"Tùy chỉnh",
     .customColorsHint = L"Chế độ sáng và tối có màu riêng. Bạn đang đổi màu của chế độ đang thấy.",
     .primaryColor = L"Màu nhấn",
@@ -149,6 +149,8 @@ constexpr Texts Vietnamese{
     .findable = L"Cho phép chương trình khác tìm thấy {0}",
     .findableHint =
         L"Thêm một mục vào Windows chỉ cho riêng bạn, để các chương trình khác có thể đề nghị mở tệp bằng {0}. Tắt đi sẽ xóa mục này.",
+    .programMissing =
+        L"{0} không thể khởi động: thiếu {1}. Hãy giải nén toàn bộ tệp zip và giữ {2} bên cạnh thư mục “app”.",
 };
 
 } // namespace slipway

@@ -81,7 +81,7 @@ constexpr Texts English{
     .madeBy = L"Made by {0}",
     .madeWith = L"Made with Slipway v{0}",
     .aboutSlipway = L"The shared base for the window, colors and settings",
-    .icons = L"Icons",
+    .credits = L"Works by others",
     .customStyle = L"Custom",
     .customColorsHint =
         L"Light and dark have their own colors. You are changing those of the mode you see right now.",
@@ -153,6 +153,8 @@ constexpr Texts English{
     .findable = L"Let other programs find {0}",
     .findableHint =
         L"Adds an entry to Windows, only for you, so that other programs can offer to open files with {0}. Turning this off removes the entry.",
+    .programMissing =
+        L"{0} cannot start: {1} is missing. Extract the whole zip file and keep {2} next to the folder “app”.",
 };
 
 } // namespace slipway

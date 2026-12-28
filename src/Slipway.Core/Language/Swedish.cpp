@@ -80,7 +80,7 @@ constexpr Texts Swedish{
     .madeBy = L"Skapad av {0}",
     .madeWith = L"Skapad med Slipway v{0}",
     .aboutSlipway = L"Den gemensamma grunden för fönster, färger och inställningar",
-    .icons = L"Ikoner",
+    .credits = L"Andras verk",
     .customStyle = L"Egen",
     .customColorsHint = L"Ljust och mörkt har egna färger. Du ändrar färgerna i det läge du ser just nu.",
     .primaryColor = L"Accent",
@@ -152,6 +152,8 @@ constexpr Texts Swedish{
     .findable = L"Låt andra program hitta {0}",
     .findableHint =
         L"Lägger till en post i Windows, bara för dig, så att andra program kan erbjuda att öppna filer med {0}. När du stänger av tas posten bort.",
+    .programMissing =
+        L"{0} kan inte starta: {1} saknas. Packa upp hela zip-filen och behåll {2} bredvid mappen ”app”.",
 };
 
 } // namespace slipway

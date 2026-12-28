@@ -80,7 +80,7 @@ constexpr Texts Polish{
     .madeBy = L"Autor: {0}",
     .madeWith = L"Utworzone z użyciem Slipway v{0}",
     .aboutSlipway = L"Wspólna podstawa okna, kolorów i ustawień",
-    .icons = L"Ikony",
+    .credits = L"Zawarte dzieła",
     .customStyle = L"Własny",
     .customColorsHint =
         L"Tryb jasny i ciemny mają własne kolory. Zmieniasz kolory trybu, który teraz widzisz.",
@@ -152,6 +152,8 @@ constexpr Texts Polish{
     .findable = L"Pozwól innym programom znaleźć {0}",
     .findableHint =
         L"Dodaje w systemie Windows wpis tylko dla Ciebie, aby inne programy mogły proponować otwieranie plików w {0}. Wyłączenie usuwa wpis.",
+    .programMissing =
+        L"{0} nie może się uruchomić: brakuje {1}. Wypakuj cały plik ZIP i trzymaj {2} obok folderu „app”.",
 };
 
 } // namespace slipway

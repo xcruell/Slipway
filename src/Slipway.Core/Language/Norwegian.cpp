@@ -81,7 +81,7 @@ constexpr Texts Norwegian{
     .madeBy = L"Laget av {0}",
     .madeWith = L"Laget med Slipway v{0}",
     .aboutSlipway = L"Det felles grunnlaget for vindu, farger og innstillinger",
-    .icons = L"Ikoner",
+    .credits = L"Andres arbeid",
     .customStyle = L"Egendefinert",
     .customColorsHint = L"Lys og mørk har egne farger. Du endrer fargene til modusen du ser akkurat nå.",
     .primaryColor = L"Aksent",
@@ -152,6 +152,8 @@ constexpr Texts Norwegian{
     .findable = L"La andre programmer finne {0}",
     .findableHint =
         L"Legger til en oppføring i Windows, bare for deg, slik at andre programmer kan tilby å åpne filer med {0}. Når du slår av, fjernes oppføringen.",
+    .programMissing =
+        L"{0} kan ikke starte: {1} mangler. Pakk ut hele zip-filen og behold {2} ved siden av mappen «app».",
 };
 
 } // namespace slipway

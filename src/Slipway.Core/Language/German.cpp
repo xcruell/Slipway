@@ -82,7 +82,7 @@ constexpr Texts German{
     .madeBy = L"Entwickelt von {0}",
     .madeWith = L"Erstellt mit Slipway v{0}",
     .aboutSlipway = L"Die gemeinsame Grundlage für Fenster, Farben und Einstellungen",
-    .icons = L"Icons",
+    .credits = L"Enthaltene Werke",
     .customStyle = L"Eigene",
     .customColorsHint =
         L"Hell und Dunkel haben je eigene Farben. Hier änderst du die des Modus, der gerade zu sehen ist.",
@@ -156,6 +156,8 @@ constexpr Texts German{
     .findable = L"Andere Programme dürfen {0} finden",
     .findableHint =
         L"Legt in Windows einen Eintrag nur für dich an, damit andere Programme anbieten können, Dateien mit {0} zu öffnen. Ausschalten entfernt ihn wieder.",
+    .programMissing =
+        L"{0} kann nicht starten: {1} fehlt. Entpacke die Zip-Datei vollständig und lass {2} neben dem Ordner „app“ liegen.",
 };
 
 } // namespace slipway

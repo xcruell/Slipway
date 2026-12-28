@@ -81,7 +81,7 @@ constexpr Texts Hungarian{
     .madeBy = L"Készítette: {0}",
     .madeWith = L"Készült a Slipway v{0} segítségével",
     .aboutSlipway = L"Az ablak, a színek és a beállítások közös alapja",
-    .icons = L"Ikonok",
+    .credits = L"Mások munkái",
     .customStyle = L"Egyéni",
     .customColorsHint =
         L"A világos és a sötét módnak saját színei vannak. Az éppen látott mód színeit módosítod.",
@@ -156,6 +156,8 @@ constexpr Texts Hungarian{
     .findable = L"Más programok megtalálhatják: {0}",
     .findableHint =
         L"Csak neked felvesz egy bejegyzést a Windowsba, hogy más programok felajánlhassák a fájlok megnyitását ezzel: {0}. Kikapcsoláskor a bejegyzés törlődik.",
+    .programMissing =
+        L"A(z) {0} nem tud elindulni: hiányzik a következő: {1}. Csomagold ki a teljes zip-fájlt, és tartsd a {2} fájlt az „app” mappa mellett.",
 };
 
 } // namespace slipway

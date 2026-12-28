@@ -10,9 +10,19 @@
 namespace slipway
 {
 
-// Starts a program with its own folder as current folder, and does not wait for it.
+// The current folder of a program that starts. It stays in use as long as the program runs.
+enum class StartFolder
+{
+    // Where the program file lies.
+    OfProgram,
+    // The one of this process, for arguments with relative paths.
+    Current,
+};
+
+// Does not wait for the program.
 [[nodiscard]] std::optional<FileError> StartProgram(const std::filesystem::path& program,
-                                                    const std::wstring& arguments);
+                                                    const std::wstring& arguments,
+                                                    StartFolder folder = StartFolder::OfProgram);
 
 // Runs a command line tool without a window and waits for it. Any exit code but 0 counts as damaged input.
 [[nodiscard]] std::optional<FileError> RunTool(const std::filesystem::path& program,

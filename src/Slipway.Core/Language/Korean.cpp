@@ -79,7 +79,7 @@ constexpr Texts Korean{
     .madeBy = L"제작: {0}",
     .madeWith = L"Slipway v{0} 기반으로 제작",
     .aboutSlipway = L"창, 색, 설정의 공통 기반",
-    .icons = L"아이콘",
+    .credits = L"포함된 저작물",
     .customStyle = L"사용자 지정",
     .customColorsHint =
         L"밝은 모드와 어두운 모드는 각각 다른 색을 가집니다. 지금 보이는 모드의 색이 변경됩니다.",
@@ -150,6 +150,8 @@ constexpr Texts Korean{
     .findable = L"다른 프로그램이 {0}을(를) 찾을 수 있게 하기",
     .findableHint =
         L"다른 프로그램에서 {0}(으)로 파일 열기를 제공할 수 있도록 현재 사용자용 항목을 Windows에 추가합니다. 끄면 항목이 제거됩니다.",
+    .programMissing =
+        L"{0}을(를) 시작할 수 없습니다. {1} 파일이 없습니다. zip 파일의 압축을 모두 풀고 {2} 파일을 “app” 폴더와 같은 위치에 두세요.",
 };
 
 } // namespace slipway

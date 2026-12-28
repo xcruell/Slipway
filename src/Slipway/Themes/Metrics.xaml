@@ -36,6 +36,7 @@
     <Thickness x:Key="TabMargin">0,0,6,0</Thickness>
     <!-- The space on the right is for the button that closes the tab. -->
     <Thickness x:Key="TabPadding">10,0,32,0</Thickness>
+    <Thickness x:Key="TabPlateLine">0,0,0,2</Thickness>
     <x:Double x:Key="TabIconSize">16</x:Double>
     <x:Double x:Key="TabCloseButtonSize">30</x:Double>
     <x:Double x:Key="UnsavedDotSize">7</x:Double>

@@ -80,7 +80,7 @@ constexpr Texts Japanese{
     .madeBy = L"作者: {0}",
     .madeWith = L"Slipway v{0} で作成",
     .aboutSlipway = L"ウィンドウ、色、設定の共通基盤",
-    .icons = L"アイコン",
+    .credits = L"含まれる作品",
     .customStyle = L"カスタム",
     .customColorsHint = L"ライトとダークには別々の色があります。変更されるのは、現在表示中のモードの色です。",
     .primaryColor = L"アクセント",
@@ -154,6 +154,8 @@ constexpr Texts Japanese{
     .findable = L"ほかのプログラムが {0} を見つけられるようにする",
     .findableHint =
         L"ほかのプログラムが {0} でファイルを開く項目を表示できるように、あなた専用の項目を Windows に追加します。オフにすると削除されます。",
+    .programMissing =
+        L"{0} を起動できません: {1} が見つかりません。zip ファイルをすべて展開し、{2} を「app」フォルダーと同じ場所に置いてください。",
 };
 
 } // namespace slipway

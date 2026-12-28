@@ -50,6 +50,19 @@ What is where. Look here before writing something new, and add new parts.
 
 `tests/Slipway.Core.Tests` tests this part. The older parts are still tested in Skerry.
 
+## Slipway.Launcher
+
+The small program that a user starts. It lies next to the folder `app` and starts the real program in there. As a single `.exe` it contains that folder, and unpacks it to `%LOCALAPPDATA%\<name>\program` before the first start. A program only needs a project that sets `ProgramName` and imports `Slipway.Launcher.props`, like `example/Launcher`.
+
+## Scripts
+
+| File | Purpose |
+|---|---|
+| `scripts/VisualStudio.ps1` | Finds Visual Studio and calls MSBuild. |
+| `scripts/ProgramPackage.ps1` | Makes the finished package of a program: a folder, a zip file and a single `.exe`. |
+| `scripts/SingleProgram.ps1` | Packs the program folder into the launcher. |
+| `package.ps1` | Makes the package of the example. |
+
 ## Slipway
 
 | File | Purpose |
@@ -69,7 +82,8 @@ What is where. Look here before writing something new, and add new parts.
 | `Controls/TopicsPage` | A page with topics on the left, such as the settings. |
 | `Controls/SettingsCard`, `Controls/CollapsibleSections` | Cards with a heading that closes them, and their usual content. |
 | `Controls/SwitchButton`, `Controls/ChoiceButton`, `Controls/ValueSlider`, `Controls/ColorButton` | Input. `ColorFlyout` is the choice of a color without the button. |
-| `Controls/Dialog` | Dialogs and forms. `DialogQueue` shows one after the other. |
+| `Controls/Dialog` | Dialogs and forms. `DialogQueue` shows one after the other. `StartAtCloseButton` keeps a quick press of Enter from choosing something. |
+| `Controls/StartPage` | What a window shows while no file is open: logo, hint, buttons and recent files. |
 | `Controls/Notices` | Short messages, with an action such as undo, and running work with a bar and buttons to hold and cancel it. |
 | `Controls/CommandSearch` | Finds a command by its name and runs it, usually with Ctrl+Shift+P. |
 | `Controls/TabStrip` | A row of tabs, with a dot for unsaved changes. |

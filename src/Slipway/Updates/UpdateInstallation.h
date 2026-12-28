@@ -5,6 +5,7 @@
 #include "Slipway.Core/Platform/ShellThread.h"
 #include "Slipway.Core/Updates/StartOptions.h"
 #include "Slipway/Composition/ErrorReporter.h"
+#include "Slipway/Updates/UpdateViewModel.h"
 
 namespace slipway
 {
@@ -20,9 +21,10 @@ struct InstallationServices
     std::vector<std::wstring> companions;
 };
 
-// Replaces the program in options.installation with this one, starts it and calls finished on a background
-// thread. This program shows no window of its own in the meantime. If something fails, the user learns it,
-// and the old version starts again.
-void InstallThisVersion(InstallationServices services, StartOptions options, std::function<void()> finished);
+// Does what an update wants from this start: replace the older version and start the new one, or remove the
+// download afterwards. True if the program must open no window. exit then runs on the UI thread, where this
+// has to be called as well. If something fails, the user learns it, and the old version starts again.
+[[nodiscard]] bool ContinueUpdate(InstallationServices services, const StartOptions& options,
+                                  UpdateViewModel& updates, std::function<void()> exit);
 
 } // namespace slipway

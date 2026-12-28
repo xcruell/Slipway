@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 
 #include "Slipway.Core/Platform/ProgramFolders.h"
 
@@ -14,6 +15,9 @@ namespace slipway
 [[nodiscard]] bool IsRegistered(const ProgramIdentity& program, const std::filesystem::path& file);
 
 void Register(const ProgramIdentity& program, const std::filesystem::path& file);
+
+// What another program has written. Empty without an entry. The file may be gone in the meantime.
+[[nodiscard]] std::optional<std::filesystem::path> FindRegistered(const ProgramIdentity& program);
 
 // Leaves nothing behind.
 void Unregister(const ProgramIdentity& program);

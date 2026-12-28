@@ -28,6 +28,7 @@
     <Page Include="$(SlipwayRoot)Themes\Section.xaml"><Link>Slipway\Themes\Section.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Tabs.xaml"><Link>Slipway\Themes\Tabs.xaml</Link></Page>
     <Page Include="$(SlipwayRoot)Themes\Settings.xaml"><Link>Slipway\Themes\Settings.xaml</Link></Page>
+    <Page Include="$(SlipwayRoot)Themes\StartPage.xaml"><Link>Slipway\Themes\StartPage.xaml</Link></Page>
   </ItemGroup>
   <ItemGroup>
     <Midl Include="$(SlipwayRoot)Controls\WindowTitleBar.idl" />

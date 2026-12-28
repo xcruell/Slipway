@@ -2,6 +2,7 @@
 #include "App.xaml.h"
 
 #include "Slipway/Composition/ProgramLanguage.h"
+#include "Slipway/Updates/UpdateInstallation.h"
 
 namespace winrt::Example::implementation
 {
@@ -22,6 +23,13 @@ void App::OnLaunched(Microsoft::UI::Xaml::LaunchActivatedEventArgs const&)
     {
         m_services = std::make_unique<example::Services>();
         slipway::ApplyLanguage(m_services->settings.Current().shared.language);
+        if (slipway::ContinueUpdate(
+                {example::Identity, m_services->internetThread, m_services->files, m_services->errors, {}},
+                slipway::StartOptions::Parse(GetCommandLineW()), m_services->updates,
+                [strong = get_strong()] { strong->Exit(); }))
+        {
+            return;
+        }
         OpenWindow(std::nullopt);
     }
     catch (...)

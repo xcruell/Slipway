@@ -1,5 +1,6 @@
 #include "Slipway.Core/Updates/Release.h"
 
+#include <algorithm>
 #include <format>
 
 #include <Windows.h>
@@ -34,7 +35,9 @@ Result<Release> ParseRelease(const ProgramIdentity& program, std::string_view re
         return unexpected;
     }
     // The name comes from the version of the program inside, so a wrong tag is noticed here.
-    const std::wstring fileName = std::format(L"{}-{}-x64.zip", program.name, version->Text());
+    std::wstring fileName = std::format(L"{}-{}-x64.zip", program.name, version->Text());
+    // GitHub allows no spaces there, so ProgramPackage.ps1 leaves them out.
+    std::ranges::replace(fileName, L' ', L'-');
     // Nothing is ever downloaded from anywhere else.
     const std::wstring address = std::format(L"https://github.com/{}/releases/download/", program.repository);
     for (const JsonObject& file : ReadObjects(release.get(), L"assets"))

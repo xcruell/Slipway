@@ -80,7 +80,7 @@ constexpr Texts Finnish{
     .madeBy = L"Tekijä: {0}",
     .madeWith = L"Tehty Slipway v{0}:lla",
     .aboutSlipway = L"Ikkunan, värien ja asetusten yhteinen perusta",
-    .icons = L"Kuvakkeet",
+    .credits = L"Muiden tekijöiden työt",
     .customStyle = L"Oma",
     .customColorsHint =
         L"Vaalealla ja tummalla tilalla on omat värit. Muutat nyt näkyvissä olevan tilan värejä.",
@@ -151,6 +151,8 @@ constexpr Texts Finnish{
     .findable = L"Anna muiden ohjelmien löytää {0}",
     .findableHint =
         L"Lisää Windowsiin merkinnän vain sinulle, jotta muut ohjelmat voivat tarjota tiedostojen avaamista ohjelmalla {0}. Poistaminen käytöstä poistaa merkinnän.",
+    .programMissing =
+        L"{0} ei voi käynnistyä: {1} puuttuu. Pura koko zip-tiedosto ja pidä {2} kansion ”app” vieressä.",
 };
 
 } // namespace slipway

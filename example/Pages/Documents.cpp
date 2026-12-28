@@ -3,6 +3,7 @@
 
 #include "Slipway/Composition/UiThread.h"
 #include "Slipway/Controls/SettingsCard.h"
+#include "Slipway/Controls/StartPage.h"
 #include "Slipway/Controls/StyledElements.h"
 #include "Slipway/Controls/TabStrip.h"
 #include "Slipway/Controls/UnsavedChanges.h"
@@ -182,6 +183,17 @@ void ShowDocuments(Panel const& page, Services& services)
                      L"whether to save. Nothing is really saved here.");
     std::make_shared<Editor>(services)->AddTo(card);
     AddRecentFiles(page, services);
+    const auto start = slipway::AddCard(page, services.sections, L"Start page", L"example.start");
+    start.Children().Append(slipway::CreateStartPage(
+        {.logo = Icon::Slipway,
+         .title = L"Nothing open yet",
+         .hint = L"What a window shows while no file is open.",
+         .actions = {{L"Open", [&services] { services.notices.Show(L"Open"); }}},
+         .recentTitle = L"Recently used",
+         .fileIcon = Icon::Files,
+         .recentFiles = {L"C:\\Example\\Notes.txt", L"C:\\Example\\List.txt"},
+         .openRecent = [&services](const std::wstring& path) { services.notices.Show(path); }},
+        services.icons, services.errors));
 }
 
 } // namespace example

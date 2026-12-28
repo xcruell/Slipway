@@ -118,7 +118,7 @@ void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutPr
                                           texts.license(), licenses));
     rows.Children().Append(CreateAboutRow(icons.Get(Icon::Slipway), texts.madeWith(SlipwayVersion),
                                           texts.aboutSlipway(), CreateRepositoryLink(SlipwayRepository)));
-    rows.Children().Append(CreateAboutRow(icons.Get(Icon::Look), texts.icons(), about.credits, nullptr));
+    rows.Children().Append(CreateAboutRow(icons.Get(Icon::Look), texts.credits(), about.credits, nullptr));
 }
 
 void AddOtherProgramsCard(TopicsPage& page, CollapsibleSections& sections, const ProgramIdentity& program,

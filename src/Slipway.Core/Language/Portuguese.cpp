@@ -81,7 +81,7 @@ constexpr Texts Portuguese{
     .madeBy = L"Criado por {0}",
     .madeWith = L"Criado com Slipway v{0}",
     .aboutSlipway = L"A base comum para janela, cores e configurações",
-    .icons = L"Ícones",
+    .credits = L"Obras incluídas",
     .customStyle = L"Próprio",
     .customColorsHint =
         L"Os modos claro e escuro têm cores próprias. Você está mudando as do modo visível agora.",
@@ -153,6 +153,8 @@ constexpr Texts Portuguese{
     .findable = L"Permitir que outros programas encontrem {0}",
     .findableHint =
         L"Adiciona uma entrada no Windows, só para você, para que outros programas possam oferecer abrir arquivos com {0}. Desativar remove a entrada.",
+    .programMissing =
+        L"O {0} não pode iniciar: {1} não foi encontrado. Extraia todo o arquivo zip e deixe {2} ao lado da pasta “app”.",
 };
 
 } // namespace slipway

@@ -11,6 +11,10 @@ namespace slipway
     winrt::Microsoft::UI::Xaml::FrameworkElement const& owner, std::wstring_view title,
     winrt::Windows::Foundation::IInspectable const& content);
 
+// Enter then cancels until the user has moved to another button. For questions in which a mistake costs
+// something.
+void StartAtCloseButton(winrt::Microsoft::UI::Xaml::Controls::ContentDialog const& dialog);
+
 // Shows one dialog after the other, because XAML fails for a second one at the same time. Every dialog of
 // the program has to use it. Use it only on the UI thread.
 class DialogQueue

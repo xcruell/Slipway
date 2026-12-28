@@ -33,8 +33,7 @@ std::wstring Describe(const InstallationFailure& failure)
     FAIL_FAST();
 }
 
-} // namespace
-
+// Calls finished on a background thread.
 void InstallThisVersion(InstallationServices services, StartOptions options, std::function<void()> finished)
 {
     ShellThread& thread = services.thread;
@@ -66,6 +65,27 @@ void InstallThisVersion(InstallationServices services, StartOptions options, std
             services.errors.Report(ErrorContext, error->Message());
         }
     });
+}
+
+} // namespace
+
+bool ContinueUpdate(InstallationServices services, const StartOptions& options, UpdateViewModel& updates,
+                    std::function<void()> exit)
+{
+    if (options.installation)
+    {
+        const auto dispatcher = winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread();
+        InstallThisVersion(std::move(services), options, [exit = std::move(exit), dispatcher] {
+            WI_VERIFY(dispatcher.TryEnqueue([exit] { exit(); }));
+        });
+        return true;
+    }
+    if (options.finishedInstaller)
+    {
+        updates.RemoveDownload(*options.finishedInstaller,
+                               options.opensWindow ? std::function<void()>{[] {}} : std::move(exit));
+    }
+    return !options.opensWindow;
 }
 
 } // namespace slipway

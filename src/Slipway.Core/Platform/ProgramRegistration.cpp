@@ -19,8 +19,12 @@ std::wstring KeyOf(const ProgramIdentity& program)
 
 bool IsRegistered(const ProgramIdentity& program, const std::filesystem::path& file)
 {
-    return wil::reg::try_get_value_string(HKEY_CURRENT_USER, KeyOf(program).c_str(), nullptr) ==
-           file.wstring();
+    return FindRegistered(program) == file;
+}
+
+std::optional<std::filesystem::path> FindRegistered(const ProgramIdentity& program)
+{
+    return wil::reg::try_get_value_string(HKEY_CURRENT_USER, KeyOf(program).c_str(), nullptr);
 }
 
 void Register(const ProgramIdentity& program, const std::filesystem::path& file)

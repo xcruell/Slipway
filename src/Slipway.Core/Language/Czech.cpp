@@ -79,7 +79,7 @@ constexpr Texts Czech{
     .madeBy = L"Vytvořil(a) {0}",
     .madeWith = L"Vytvořeno pomocí Slipway v{0}",
     .aboutSlipway = L"Společný základ pro okno, barvy a nastavení",
-    .icons = L"Ikony",
+    .credits = L"Použitá díla",
     .customStyle = L"Vlastní",
     .customColorsHint = L"Světlý a tmavý režim mají vlastní barvy. Měníte barvy režimu, který právě vidíte.",
     .primaryColor = L"Zvýraznění",
@@ -149,6 +149,8 @@ constexpr Texts Czech{
     .findable = L"Povolit ostatním programům najít {0}",
     .findableHint =
         L"Přidá do Windows záznam jen pro tebe, aby ostatní programy mohly nabízet otevření souborů v {0}. Vypnutím se záznam odstraní.",
+    .programMissing =
+        L"{0} se nemůže spustit: chybí {1}. Rozbalte celý soubor zip a ponechte {2} vedle složky „app“.",
 };
 
 } // namespace slipway

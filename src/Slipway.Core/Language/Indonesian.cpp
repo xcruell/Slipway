@@ -81,7 +81,7 @@ constexpr Texts Indonesian{
     .madeBy = L"Dibuat oleh {0}",
     .madeWith = L"Dibuat dengan Slipway v{0}",
     .aboutSlipway = L"Dasar bersama untuk jendela, warna, dan pengaturan",
-    .icons = L"Ikon",
+    .credits = L"Karya pihak lain",
     .customStyle = L"Kustom",
     .customColorsHint =
         L"Mode terang dan gelap punya warna sendiri. Anda mengubah warna mode yang sedang terlihat.",
@@ -153,6 +153,8 @@ constexpr Texts Indonesian{
     .findable = L"Izinkan program lain menemukan {0}",
     .findableHint =
         L"Menambahkan entri di Windows hanya untukmu, agar program lain dapat menawarkan membuka file dengan {0}. Mematikannya akan menghapus entri itu.",
+    .programMissing =
+        L"{0} tidak dapat dimulai: {1} tidak ada. Ekstrak seluruh file zip dan simpan {2} di samping folder “app”.",
 };
 
 } // namespace slipway

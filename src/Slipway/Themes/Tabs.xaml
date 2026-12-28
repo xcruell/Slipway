@@ -61,6 +61,9 @@
     <!-- Marks the tabs that are visible. -->
     <Style x:Key="TabPlateStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource Selection}" />
+        <!-- In light color styles, the selection alone hardly differs from the other tabs. -->
+        <Setter Property="BorderBrush" Value="{ThemeResource Accent}" />
+        <Setter Property="BorderThickness" Value="{StaticResource TabPlateLine}" />
     </Style>
 
     <Style x:Key="TabNameStyle" TargetType="TextBlock">

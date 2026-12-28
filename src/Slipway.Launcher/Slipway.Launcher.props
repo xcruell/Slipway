@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whole launcher of a program. The project of the program only sets its GUID and ProgramName, lists the
+     configurations, and imports Microsoft.Cpp.Default.props and this file. It needs RepoRoot, and the program in
+     src\<ProgramName>.App. If that is somewhere else, it also sets LauncherApp and LauncherResource. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetName>$(ProgramName)</TargetName>
+    <LauncherRoot>$(MSBuildThisFileDirectory)</LauncherRoot>
+    <LauncherCore>$(MSBuildThisFileDirectory)..\Slipway.Core\</LauncherCore>
+    <LauncherApp Condition="'$(LauncherApp)' == ''">$(RepoRoot)src\$(ProgramName).App\</LauncherApp>
+    <LauncherResource Condition="'$(LauncherResource)' == ''">$(LauncherApp)$(ProgramName).rc</LauncherResource>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(LauncherRoot)..\..\Cpp.Common.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(LauncherRoot)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>SLIPWAY_PROGRAM_NAME=$(ProgramName);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Contains the C++ runtime, because the libraries lie in the folder app, where Windows does not look. -->
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Release'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(LauncherApp);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.ImplementationLibrary" Version="1.0.260126.7" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Icon, version and manifest are those of the program itself. -->
+    <Manifest Include="$(LauncherApp)app.manifest" />
+    <ResourceCompile Include="$(LauncherResource)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(LauncherRoot)main.cpp" />
+    <!-- Compiled again instead of linking the library of the program, which uses the C++ runtime from the
+         libraries. -->
+    <ClCompile Include="$(LauncherCore)Domain\FileError.cpp" />
+    <ClCompile Include="$(LauncherCore)Domain\FolderPath.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\EmbeddedProgram.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\ProgramFolders.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\ProgramStart.cpp" />
+    <ClCompile Include="$(LauncherCore)Language\*.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

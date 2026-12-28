@@ -82,7 +82,7 @@ constexpr Texts Dutch{
     .madeBy = L"Gemaakt door {0}",
     .madeWith = L"Gemaakt met Slipway v{0}",
     .aboutSlipway = L"De gedeelde basis voor venster, kleuren en instellingen",
-    .icons = L"Pictogrammen",
+    .credits = L"Werk van anderen",
     .customStyle = L"Aangepast",
     .customColorsHint = L"Licht en donker hebben eigen kleuren. Je wijzigt die van de modus die je nu ziet.",
     .primaryColor = L"Accent",
@@ -154,6 +154,8 @@ constexpr Texts Dutch{
     .findable = L"Andere programma’s mogen {0} vinden",
     .findableHint =
         L"Voegt alleen voor jou een vermelding toe aan Windows, zodat andere programma’s kunnen aanbieden bestanden met {0} te openen. Uitschakelen verwijdert die weer.",
+    .programMissing =
+        L"{0} kan niet starten: {1} ontbreekt. Pak het hele zipbestand uit en houd {2} naast de map “app”.",
 };
 
 } // namespace slipway

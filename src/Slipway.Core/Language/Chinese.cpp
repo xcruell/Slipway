@@ -78,7 +78,7 @@ constexpr Texts Chinese{
     .madeBy = L"作者：{0}",
     .madeWith = L"使用 Slipway v{0} 构建",
     .aboutSlipway = L"窗口、颜色和设置的共同基础",
-    .icons = L"图标",
+    .credits = L"包含的作品",
     .customStyle = L"自定义",
     .customColorsHint = L"浅色和深色模式各有自己的颜色。现在更改的是当前显示的模式。",
     .primaryColor = L"强调色",
@@ -145,6 +145,8 @@ constexpr Texts Chinese{
     .findable = L"允许其他程序找到 {0}",
     .findableHint =
         L"仅为你在 Windows 中添加一个条目，让其他程序可以提供用 {0} 打开文件的选项。关闭后会删除该条目。",
+    .programMissing =
+        L"{0} 无法启动：缺少 {1}。请完整解压 zip 文件，并将 {2} 与“app”文件夹放在一起。",
 };
 
 } // namespace slipway

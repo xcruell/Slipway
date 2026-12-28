@@ -94,7 +94,7 @@ struct Texts
     Phrase<1> madeBy;
     Phrase<1> madeWith;
     Phrase<> aboutSlipway;
-    Phrase<> icons;
+    Phrase<> credits;
     Phrase<> customStyle;
     Phrase<> customColorsHint;
     Phrase<> primaryColor;
@@ -160,6 +160,8 @@ struct Texts
     Phrase<> otherPrograms;
     Phrase<1> findable;
     Phrase<1> findableHint;
+    // The name of the program, the missing file, and the file name of the launcher.
+    Phrase<3> programMissing;
 };
 
 extern const Texts English;

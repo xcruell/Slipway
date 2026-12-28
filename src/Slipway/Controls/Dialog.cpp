@@ -24,6 +24,17 @@ ContentDialog BuildDialog(FrameworkElement const& owner, std::wstring_view title
     return dialog;
 }
 
+void StartAtCloseButton(ContentDialog const& dialog)
+{
+    dialog.Opened([](ContentDialog const& sender, auto&&) {
+        // The last element that the tab key reaches.
+        if (const auto button = Input::FocusManager::FindLastFocusableElement(sender).try_as<Control>())
+        {
+            button.Focus(FocusState::Programmatic);
+        }
+    });
+}
+
 DialogQueue::DialogQueue(ErrorReporter& errors) noexcept : m_errors{errors} {}
 
 void DialogQueue::Show(Dialog const& dialog, ClosedAction closed)

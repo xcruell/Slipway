@@ -25,6 +25,12 @@ struct StartOptions
     // False if the user has closed the program and does not expect it to come back after the update.
     bool opensWindow{true};
 
+    // False for a start by the user, whose command line may name files instead.
+    [[nodiscard]] bool BelongsToUpdate() const noexcept
+    {
+        return installation || finishedInstaller;
+    }
+
     [[nodiscard]] static StartOptions Parse(const wchar_t* commandLine);
     // Everything behind the program name.
     [[nodiscard]] std::wstring Arguments() const;

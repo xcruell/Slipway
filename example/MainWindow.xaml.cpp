@@ -105,6 +105,7 @@ void MainWindow::Finish()
             [&](example::Settings& settings) { settings.shared.window = m_frame->Position(); });
     });
     m_services.errors.Guard(L"Settings", [&] { m_services.settings.SaveNow(); });
+    m_services.errors.Guard(L"Update", [&] { m_services.updates.InstallAfterClosing(); });
 }
 
 void MainWindow::AddCommands()
