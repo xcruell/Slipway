@@ -21,9 +21,25 @@ A slipway is the ramp on which ships are built and launched. This one is for pro
 
 These are built on it:
 
-- [Skerry](https://github.com/xcruell/Skerry): a file manager with tabs, split view and a start page of your own
-- [Calloo](https://github.com/xcruell/Calloo): a MIDI player with falling notes, for listening, practicing and editing
-- [Tystie](https://github.com/xcruell/Tystie): a text editor that takes good care of your text
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/xcruell/Skerry"><img src="https://raw.githubusercontent.com/xcruell/Skerry/main/assets/icons/app/skerry.svg" width="96" alt="Skerry logo"></a><br>
+      <a href="https://github.com/xcruell/Skerry"><b>Skerry</b></a><br>
+      File manager
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/xcruell/Calloo"><img src="https://raw.githubusercontent.com/xcruell/Calloo/main/assets/icons/app/calloo.svg" width="96" alt="Calloo logo"></a><br>
+      <a href="https://github.com/xcruell/Calloo"><b>Calloo</b></a><br>
+      MIDI player
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/xcruell/Tystie"><img src="https://raw.githubusercontent.com/xcruell/Tystie/main/assets/icons/app/tystie.svg" width="96" alt="Tystie logo"></a><br>
+      <a href="https://github.com/xcruell/Tystie"><b>Tystie</b></a><br>
+      Text editor
+    </td>
+  </tr>
+</table>
 
 > [!NOTE]
 > Slipway is C++20 with WinUI 3 and gets compiled into each program, so there is no extra DLL. It changes whenever one of my programs needs it to. If you use it, stay on a commit that works for you.
@@ -67,7 +83,7 @@ These are built on it:
 The pictures show **Slipway Example**, a small program in which you can click through every part. You can get it from the [releases](https://github.com/xcruell/Slipway/releases/latest):
 
 - **`Slipway-Example-<version>-x64.zip`** is the one I recommend. Unpack all of it and start `Slipway Example.exe`.
-- **`Slipway-Example-<version>-x64.exe`** is a single file. It unpacks itself at the first start, which a few virus scanners wrongly find suspicious.
+- **`Slipway-Example-<version>-x64.exe`** is a single file. At the first start it unpacks itself to `%LOCALAPPDATA%\Programs\Slipway Example`, which a few virus scanners wrongly find suspicious.
 
 It is not signed, so Windows may show a blue warning at the first start. **More info**, then **Run anyway** gets you past it.
 

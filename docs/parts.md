@@ -35,7 +35,8 @@ What is where. Look here before writing something new, and add new parts.
 | `Platform/HttpsRequest` | The only place with internet access. |
 | `Platform/Sha256` | Checksums. |
 | `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one. Only if the user wants it. |
-| `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking the one inside a single `.exe`. |
+| `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking or updating the one inside a single `.exe`. |
+| `Platform/FileVersion` | The version of a program file. |
 | `Platform/ImageFile`, `Platform/LocalContent` | Reading images, and whether a file is on this computer or only in the cloud. |
 | `Platform/Json`, `Platform/Utf8`, `Platform/MouseSettings` | JSON, text encoding, the mouse wheel settings of Windows. |
 | `Settings/Settings` | The settings that every program has. |
@@ -47,12 +48,13 @@ What is where. Look here before writing something new, and add new parts.
 | `Themes/DesktopWallpaper`, `Themes/ShippedBackgrounds` | The desktop background, blurred, and the images in `assets/backgrounds`. |
 | `Updates/UpdateService`, `Updates/Release`, `Updates/CheckedFile` | Finding and downloading the newest version from GitHub, and checking it. |
 | `Updates/UpdateInstaller`, `Updates/StartOptions` | Replacing the files of the program. |
+| `Updates/OldVersions` | What single programs up to Slipway 0.2.0 have left behind. |
 
 `tests/Slipway.Core.Tests` tests this part. The older parts are still tested in Skerry.
 
 ## Slipway.Launcher
 
-The small program that a user starts. It lies next to the folder `app` and starts the real program in there. As a single `.exe` it contains that folder, and unpacks it to `%LOCALAPPDATA%\<name>\program` before the first start. A program only needs a project that sets `ProgramName` and imports `Slipway.Launcher.props`, like `example/Launcher`.
+The small program that a user starts. It lies next to the folder `app` and starts the real program in there. As a single `.exe` it contains that folder, and unpacks it to `%LOCALAPPDATA%\Programs\<name>` before the first start. A newer single `.exe` replaces the version there like any other update, an older one starts it as it is. A program only needs a project that sets `ProgramName` and imports `Slipway.Launcher.props`, like `example/Launcher`.
 
 ## Scripts
 

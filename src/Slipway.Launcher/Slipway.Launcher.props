@@ -48,9 +48,12 @@
          libraries. -->
     <ClCompile Include="$(LauncherCore)Domain\FileError.cpp" />
     <ClCompile Include="$(LauncherCore)Domain\FolderPath.cpp" />
+    <ClCompile Include="$(LauncherCore)Domain\VersionNumber.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\EmbeddedProgram.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\FileVersion.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\ProgramFolders.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\ProgramStart.cpp" />
+    <ClCompile Include="$(LauncherCore)Updates\StartOptions.cpp" />
     <ClCompile Include="$(LauncherCore)Language\*.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

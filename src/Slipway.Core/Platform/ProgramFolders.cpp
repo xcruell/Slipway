@@ -40,7 +40,12 @@ std::filesystem::path UpdateDirectory(const ProgramIdentity& program)
     return LocalDataDirectory(program) / L"updates";
 }
 
-std::filesystem::path UnpackedProgramDirectory(const ProgramIdentity& program)
+std::filesystem::path InstalledProgramDirectory(const ProgramIdentity& program)
+{
+    return FolderOfUser(FOLDERID_UserProgramFiles) / program.name;
+}
+
+std::filesystem::path OldVersionsDirectory(const ProgramIdentity& program)
 {
     return LocalDataDirectory(program) / L"program";
 }

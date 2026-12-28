@@ -1,6 +1,7 @@
 #include "Slipway.Core/Platform/EmbeddedProgram.h"
 
 #include <cstring>
+#include <format>
 #include <vector>
 
 #include <Windows.h>
@@ -10,6 +11,10 @@
 #include <wil/safecast.h>
 
 #include "Slipway.Core/Domain/FolderPath.h"
+#include "Slipway.Core/Domain/VersionNumber.h"
+#include "Slipway.Core/Platform/FileVersion.h"
+#include "Slipway.Core/Platform/ProgramStart.h"
+#include "Slipway.Core/Updates/StartOptions.h"
 
 namespace slipway
 {
@@ -23,8 +28,53 @@ namespace
 constexpr WORD DataResource = 1000;
 constexpr WORD IdResource = 1001;
 
-// Written last: without it, unpacking was interrupted.
-constexpr const wchar_t* CompleteName = L"unpacked.txt";
+// Contains the id of what was unpacked, and nothing before everything is there. Lies in the app folder, which an
+// update replaces as a whole.
+constexpr const wchar_t* MarkerName = L"unpacked.txt";
+
+fs::path MarkerIn(const fs::path& folder)
+{
+    return folder / AppFolderName / MarkerName;
+}
+
+// Empty if there is none. An empty text means that unpacking was interrupted.
+std::optional<std::wstring> ReadMarker(const fs::path& folder)
+{
+    const wil::unique_hfile file{CreateFileW(MarkerIn(folder).c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
+    if (!file)
+    {
+        return std::nullopt;
+    }
+    wchar_t text[128]{};
+    DWORD size = 0;
+    THROW_IF_WIN32_BOOL_FALSE(ReadFile(file.get(), text, sizeof(text), &size, nullptr));
+    return std::wstring{text, size / sizeof(wchar_t)};
+}
+
+// Two starts at the same time would write the same files.
+wil::unique_mutex CreateStartMutex(const ProgramIdentity& identity)
+{
+    wil::unique_mutex mutex{
+        CreateMutexW(nullptr, FALSE, std::format(L"Local\\{}.Unpacking", identity.name).c_str())};
+    THROW_LAST_ERROR_IF_NULL(mutex);
+    return mutex;
+}
+
+// Whether a start of program should install it over the version in installed.
+bool IsReplacedBy(const EmbeddedProgram& program, const fs::path& installed, const fs::path& file)
+{
+    const auto newVersion = VersionNumber::Parse(program.id.substr(0, program.id.find(L'-')));
+    THROW_HR_IF(E_UNEXPECTED, !newVersion);
+    const auto oldVersion = VersionOf(file);
+    if (oldVersion != newVersion)
+    {
+        return !oldVersion || *oldVersion < *newVersion;
+    }
+    // Another build of the same version. After an update from GitHub there is no marker.
+    const auto marker = ReadMarker(installed);
+    return marker && *marker != program.id;
+}
 
 using unique_decompressor =
     wil::unique_any<DECOMPRESSOR_HANDLE, decltype(&CloseDecompressor), CloseDecompressor>;
@@ -143,15 +193,12 @@ std::optional<EmbeddedProgram> FindEmbeddedProgram()
 std::optional<FileError> Unpack(const ProgramIdentity& identity, const EmbeddedProgram& program,
                                 const fs::path& folder)
 {
-    // Two starts at the same time would write the same files.
-    const wil::unique_mutex mutex{
-        CreateMutexW(nullptr, FALSE, std::format(L"Local\\{}.Unpacking", identity.name).c_str())};
-    THROW_LAST_ERROR_IF_NULL(mutex);
+    const auto mutex = CreateStartMutex(identity);
     const auto lock = mutex.acquire();
 
-    const fs::path complete = folder / CompleteName;
     std::error_code error;
-    if (fs::exists(complete, error) && fs::exists(folder / AppFolderName / ProgramFileName(identity), error))
+    if (!ReadMarker(folder).value_or(L"").empty() &&
+        fs::exists(folder / AppFolderName / ProgramFileName(identity), error))
     {
         return std::nullopt;
     }
@@ -160,6 +207,10 @@ std::optional<FileError> Unpack(const ProgramIdentity& identity, const EmbeddedP
     if (rest.empty())
     {
         return FileError::FromWin32(ERROR_FILE_CORRUPT, folder);
+    }
+    if (auto failure = Write(MarkerIn(folder), {}))
+    {
+        return failure;
     }
     while (!rest.empty())
     {
@@ -173,7 +224,73 @@ std::optional<FileError> Unpack(const ProgramIdentity& identity, const EmbeddedP
             return failure;
         }
     }
-    return Write(complete, {});
+    return Write(MarkerIn(folder), {reinterpret_cast<const uint8_t*>(program.id.data()),
+                                    program.id.size() * sizeof(wchar_t)});
+}
+
+Result<std::optional<ProgramToStart>> PrepareProgram(const ProgramIdentity& identity,
+                                                     const EmbeddedProgram& program, const fs::path& installed,
+                                                     const fs::path& updates)
+{
+    using Prepared = std::optional<ProgramToStart>;
+
+    const fs::path file = fs::path{AppFolderName} / ProgramFileName(identity);
+    const auto marker = ReadMarker(installed);
+    const bool isInterrupted = marker && marker->empty();
+    if (isInterrupted || !fs::exists(installed / file))
+    {
+        if (!marker && fs::exists(installed) && !fs::is_empty(installed))
+        {
+            return FileError::FromWin32(ERROR_ALREADY_EXISTS, installed);
+        }
+        if (auto error = Unpack(identity, program, installed))
+        {
+            return std::move(*error);
+        }
+        return Prepared{{installed / file, {}}};
+    }
+    if (!IsReplacedBy(program, installed, installed / file))
+    {
+        return Prepared{{installed / file, {}}};
+    }
+    if (IsRunningElsewhere(installed / file))
+    {
+        return FileError::FromWin32(ERROR_SHARING_VIOLATION, installed);
+    }
+    const fs::path source = updates / program.id;
+    if (IsRunningElsewhere(source / file))
+    {
+        return Prepared{};
+    }
+    if (auto error = Unpack(identity, program, source))
+    {
+        return std::move(*error);
+    }
+    const StartOptions options{
+        .installation =
+            StartOptions::Installation{installed / ProgramFileName(identity), GetCurrentProcessId()}};
+    return Prepared{{source / file, options.Arguments()}};
+}
+
+std::optional<FileError> StartEmbeddedProgram(const ProgramIdentity& identity, const EmbeddedProgram& program,
+                                              const std::wstring& arguments)
+{
+    const auto mutex = CreateStartMutex(identity);
+    const auto lock = mutex.acquire();
+    const auto prepared =
+        PrepareProgram(identity, program, InstalledProgramDirectory(identity), UpdateDirectory(identity));
+    if (!prepared.HasValue())
+    {
+        return prepared.Error();
+    }
+    const auto& start = prepared.Value();
+    if (!start)
+    {
+        return std::nullopt;
+    }
+    // The update knows no other arguments. Files that the user opened with the new version are not passed on then.
+    return StartProgram(start->file, start->arguments.empty() ? arguments : start->arguments,
+                        StartFolder::Current);
 }
 
 } // namespace slipway

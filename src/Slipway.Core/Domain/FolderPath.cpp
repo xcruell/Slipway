@@ -178,6 +178,16 @@ bool IsSamePath(std::wstring_view left, std::wstring_view right) noexcept
                                 static_cast<int>(right.size()), TRUE) == CSTR_EQUAL;
 }
 
+bool IsInside(std::wstring_view path, std::wstring_view folder)
+{
+    if (!IsSamePath(path.substr(0, folder.size()), folder))
+    {
+        return false;
+    }
+    // C:\Musical does not lie in C:\Music. A drive already ends with a backslash.
+    return path.size() == folder.size() || folder.ends_with(L'\\') || path[folder.size()] == L'\\';
+}
+
 bool PathLess::operator()(std::wstring_view left, std::wstring_view right) const noexcept
 {
     return CompareStringOrdinal(left.data(), static_cast<int>(left.size()), right.data(),

@@ -23,8 +23,12 @@ struct ProgramIdentity
 // For downloaded versions. Exists only during an update.
 [[nodiscard]] std::filesystem::path UpdateDirectory(const ProgramIdentity& program);
 
-// Where the program in a single file unpacks itself. Every build has a folder of its own there.
-[[nodiscard]] std::filesystem::path UnpackedProgramDirectory(const ProgramIdentity& program);
+// %LOCALAPPDATA%\Programs\<name>, the place of Windows for programs of one user. The program in a single file
+// unpacks itself there. The path stays the same with every version, so that shortcuts keep working.
+[[nodiscard]] std::filesystem::path InstalledProgramDirectory(const ProgramIdentity& program);
+
+// Where it did so before, with a folder for every version.
+[[nodiscard]] std::filesystem::path OldVersionsDirectory(const ProgramIdentity& program);
 
 // %APPDATA%\<name>\settings.json of the current user.
 [[nodiscard]] std::filesystem::path SettingsFilePath(const ProgramIdentity& program);

@@ -43,6 +43,9 @@ private:
 // Like Windows, ignores upper and lower case.
 [[nodiscard]] bool IsSamePath(std::wstring_view left, std::wstring_view right) noexcept;
 
+// Whether path is folder itself, or lies somewhere below it. Both are absolute and normalized.
+[[nodiscard]] bool IsInside(std::wstring_view path, std::wstring_view folder);
+
 // The order for sets of paths. Ignores upper and lower case as well.
 struct PathLess
 {

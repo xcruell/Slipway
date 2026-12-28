@@ -7,6 +7,7 @@
 #include <string>
 
 #include "Slipway.Core/Domain/FileError.h"
+#include "Slipway.Core/Domain/Result.h"
 #include "Slipway.Core/Platform/ProgramFolders.h"
 
 namespace slipway
@@ -16,7 +17,8 @@ namespace slipway
 // only file that a user needs.
 struct EmbeddedProgram
 {
-    // Different for every build. Suitable as the name of a folder.
+    // The version and a checksum, such as 0.1.0-1a2b3c4d. Different for every build, and suitable as the name of
+    // a folder.
     std::wstring id;
     std::span<const uint8_t> data;
 };
@@ -29,5 +31,28 @@ struct EmbeddedProgram
 // program alone.
 [[nodiscard]] std::optional<FileError> Unpack(const ProgramIdentity& identity, const EmbeddedProgram& program,
                                               const std::filesystem::path& folder);
+
+struct ProgramToStart
+{
+    std::filesystem::path file;
+    // Before those of the user. Not empty if this start has to install the program first.
+    std::wstring arguments;
+};
+
+// Finds out what a single program has to start, and unpacks it if necessary:
+// - Nothing is installed yet: the program unpacks itself into installed.
+// - The same or a newer version is there, for example after an update: that one.
+// - An older one is there: the program unpacks itself into updates and replaces it like any other update, so that
+//   the old files go to the recycle bin. InUse if the old version is still open.
+// Empty if another start is already installing it. Never writes into a folder with something else in it.
+[[nodiscard]] Result<std::optional<ProgramToStart>> PrepareProgram(const ProgramIdentity& identity,
+                                                                   const EmbeddedProgram& program,
+                                                                   const std::filesystem::path& installed,
+                                                                   const std::filesystem::path& updates);
+
+// Prepares it and starts it, while no other start does the same.
+[[nodiscard]] std::optional<FileError> StartEmbeddedProgram(const ProgramIdentity& identity,
+                                                            const EmbeddedProgram& program,
+                                                            const std::wstring& arguments);
 
 } // namespace slipway

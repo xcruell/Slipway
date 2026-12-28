@@ -27,16 +27,18 @@ std::wstring StartRealProgram(const std::wstring& arguments)
     using namespace slipway;
 
     UseLanguage(ChooseLanguage({}, WindowsLanguages()));
-    std::filesystem::path folder = ProgramDirectory();
     if (const auto embedded = FindEmbeddedProgram())
     {
-        folder = UnpackedProgramDirectory(Identity) / embedded->id;
-        if (const auto error = Unpack(Identity, *embedded, folder))
+        const auto error = StartEmbeddedProgram(Identity, *embedded, arguments);
+        if (!error)
         {
-            return error->Message();
+            return {};
         }
+        return error->kind == FileErrorKind::InUse
+                   ? CurrentTexts().updateBlocked(Identity.name)
+                   : std::format(L"{}\n\n{}", error->Message(), error->path);
     }
-    const auto program = folder / AppFolderName / ProgramFileName(Identity);
+    const auto program = ProgramDirectory() / AppFolderName / ProgramFileName(Identity);
     // Relative paths in the arguments belong to the folder in which the user started this one.
     const auto error = StartProgram(program, arguments, StartFolder::Current);
     if (!error)
@@ -59,7 +61,7 @@ int ShowError(const std::wstring& message)
 } // namespace
 
 // Lies next to the folder app and starts the real program in there. As a single program, it contains that
-// folder and unpacks it before the first start.
+// folder and installs it before the first start.
 int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR arguments, _In_ int)
 {
     try
