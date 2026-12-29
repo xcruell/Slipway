@@ -29,10 +29,11 @@ int32_t FindIndexAt(ItemsRepeater const& repeater, winrt::Windows::Foundation::P
         // Entries outside of the visible area have no element.
         if (const auto element = repeater.TryGetElement(index))
         {
+            // Where it belongs, even while it still glides there.
+            const auto place = element.ActualOffset();
             const auto size = element.ActualSize();
-            const auto bounds = element.TransformToVisual(repeater).TransformBounds({0, 0, size.x, size.y});
-            if (position.X >= bounds.X && position.X < bounds.X + bounds.Width && position.Y >= bounds.Y &&
-                position.Y < bounds.Y + bounds.Height)
+            if (position.X >= place.x && position.X < place.x + size.x && position.Y >= place.y &&
+                position.Y < place.y + size.y)
             {
                 return index;
             }

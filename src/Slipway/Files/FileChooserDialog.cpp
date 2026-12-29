@@ -586,7 +586,7 @@ private:
 
     void SortBy(SortKey key)
     {
-        m_order = {key, m_order.key == key && !m_order.isDescending};
+        m_order = m_order.AfterClickOn(key);
         ShowOrder();
         if (m_items)
         {

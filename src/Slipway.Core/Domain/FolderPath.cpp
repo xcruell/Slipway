@@ -151,6 +151,15 @@ std::vector<FolderPath> FolderPath::Trail() const
     return trail;
 }
 
+std::optional<FolderPath> FolderPath::StepBelow(const FolderPath& above) const
+{
+    const std::vector<FolderPath> trail = Trail();
+    const auto place = std::ranges::find_if(
+        trail, [&](const FolderPath& folder) { return IsSamePath(folder.Text(), above.Text()); });
+    // This folder itself has nothing below.
+    return trail.end() - place < 2 ? std::nullopt : std::optional{*(place + 1)};
+}
+
 std::wstring FolderPath::PathOf(std::wstring_view entryName) const
 {
     std::wstring path = m_text;

@@ -20,6 +20,9 @@ struct SortOrder
     SortKey key{SortKey::Name};
     bool isDescending{};
 
+    // After a click on the heading for a key: a new one starts ascending, the present one turns around.
+    [[nodiscard]] SortOrder AfterClickOn(SortKey clicked) const noexcept;
+
     [[nodiscard]] bool operator==(const SortOrder&) const = default;
 };
 

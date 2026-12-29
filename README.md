@@ -23,20 +23,29 @@ These are built on it:
 
 <table align="center">
   <tr>
-    <td align="center" width="200">
+    <td align="center" valign="top" width="200">
       <a href="https://github.com/xcruell/Skerry"><img src="https://raw.githubusercontent.com/xcruell/Skerry/main/assets/icons/app/skerry.svg" width="96" alt="Skerry logo"></a><br>
       <a href="https://github.com/xcruell/Skerry"><b>Skerry</b></a><br>
-      File manager
+      File workspace<br>
+      <sub>Browse, compare, clean up and rename, with a start page of your own</sub>
     </td>
-    <td align="center" width="200">
+    <td align="center" valign="top" width="200">
       <a href="https://github.com/xcruell/Calloo"><img src="https://raw.githubusercontent.com/xcruell/Calloo/main/assets/icons/app/calloo.svg" width="96" alt="Calloo logo"></a><br>
       <a href="https://github.com/xcruell/Calloo"><b>Calloo</b></a><br>
-      MIDI player
+      MIDI studio for the piano<br>
+      <sub>Watch the notes fall, practice along and edit them</sub>
     </td>
-    <td align="center" width="200">
+    <td align="center" valign="top" width="200">
       <a href="https://github.com/xcruell/Tystie"><img src="https://raw.githubusercontent.com/xcruell/Tystie/main/assets/icons/app/tystie.svg" width="96" alt="Tystie logo"></a><br>
       <a href="https://github.com/xcruell/Tystie"><b>Tystie</b></a><br>
-      Text editor
+      Text and code editor<br>
+      <sub>Markdown, live logs and comparing. Unsaved text survives a crash</sub>
+    </td>
+    <td align="center" valign="top" width="200">
+      <a href="https://github.com/xcruell/Mirrie"><img src="https://raw.githubusercontent.com/xcruell/Mirrie/main/assets/icons/app/mirrie.svg" width="96" alt="Mirrie logo"></a><br>
+      <a href="https://github.com/xcruell/Mirrie"><b>Mirrie</b></a><br>
+      Music visualizer and player<br>
+      <sub>Draws pictures that know when the drop comes, and records them as video</sub>
     </td>
   </tr>
 </table>

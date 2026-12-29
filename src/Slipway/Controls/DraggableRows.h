@@ -9,6 +9,9 @@ namespace slipway
 [[nodiscard]] winrt::Microsoft::UI::Xaml::Controls::StackPanel CreateDraggableRow(
     winrt::Microsoft::UI::Xaml::FrameworkElement const& content);
 
+// Without its handle, the row looks like any other. It then has to be blocked as well, see below.
+void ShowDragHandle(winrt::Microsoft::UI::Xaml::Controls::StackPanel const& row, bool isVisible);
+
 // order tells, from top to bottom, which place each row had at first. moved is the row that the user has
 // dragged.
 using RowsArranged = std::function<void(const std::vector<size_t>& order, size_t moved)>;

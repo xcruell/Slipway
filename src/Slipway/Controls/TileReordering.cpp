@@ -64,7 +64,7 @@ public:
             Highlight(tiles, true);
         }
         if (const int32_t target = FindIndexAt(tiles, position);
-            target != None && target != m_index && HasPassed(tiles, position, target))
+            target != None && target != m_index && HasPassedMiddle(tiles, position, target))
         {
             MoveTo(tiles, target);
             Highlight(tiles, true);
@@ -118,9 +118,9 @@ private:
         }
     }
 
-    // Whether the dragged tile would lie below the mouse after changing places. Otherwise a small one and a
-    // large one would change back and forth.
-    [[nodiscard]] bool HasPassed(ItemsRepeater const& tiles, Point position, int32_t target) const
+    // Only from there on, both change places. On the way back, the middle lies elsewhere by then, so a hand
+    // that trembles does not make them change back and forth.
+    [[nodiscard]] bool HasPassedMiddle(ItemsRepeater const& tiles, Point position, int32_t target) const
     {
         const auto dragged = tiles.TryGetElement(m_index);
         const auto other = tiles.TryGetElement(target);
@@ -128,10 +128,12 @@ private:
         {
             return true;
         }
-        const float height = dragged.ActualSize().y;
-        const float top = other.TransformToVisual(tiles).TransformPoint({0, 0}).Y;
-        return target > m_index ? position.Y >= top + other.ActualSize().y - height
-                                : position.Y <= top + height;
+        const auto from = dragged.ActualOffset();
+        const auto to = other.ActualOffset();
+        const auto size = other.ActualSize();
+        const bool areBeside = to.y < from.y + dragged.ActualSize().y && from.y < to.y + size.y;
+        const float past = areBeside ? position.X - (to.x + size.x / 2) : position.Y - (to.y + size.y / 2);
+        return target > m_index ? past >= 0 : past <= 0;
     }
 
     [[nodiscard]] bool IsBlocked(UIElement const& element) const

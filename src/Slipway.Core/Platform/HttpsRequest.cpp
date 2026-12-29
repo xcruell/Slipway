@@ -1,5 +1,6 @@
 #include "Slipway.Core/Platform/HttpsRequest.h"
 
+#include <algorithm>
 #include <array>
 
 #include <Windows.h>
@@ -83,6 +84,33 @@ Result<unsigned long> HttpsGet(const ProgramIdentity& program, const std::wstrin
         }
         receive({buffer.data(), read});
     }
+}
+
+Result<Download> HttpsRead(const ProgramIdentity& program, const std::wstring& url, size_t mostBytes,
+                           std::stop_token stop)
+{
+    Download download;
+    std::stop_source enough;
+    const std::stop_callback forward{stop, [&enough] { enough.request_stop(); }};
+    const auto status = HttpsGet(program, url, enough.get_token(), [&](std::span<const char> bytes) {
+        const size_t count = std::min(bytes.size(), mostBytes - download.bytes.size());
+        download.bytes.insert(download.bytes.end(), bytes.begin(), bytes.begin() + count);
+        if (download.bytes.size() == mostBytes)
+        {
+            enough.request_stop();
+        }
+    });
+    if (!status.HasValue())
+    {
+        const bool isCutOff = !stop.stop_requested() && download.bytes.size() == mostBytes;
+        return isCutOff ? Result{std::move(download)} : status.Error();
+    }
+    if (status.Value() != Success)
+    {
+        return FileError::FromWin32(ERROR_WINHTTP_INVALID_SERVER_RESPONSE, url);
+    }
+    download.isComplete = true;
+    return download;
 }
 
 } // namespace slipway

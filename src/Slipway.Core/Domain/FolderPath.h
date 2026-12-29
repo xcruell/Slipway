@@ -25,6 +25,8 @@ public:
     [[nodiscard]] std::optional<FolderPath> Parent() const;
     // The drive or server, every folder on the way, and this folder itself.
     [[nodiscard]] std::vector<FolderPath> Trail() const;
+    // The folder directly in above that leads to this one. Empty if this one does not lie below it.
+    [[nodiscard]] std::optional<FolderPath> StepBelow(const FolderPath& above) const;
     // Full path of an entry in this folder.
     [[nodiscard]] std::wstring PathOf(std::wstring_view entryName) const;
     [[nodiscard]] FolderPath Child(std::wstring_view folderName) const;

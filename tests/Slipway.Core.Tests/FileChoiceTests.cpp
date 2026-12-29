@@ -59,6 +59,9 @@ public:
         Assert::AreEqual(L"Old songs|a.midi|b.MID|",
                          Names(ListChoices(Folder(), true, Songs, largestFirst)).c_str());
         const SortOrder smallestFirst{SortKey::Size, false};
+        Assert::IsTrue(largestFirst.AfterClickOn(SortKey::Size) == smallestFirst);
+        Assert::IsTrue(smallestFirst.AfterClickOn(SortKey::Size) == largestFirst);
+        Assert::IsTrue(largestFirst.AfterClickOn(SortKey::Name) == SortOrder{SortKey::Name, false});
         Assert::AreEqual(L"Old songs|b.MID|a.midi|",
                          Names(ListChoices(Folder(), true, Songs, smallestFirst)).c_str());
     }

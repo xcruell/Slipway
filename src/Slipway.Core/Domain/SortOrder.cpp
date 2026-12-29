@@ -39,6 +39,11 @@ int CompareByKey(const FileItem& left, const FileItem& right, SortKey key)
 
 } // namespace
 
+SortOrder SortOrder::AfterClickOn(SortKey clicked) const noexcept
+{
+    return {clicked, key == clicked && !isDescending};
+}
+
 bool ComesBefore(const FileItem& left, const FileItem& right, SortOrder order)
 {
     if (left.isFolder != right.isFolder)

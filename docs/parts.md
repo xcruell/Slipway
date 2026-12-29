@@ -16,8 +16,8 @@ What is where. Look here before writing something new, and add new parts.
 | `Domain/TabList` | Tabs in their order, and which one is active. |
 | `Domain/TabGroups` | The color and icon of a tab, groups of tabs, and where a tab goes when it changes its group. |
 | `Domain/RecentPaths` | A short list of paths with the newest first. |
-| `Domain/FileItem`, `Domain/SortOrder` | One entry of a folder, and the order of entries: folders first, numbers in natural order (2 before 10). |
-| `Domain/FileTime` | A date and time in the format of the user. |
+| `Domain/FileItem`, `Domain/SortOrder` | One entry of a folder, and the order of entries: folders first, numbers in natural order (2 before 10). `AfterClickOn` is what a click on a column does to it. |
+| `Domain/FileTime` | A date and time in the format of the user, if needed with seconds. |
 | `Domain/TypeAhead` | Finds the entry that begins with the typed letters. |
 | `Domain/VersionNumber` | Reads and compares version numbers. |
 | `Domain/WholeNumber` | Reads a number that the user types, and counts it up and down. |
@@ -44,7 +44,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Platform/StandbyProcess` | A process that has prepared its window and waits for the next start. Ends itself if the program or the settings have changed. |
 | `Platform/PerformanceCounter` | The clock of Windows for exact times. |
 | `Platform/ShellThread` | A thread for calls to the Windows shell. |
-| `Platform/HttpsRequest` | The only place with internet access. |
+| `Platform/HttpsRequest` | The only place with internet access. `HttpsRead` loads something small as a whole, up to a limit. |
 | `Platform/Sha256` | Checksums. |
 | `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one. Only if the user wants it. |
 | `Platform/FileTypeRegistration`, `Platform/EmptyRegistryKeys` | Lets Windows offer the program for file types, with an icon for each, and takes all of that back. Only for the current user, and never as the standard program. |
@@ -130,7 +130,7 @@ The small program that a user starts. It lies next to the folder `app` and start
 | `Settings/StyleChoices`, `Settings/LanguageChoices` | The tiles for color styles and modes, and the languages with their flags. |
 | `Themes/All.xaml` | Merges all dictionaries. `Colors.xaml` has brushes by meaning, `Metrics.xaml` all sizes, the others the styles. |
 | `Themes/ThemeService` | The only place that switches colors and themes. Another color style fades in. |
-| `Themes/Icons`, `Themes/IconProvider`, `Themes/PictureBitmap` | The icons of every program, loading them, and pixels as an image for WinUI. |
+| `Themes/Icons`, `Themes/IconProvider`, `Themes/PictureBitmap` | The icons of every program, loading them, and pixels as an image or a file in the memory as a stream for WinUI. |
 | `Themes/BackgroundImage` | The background image of the window. |
 | `Themes/WindowBackdrop`, `Themes/DesktopGlass`, `Themes/GlassBrush`, `Themes/GlassEffect` | Transparency and glass. |
 | `Themes/ThemeResource` | Sizes and styles for code. |

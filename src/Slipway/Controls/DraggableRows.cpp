@@ -35,6 +35,12 @@ StackPanel CreateDraggableRow(FrameworkElement const& content)
     return row;
 }
 
+void ShowDragHandle(StackPanel const& row, bool isVisible)
+{
+    row.Children().GetAt(0).as<Grid>().Children().GetAt(0).Visibility(isVisible ? Visibility::Visible
+                                                                                : Visibility::Collapsed);
+}
+
 void AddDraggableRows(StackPanel const& card, const std::vector<StackPanel>& rows, ErrorReporter& errors,
                       RowsArranged finished, std::function<bool(UIElement const&)> isBlocked)
 {
