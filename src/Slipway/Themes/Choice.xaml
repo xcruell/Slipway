@@ -13,6 +13,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource SurfaceHover}" />
         <Setter Property="CornerRadius" Value="{StaticResource SurfaceRadius}" />
         <Setter Property="Padding" Value="{StaticResource PanelPadding}" />
+        <Setter Property="MaxWidth" Value="{StaticResource PanelMaxWidth}" />
     </Style>
 
     <Style x:Key="ChoiceStyle" TargetType="RadioButton">

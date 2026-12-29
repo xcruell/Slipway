@@ -379,17 +379,28 @@ FileOperationOutcome RunRecycling(WindowsDialogs dialogs, const std::vector<std:
     });
 }
 
+// For operations that the user cancels while others are still running.
+std::function<void()> CancelledBefore(FileOperationService::Completion completed)
+{
+    return [completed = std::move(completed)] { completed({.wasCancelled = true}); };
+}
+
 } // namespace
 
+FileOperationService::FileOperationService(Threads threads, WindowsDialogs dialogs) noexcept
+    : m_threads{threads}, m_dialogs{dialogs}
+{
+}
+
 FileOperationService::FileOperationService(ShellThread& thread, WindowsDialogs dialogs) noexcept
-    : m_thread{thread}, m_dialogs{dialogs}
+    : FileOperationService{Threads{thread, thread, thread}, dialogs}
 {
 }
 
 void FileOperationService::Copy(std::vector<std::wstring> paths, std::wstring folder, NameConflict conflict,
                                 Completion completed, std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, this] {
+    PostOperation(m_threads.transfers, control, CancelledBefore(completed), [=, this] {
         if (conflict == NameConflict::Ask)
         {
             Transfer(TransferKind::Copy, paths, folder, completed, control);
@@ -405,7 +416,7 @@ void FileOperationService::Copy(std::vector<std::wstring> paths, std::wstring fo
 void FileOperationService::Move(std::vector<std::wstring> paths, std::wstring folder, Completion completed,
                                 std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, this] {
+    PostOperation(m_threads.transfers, control, CancelledBefore(completed), [=, this] {
         if (auto error = CheckRemovable(paths))
         {
             completed({.error = std::move(error)});
@@ -443,16 +454,21 @@ void FileOperationService::Transfer(TransferKind kind, std::vector<std::wstring>
     auto clashes = plan.Value().clashes;
     control->Ask(std::move(clashes),
                  [=, this, plan = std::move(plan).Value()](std::optional<std::vector<ClashChoice>> choices) {
-                     m_thread.Post([=, this, choices = std::move(choices)] {
-                         completed(choices ? Perform(m_dialogs, kind, plan, folder, *choices, control)
-                                           : FileOperationOutcome{.wasCancelled = true});
-                     });
+                     if (!choices)
+                     {
+                         completed({.wasCancelled = true});
+                         return;
+                     }
+                     PostOperation(m_threads.transfers, control, CancelledBefore(completed),
+                                   [=, this, choices = std::move(*choices)] {
+                                       completed(Perform(m_dialogs, kind, plan, folder, choices, control));
+                                   });
                  });
 }
 
 void FileOperationService::Rename(std::vector<Renaming> renamings, Completion completed)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    m_threads.changes.Post([=, dialogs = m_dialogs] {
         const std::wstring& first = renamings.front().path;
         const std::wstring folder = first.substr(0, first.rfind(L'\\'));
         const auto rename = [&](const std::vector<Renaming>& round) {
@@ -499,7 +515,7 @@ void FileOperationService::Rename(std::vector<Renaming> renamings, Completion co
 
 void FileOperationService::CreateFolder(std::wstring folder, std::wstring name, Completion completed)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    m_threads.changes.Post([=, dialogs = m_dialogs] {
         completed(Run(dialogs, {FOF_ALLOWUNDO | FOF_RENAMEONCOLLISION, folder},
                       [&](IFileOperation& operation) -> std::optional<FileError> {
                           if (auto error = CheckName(name))
@@ -517,7 +533,7 @@ void FileOperationService::CreateFolder(std::wstring folder, std::wstring name, 
 void FileOperationService::CreateFile(std::wstring folder, std::wstring name, NewFileType type,
                                       Completion completed)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    m_threads.changes.Post([=, dialogs = m_dialogs] {
         FileOperationOutcome outcome =
             Run(dialogs, {FOF_ALLOWUNDO | FOF_RENAMEONCOLLISION, folder},
                 [&](IFileOperation& operation) -> std::optional<FileError> {
@@ -551,7 +567,7 @@ void FileOperationService::CreateFile(std::wstring folder, std::wstring name, Ne
 
 void FileOperationService::CreateLinks(std::wstring folder, std::vector<NewLink> links, Completion completed)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    m_threads.changes.Post([=, dialogs = m_dialogs] {
         // Before creating anything, so that a missing one leaves no empty file behind.
         std::vector<std::wstring> paths;
         std::ranges::transform(links, std::back_inserter(paths), &NewLink::target);
@@ -594,7 +610,8 @@ void FileOperationService::CreateLinks(std::wstring folder, std::vector<NewLink>
 void FileOperationService::Recycle(std::vector<std::wstring> paths, Completion completed,
                                    std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] { completed(RunRecycling(dialogs, paths, control)); });
+    PostOperation(m_threads.removals, control, CancelledBefore(completed),
+                  [=, dialogs = m_dialogs] { completed(RunRecycling(dialogs, paths, control)); });
 }
 
 FileOperationOutcome FileOperationService::RecycleNow(const std::vector<std::wstring>& paths) const
@@ -605,7 +622,7 @@ FileOperationOutcome FileOperationService::RecycleNow(const std::vector<std::wst
 void FileOperationService::DeletePermanently(std::vector<std::wstring> paths, Completion completed,
                                              std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    PostOperation(m_threads.removals, control, CancelledBefore(completed), [=, dialogs = m_dialogs] {
         completed(Run(
             dialogs,
             {.flags = FOF_NOCONFIRMATION, .isPermanentDeletionAllowed = true, .progress = Follow(control)},
@@ -621,7 +638,7 @@ void FileOperationService::DeletePermanently(std::vector<std::wstring> paths, Co
 void FileOperationService::Undo(std::vector<UndoStep> steps, Completion completed,
                                 std::shared_ptr<OperationControl> control)
 {
-    m_thread.Post([=, dialogs = m_dialogs] {
+    PostOperation(m_threads.removals, control, CancelledBefore(completed), [=, dialogs = m_dialogs] {
         for (const UndoStep& step : steps)
         {
             if (step.kind == UndoStep::Kind::MoveBack)

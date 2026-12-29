@@ -9,8 +9,14 @@ namespace slipway
 struct WorkCard
 {
     winrt::Microsoft::UI::Xaml::Controls::Border element;
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock name{nullptr};
+    // Only while the card is folded up, because the detail says more.
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock percent{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock detail{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::ProgressBar bar;
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel buttons;
+    // Folds the card up. Null if there are no buttons that this could hide.
+    winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton detailsSwitch{nullptr};
     // Short work ends before the card appears.
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer delay{nullptr};
 };
@@ -50,21 +56,29 @@ public:
     Notices(const Notices&) = delete;
     Notices& operator=(const Notices&) = delete;
 
-    // surface fills the window. A new window takes over what the previous one shows.
-    void Connect(winrt::Microsoft::UI::Xaml::Controls::Grid const& surface);
+    // surface fills the window. A new window takes over what the previous one shows. margin is the name of a
+    // distance in Themes, for windows with something else at the bottom.
+    void Connect(winrt::Microsoft::UI::Xaml::Controls::Grid const& surface,
+                 const wchar_t* margin = L"NoticesMargin");
     // Call it when the last window closes.
     void Disconnect();
 
     // Replaces the previous one and disappears by itself, but not while the mouse or the focus is there.
     void Show(std::wstring_view text, std::optional<Action> action = std::nullopt);
     void Hide();
-    // Without cancel, the user can only wait. Work that can be held gets a second button.
+    // Without cancel, the user can only wait. Work that can be held gets a second button. Cards with buttons
+    // can be folded up until only the name and the bar are left.
     [[nodiscard]] std::unique_ptr<RunningWork> ShowWork(std::wstring_view name, std::function<void()> cancel,
                                                         std::function<void(bool isPaused)> pause = {});
 
 private:
     friend class RunningWork;
     void Remove(const std::shared_ptr<WorkCard>& card);
+    // The name of the work, and beside it the switch for the details.
+    [[nodiscard]] winrt::Microsoft::UI::Xaml::Controls::Grid CreateHeading(WorkCard& card);
+    // For all cards, also for later ones.
+    void ShowDetails(bool isWanted);
+    void Arrange(const WorkCard& card) const;
     void KeepWhileUsed(winrt::Microsoft::UI::Xaml::Controls::Border const& card) const;
 
     ErrorReporter& m_errors;
@@ -72,6 +86,7 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_panel{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::Border m_notice{nullptr};
     std::vector<std::shared_ptr<WorkCard>> m_works;
+    bool m_showsDetails{true};
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_timer{nullptr};
 };
 

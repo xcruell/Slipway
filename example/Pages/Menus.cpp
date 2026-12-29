@@ -3,6 +3,8 @@
 
 #include "Slipway/Controls/CommandButton.h"
 #include "Slipway/Controls/CommandMenu.h"
+#include "Slipway/Controls/PanelFlyout.h"
+#include "Slipway/Controls/RightClick.h"
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Themes/ThemeResource.h"
 
@@ -56,6 +58,23 @@ void ShowMenus(Panel const& page, Services& services)
         slipway::ConnectCommandButton(button, command, services.icons, services.errors)();
         bar.Children().Append(button);
     }
+    // Counts, to show that the panel is filled again each time.
+    const auto panel = slipway::CreatePanelFlyout(
+        [&services, times = std::make_shared<int>(0)](Flyout const& flyout) {
+            StackPanel content;
+            slipway::AddHint(content,
+                             std::format(L"Opened {} times. It is filled again each time.", ++*times));
+            slipway::AddButton(content, L"Close", services.errors, [weakFlyout = winrt::make_weak(flyout)] {
+                if (const auto open = weakFlyout.get())
+                {
+                    open.Hide();
+                }
+            });
+            flyout.Content(content);
+        },
+        L"Panel", services.errors);
+    bar.Children().Append(slipway::CreatePanelButton(L"Open a panel", services.icons.Get(Icon::Files),
+                                                     L"ToolbarButtonStyle", panel));
     card.Children().Append(bar);
     slipway::AddHint(card,
                      L"Ctrl+Shift+P finds the commands of this window by their names. Their shortcuts can "
@@ -82,14 +101,14 @@ void ShowMenus(Panel const& page, Services& services)
         });
     });
     card.Background(Media::SolidColorBrush{winrt::Microsoft::UI::Colors::Transparent()});
-    card.RightTapped(
-        [&services, showMenu](auto const& sender, Input::RightTappedRoutedEventArgs const& args) {
-            services.errors.Guard(L"Menu", [&] {
-                const auto element = sender.template as<FrameworkElement>();
-                showMenu(element, args.GetPosition(element));
-                args.Handled(true);
-            });
-        });
+    slipway::OnMenuRequested(card, services.errors,
+                             [showMenu, weakCard = winrt::make_weak(card)](
+                                 auto&&, std::optional<winrt::Windows::Foundation::Point> position) {
+                                 if (const auto element = weakCard.get())
+                                 {
+                                     showMenu(element, position);
+                                 }
+                             });
     slipway::AddHint(card, L"A right click on this card opens it as well.");
 }
 

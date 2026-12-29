@@ -36,8 +36,7 @@ StackPanel CreateDraggableRow(FrameworkElement const& content)
 }
 
 void AddDraggableRows(StackPanel const& card, const std::vector<StackPanel>& rows, ErrorReporter& errors,
-                      std::function<void(const std::vector<size_t>& order)> finished,
-                      std::function<bool(UIElement const&)> isBlocked)
+                      RowsArranged finished, std::function<bool(UIElement const&)> isBlocked)
 {
     const auto shown = winrt::single_threaded_observable_vector<IInspectable>();
     for (const StackPanel& row : rows)
@@ -47,19 +46,22 @@ void AddDraggableRows(StackPanel const& card, const std::vector<StackPanel>& row
     }
     ItemsRepeater list;
     list.ItemsSource(shown);
+    const auto placeOf = [](IInspectable const& row) -> size_t {
+        return winrt::unbox_value<uint32_t>(row.as<FrameworkElement>().Tag());
+    };
+    const auto moved = std::make_shared<size_t>();
     EnableTileReordering(
         list, errors,
-        [shown](int32_t from, int32_t to) {
+        [shown, moved, placeOf](int32_t from, int32_t to) {
             const auto row = shown.GetAt(static_cast<uint32_t>(from));
+            *moved = placeOf(row);
             shown.RemoveAt(static_cast<uint32_t>(from));
             shown.InsertAt(static_cast<uint32_t>(to), row);
         },
-        [shown, finished = std::move(finished)] {
+        [shown, moved, placeOf, finished = std::move(finished)] {
             std::vector<size_t> order;
-            std::ranges::transform(shown, std::back_inserter(order), [](IInspectable const& row) {
-                return winrt::unbox_value<uint32_t>(row.as<FrameworkElement>().Tag());
-            });
-            finished(order);
+            std::ranges::transform(shown, std::back_inserter(order), placeOf);
+            finished(order, *moved);
         },
         std::move(isBlocked));
     card.Children().Append(list);

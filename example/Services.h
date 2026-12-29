@@ -5,7 +5,7 @@
 #include "Slipway.Core/Platform/PlatformCapabilities.h"
 #include "Slipway.Core/Platform/ShellThread.h"
 #include "Slipway.Core/Platform/SlipwayVersion.h"
-#include "Slipway.Core/Shell/FileChooser.h"
+#include "Slipway/Files/FileChooser.h"
 #include "Slipway.Core/Updates/UpdateService.h"
 #include "Slipway.Core/Settings/SettingsFile.h"
 #include "Slipway.Core/Themes/DesktopWallpaper.h"
@@ -17,6 +17,7 @@
 #include "Slipway/Controls/CollapsibleSections.h"
 #include "Slipway/Controls/Dialog.h"
 #include "Slipway/Controls/Notices.h"
+#include "Slipway/Controls/PagePlace.h"
 #include "Slipway/Controls/WheelScrolling.h"
 #include "Slipway/Themes/BackgroundImage.h"
 #include "Slipway/Themes/IconProvider.h"
@@ -57,6 +58,7 @@ struct Document
     std::wstring name;
     std::wstring text;
     bool isChanged{};
+    bool isGrouped{};
 };
 
 // Everything that lives as long as the program, in the order of the dependencies.
@@ -67,8 +69,6 @@ struct Services
     slipway::ErrorReporter errors{logger, Identity};
     slipway::ShellThread shellThread{[this] { errors.ReportCurrentException(L"Windows shell"); }};
     slipway::DesktopWallpaper wallpaper{shellThread};
-    slipway::ShellThread menuThread{[this] { errors.ReportCurrentException(L"Choice of a file"); }};
-    slipway::FileChooser chooser{menuThread};
     slipway::ShellThread operationThread{[this] { errors.ReportCurrentException(L"File operation"); }};
     slipway::FileOperationService files{operationThread, slipway::WindowsDialogs::Show};
     slipway::ShellThread internetThread{[this] { errors.ReportCurrentException(L"Internet"); }};
@@ -77,15 +77,20 @@ struct Services
     slipway::RecentFiles recentFiles{settings};
     slipway::TabList<std::shared_ptr<Document>> documents;
     int createdDocuments{};
+    // Of the group that the first two documents belong to.
+    bool isGroupCollapsed{};
     slipway::LanguageChange languageChange{settings, errors};
     slipway::ThemeService themes{settings, errors};
     winrt::com_ptr<slipway::BackgroundImage> background{
         winrt::make_self<slipway::BackgroundImage>(settings, errors)};
     slipway::IconProvider icons;
     slipway::DialogQueue dialogs{errors};
+    slipway::FileChooser chooser{settings, files, icons, dialogs, errors};
     slipway::Notices notices{errors};
     slipway::WheelScrolling scrolling{settings, errors};
     slipway::CollapsibleSections sections{settings, errors};
+    slipway::PagePlace examplesPlace;
+    slipway::PagePlace settingsPlace;
     slipway::UpdateService updateService{Identity, internetThread, files, slipway::UpdateDirectory(Identity)};
     slipway::UpdateViewModel updates{Identity, slipway::VersionNumber::Parse(Version).value(), updateService,
                                      errors};

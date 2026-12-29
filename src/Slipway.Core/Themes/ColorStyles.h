@@ -36,6 +36,8 @@ struct ColorPalette
     // The brightest point of the soft light in two corners of the window.
     ColorValue windowGlow;
     ColorValue cornerGlow;
+
+    [[nodiscard]] bool operator==(const ColorPalette&) const = default;
 };
 
 struct ColorStyle
@@ -58,6 +60,8 @@ struct ColorStyle
 
 // What is visible where top covers bottom. The alpha of bottom does not matter.
 [[nodiscard]] ColorValue Blend(ColorValue top, ColorValue bottom) noexcept;
+// A palette on the way from one to another. share goes from 0 to 1.
+[[nodiscard]] ColorPalette Between(const ColorPalette& from, const ColorPalette& to, double share) noexcept;
 // From 1 to 21, as defined by WCAG 2. Text should reach 4.5.
 [[nodiscard]] double Contrast(ColorValue first, ColorValue second) noexcept;
 constexpr double TextContrast = 4.5;

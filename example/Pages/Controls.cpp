@@ -2,6 +2,7 @@
 #include "Pages/Pages.h"
 
 #include "Slipway/Controls/InstantToolTip.h"
+#include "Slipway/Controls/NumberField.h"
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/SwitchButton.h"
 #include "Slipway/Controls/ValueSlider.h"
@@ -40,6 +41,9 @@ void ShowControls(Panel const& page, Services& services)
     choices.Children().Append(slipway::CreateSwitchButton(L"A switch", true, errors, [chosen](bool isOn) {
         chosen.Text(isOn ? L"The switch is on." : L"The switch is off.");
     }));
+
+    const auto numbers = slipway::AddCard(page, services.sections, L"Numbers", L"example.numbers");
+    slipway::AddNumberField(numbers, L"Click here and turn the mouse wheel", 1, {0, 999}, errors);
 
     const auto sliders = slipway::AddCard(page, services.sections, L"Sliders", L"example.sliders");
     constexpr double Start = 50;

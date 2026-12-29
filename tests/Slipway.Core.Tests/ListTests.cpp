@@ -5,7 +5,9 @@
 #include <wil/result.h>
 
 #include "Slipway.Core/Domain/RecentPaths.h"
+#include "Slipway.Core/Domain/TabGroups.h"
 #include "Slipway.Core/Domain/TabList.h"
+#include "Slipway.Core/Domain/WholeNumber.h"
 #include "Slipway.Core/Settings/Settings.h"
 
 using Microsoft::VisualStudio::CppUnitTestFramework::Assert;
@@ -39,6 +41,29 @@ int ActiveAfterRemoving(int active, int removed)
 TEST_CLASS(ListTests)
 {
 public:
+    TEST_METHOD(OnlyWholeNumbersInRangeAreRead)
+    {
+        constexpr NumberRange Range{1, 999'999};
+        Assert::AreEqual(7, ParseWholeNumber(L"7", Range).value());
+        Assert::AreEqual(7, ParseWholeNumber(L"007", Range).value());
+        Assert::AreEqual(999'999, ParseWholeNumber(L"999999", Range).value());
+        for (const wchar_t* const text :
+             {L"", L"0", L"-1", L" 1", L"1a", L"1000000", L"99999999999999999999"})
+        {
+            Assert::IsFalse(ParseWholeNumber(text, Range).has_value(), text);
+        }
+    }
+
+    TEST_METHOD(NumbersStepWithinTheirRange)
+    {
+        constexpr NumberRange Range{1, 10};
+        Assert::AreEqual(5, StepNumber(L"4", 1, Range));
+        Assert::AreEqual(2, StepNumber(L"4", -2, Range));
+        Assert::AreEqual(1, StepNumber(L"1", -1, Range));
+        Assert::AreEqual(10, StepNumber(L"9", 3, Range));
+        Assert::AreEqual(1, StepNumber(L"", 1, Range));
+    }
+
     TEST_METHOD(TheFirstTabIsActive)
     {
         TabList<int> tabs;
@@ -47,6 +72,31 @@ public:
         Assert::AreEqual(1, tabs.Active());
         tabs.Activate(7);
         Assert::AreEqual(1, tabs.Active());
+    }
+
+    TEST_METHOD(AMovedTabStaysActive)
+    {
+        TabList<int> tabs = ThreeTabs(1);
+        tabs.Move(0, 2);
+        Assert::IsTrue(tabs.All() == std::vector{2, 3, 1});
+        Assert::AreEqual(1, tabs.Active());
+        tabs.Move(1, 0);
+        Assert::IsTrue(tabs.All() == std::vector{3, 2, 1});
+        Assert::AreEqual(1, tabs.Active());
+    }
+
+    TEST_METHOD(TabsOfAGroupLieSideBySide)
+    {
+        const std::vector<int> groups{0, 7, 7, 0, 0};
+        // Joining from both sides.
+        Assert::AreEqual(size_t{2}, PlaceInGroup(groups, 0, 7));
+        Assert::AreEqual(size_t{3}, PlaceInGroup(groups, 4, 7));
+        // Leaving from the front and from the end.
+        Assert::AreEqual(size_t{2}, PlaceInGroup(groups, 1, TabGroup::None));
+        Assert::AreEqual(size_t{2}, PlaceInGroup(groups, 2, TabGroup::None));
+        // The first one of a new group, and one without a group that stays that way.
+        Assert::AreEqual(size_t{3}, PlaceInGroup(groups, 3, 8));
+        Assert::AreEqual(size_t{3}, PlaceInGroup(groups, 3, TabGroup::None));
     }
 
     TEST_METHOD(NeighborsGoAround)

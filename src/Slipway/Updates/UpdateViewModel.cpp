@@ -6,6 +6,7 @@
 #include "Slipway.Core/Language/Language.h"
 #include "Slipway.Core/Platform/ProgramFolders.h"
 #include "Slipway.Core/Platform/ProgramStart.h"
+#include "Slipway.Core/Platform/StandbyProcess.h"
 #include "Slipway.Core/Updates/StartOptions.h"
 #include "Slipway.Core/Updates/UpdateInstaller.h"
 
@@ -174,6 +175,8 @@ void UpdateViewModel::Download()
 
 void UpdateViewModel::Install(std::function<void()> const& closeProgram)
 {
+    // Has no window, but would keep the files in use.
+    StandbyProcess::End(m_program);
     if (HasOtherWindows())
     {
         GoTo(Step::Blocked);
@@ -207,16 +210,23 @@ std::optional<FileError> UpdateViewModel::StartInstaller(bool opensWindow) const
     return StartProgram(m_downloaded / AppFolderName / ProgramFileName(m_program), options.Arguments());
 }
 
-void UpdateViewModel::InstallAfterClosing()
+bool UpdateViewModel::InstallAfterClosing()
 {
-    if (!IsDownloaded() || IsWindowsShuttingDown() || HasOtherWindows())
+    if (!IsDownloaded() || IsWindowsShuttingDown())
     {
-        return;
+        return m_step == Step::Installing;
+    }
+    StandbyProcess::End(m_program);
+    if (HasOtherWindows())
+    {
+        return false;
     }
     if (const auto error = StartInstaller(false))
     {
         m_errors.Report(ErrorContext, error->Message());
+        return false;
     }
+    return true;
 }
 
 void UpdateViewModel::GoTo(Step step)

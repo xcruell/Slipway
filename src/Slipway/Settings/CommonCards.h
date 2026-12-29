@@ -1,8 +1,10 @@
 #pragma once
 
+#include "Slipway.Core/Platform/FileTypeRegistration.h"
 #include "Slipway.Core/Platform/ProgramFolders.h"
 #include "Slipway/Composition/UserSettings.h"
 #include "Slipway/Controls/CollapsibleSections.h"
+#include "Slipway/Controls/Dialog.h"
 #include "Slipway/Controls/WheelScrolling.h"
 #include "Slipway/Controls/Slipway.TopicsPage.xaml.h"
 #include "Slipway/Themes/IconProvider.h"
@@ -37,8 +39,17 @@ void AddAboutCard(TopicsPage& page, CollapsibleSections& sections, const AboutPr
 void AddOtherProgramsCard(TopicsPage& page, CollapsibleSections& sections, const ProgramIdentity& program,
                           ErrorReporter& errors);
 
-// closeProgram runs when a new version waits for this one to end.
+// Lets the user decide whether Windows offers the program for its files.
+void AddFileTypesCard(TopicsPage& page, CollapsibleSections& sections, const ProgramIdentity& program,
+                      std::vector<FileType> types, ErrorReporter& errors);
+
+// Whether the program keeps a process for the next start. The program has to provide it, see StandbyProcess.
+void AddStandbySwitch(winrt::Microsoft::UI::Xaml::Controls::StackPanel const& card,
+                      const ProgramIdentity& program, UserSettings& settings, ErrorReporter& errors);
+
+// Also leads to what is new in this version. closeProgram runs when a new version waits for this one to end.
 void AddUpdateCard(TopicsPage& page, CollapsibleSections& sections, UpdateViewModel& updates,
-                   ErrorReporter& errors, std::function<void()> closeProgram);
+                   DialogQueue& dialogs, WheelScrolling& scrolling, ErrorReporter& errors,
+                   std::function<void()> closeProgram);
 
 } // namespace slipway

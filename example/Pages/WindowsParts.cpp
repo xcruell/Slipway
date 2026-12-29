@@ -1,10 +1,7 @@
 #include "pch.h"
 #include "Pages/Pages.h"
 
-#include <shellapi.h>
-
 #include "Slipway.Core/Domain/FileSize.h"
-#include "Slipway/Composition/UiThread.h"
 #include "Slipway/Controls/SettingsCard.h"
 
 namespace example
@@ -13,29 +10,25 @@ namespace example
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;
 
-void OpenWithWindows(const std::wstring& target)
-{
-    // Values up to 32 are errors.
-    const auto result = reinterpret_cast<INT_PTR>(
-        ShellExecuteW(nullptr, nullptr, target.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-    THROW_HR_IF(E_FAIL, result <= 32);
-}
-
 void ShowWindowsParts(Panel const& page, Services& services)
 {
     const auto card = slipway::AddCard(page, services.sections, L"Files and folders", L"example.files");
-    const auto chosen = slipway::AddHint(card, L"The dialogs of Windows. Nothing is read or changed.");
-    const auto dispatcher = page.DispatcherQueue();
-    const auto add = [&](const wchar_t* name, slipway::ChoiceKind kind) {
-        slipway::AddButton(card, name, services.errors, [&services, chosen, dispatcher, kind] {
-            services.chooser.Choose(kind, [chosen, dispatcher](std::wstring path) {
-                slipway::PostToUiThread(dispatcher, [chosen, path = std::move(path)] { chosen.Text(path); });
-            });
+    const auto chosen = slipway::AddHint(card, L"Shows what was chosen. No file is read or changed.");
+    const auto show = [chosen](const std::wstring& path) { chosen.Text(path); };
+    slipway::AddButton(card, L"Choose a file", services.errors,
+                       [&services, show] { services.chooser.ChooseFile({}, show); });
+    slipway::AddButton(card, L"Choose several files", services.errors, [&services, chosen] {
+        services.chooser.ChooseFiles({}, [chosen](const std::vector<std::wstring>& paths) {
+            chosen.Text(std::format(L"{} files", paths.size()));
         });
-    };
-    add(L"Choose a file", slipway::ChoiceKind::AnyFile);
-    add(L"Choose a folder", slipway::ChoiceKind::Folder);
-    add(L"Choose an image", slipway::ChoiceKind::Image);
+    });
+    slipway::AddButton(card, L"Choose a folder", services.errors,
+                       [&services, show] { services.chooser.ChooseFolder(show); });
+    slipway::AddButton(card, L"Choose an image", services.errors,
+                       [&services, show] { services.chooser.ChooseFile(slipway::ImageEndings(), show); });
+    slipway::AddButton(card, L"Choose where to save", services.errors, [&services, show] {
+        services.chooser.ChooseSavePath({.endings = {L".txt"}, .name = L"Notes.txt"}, show);
+    });
 
     const auto system = slipway::AddCard(page, services.sections, L"This computer", L"example.system");
     slipway::AddHint(system, std::format(L"Windows build {}", services.platform.WindowsBuild()));

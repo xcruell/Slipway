@@ -302,4 +302,110 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- A small box with a tick, for each of many lines. A dash stands for some of them. -->
+    <Style x:Key="CheckStyle" TargetType="ToggleButton">
+        <Setter Property="CornerRadius" Value="{StaticResource CheckRadius}" />
+        <Setter Property="Padding" Value="{StaticResource CheckPadding}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="0.6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Tick.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="1" />
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Tick.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="0.6" />
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Tick.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate">
+                                    <VisualState.Setters>
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Dash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="1" />
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Dash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverPlate.Opacity" Value="0.6" />
+                                        <Setter Target="OnPlate.Opacity" Value="1" />
+                                        <Setter Target="Dash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid Width="{StaticResource CheckSize}" Height="{StaticResource CheckSize}">
+                            <Border
+                                Background="{ThemeResource Track}"
+                                BorderBrush="{ThemeResource TextSecondary}"
+                                BorderThickness="1"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Border
+                                x:Name="HoverPlate"
+                                Background="{ThemeResource SurfaceHover}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0" />
+                            <Border
+                                x:Name="OnPlate"
+                                Background="{ThemeResource Accent}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0" />
+                            <Path
+                                x:Name="Tick"
+                                Width="{StaticResource CheckTickSize}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="M1,4.6 L3.9,7.5 L10,1.2"
+                                Opacity="0"
+                                Stretch="Uniform"
+                                Stroke="{ThemeResource Popup}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="2" />
+                            <Border
+                                x:Name="Dash"
+                                Width="{StaticResource CheckTickSize}"
+                                Height="2"
+                                Background="{ThemeResource Popup}"
+                                Opacity="0" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

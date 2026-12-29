@@ -20,7 +20,4 @@ void ShowSplitView(Panel const& page, Services& services);
 void ShowColorsAndIcons(Panel const& page, Services& services);
 void ShowWindowsParts(Panel const& page, Services& services);
 
-// Shows a folder, or a page of the Windows settings.
-void OpenWithWindows(const std::wstring& target);
-
 } // namespace example

@@ -1,6 +1,9 @@
 #include "pch.h"
 #include "Slipway/Controls/CollapsibleSections.h"
 
+#include "Slipway/Controls/Motion.h"
+#include "Slipway/Themes/ThemeResource.h"
+
 namespace slipway
 {
 
@@ -37,6 +40,11 @@ void CollapsibleSections::Connect(ToggleButton const& heading, const wchar_t* na
             if (const auto target = weakContent.get())
             {
                 Show(target, isChecked);
+                if (isChecked)
+                {
+                    // As if it came out of the heading.
+                    FadeIn(target, {0, -static_cast<float>(ThemeResource<double>(L"GlideDistance")), 0});
+                }
             }
         });
     });

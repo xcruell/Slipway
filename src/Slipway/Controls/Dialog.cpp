@@ -46,6 +46,19 @@ void DialogQueue::Show(Dialog const& dialog, ClosedAction closed)
     }
 }
 
+void DialogQueue::ShowInFront(Dialog const& dialog, ClosedAction closed)
+{
+    const auto shown = m_shown.get();
+    if (!m_isShowing || !shown)
+    {
+        Show(dialog, std::move(closed));
+        return;
+    }
+    m_waiting.emplace(m_waiting.begin(), dialog, std::move(closed));
+    m_isInterrupted = true;
+    shown.Hide();
+}
+
 bool DialogQueue::IsShowing() const noexcept
 {
     return m_isShowing;
@@ -63,9 +76,17 @@ winrt::fire_and_forget DialogQueue::ShowNext()
     {
         const auto [dialog, closed] = m_waiting.front();
         m_waiting.erase(m_waiting.begin());
+        m_shown = dialog;
+        m_isInterrupted = false;
         try
         {
             const ContentDialogResult chosen = co_await dialog.ShowAsync();
+            m_shown = nullptr;
+            if (m_isInterrupted)
+            {
+                m_waiting.emplace(m_waiting.begin() + 1, dialog, closed);
+                continue;
+            }
             closed(chosen);
         }
         catch (...)

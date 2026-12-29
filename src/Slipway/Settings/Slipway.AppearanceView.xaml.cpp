@@ -249,16 +249,13 @@ void AppearanceView::ConnectImage()
     ChooseImageButton().Content(box_value(hstring{texts.chooseImage()}));
     RemoveImageButton().Content(box_value(hstring{texts.removeImage()}));
     ChooseImageButton().Click(Guarded([](AppearanceView& self, auto&&, auto&&) {
-        self.m_chooser.Choose(slipway::ChoiceKind::Image, [background = make_weak(self.m_background),
-                                                           dispatcher = self.DispatcherQueue(),
-                                                           &errors = self.m_errors](std::wstring path) {
-            slipway::PostToUiThread(dispatcher, [background, &errors, path = std::move(path)] {
-                if (const auto target = background.get())
-                {
-                    errors.Guard(L"Background image", [&] { target->Path(path); });
-                }
-            });
-        });
+        self.m_chooser.ChooseFile(slipway::ImageEndings(),
+                                  [background = make_weak(self.m_background)](const std::wstring& path) {
+                                      if (const auto target = background.get())
+                                      {
+                                          target->Path(path);
+                                      }
+                                  });
     }));
     RemoveImageButton().Click(
         Guarded([](AppearanceView& self, auto&&, auto&&) { self.m_background->Path({}); }));

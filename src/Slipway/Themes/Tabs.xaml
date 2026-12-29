@@ -66,6 +66,23 @@
         <Setter Property="BorderThickness" Value="{StaticResource TabPlateLine}" />
     </Style>
 
+    <!-- Below the plate of a tab with a color of its own. -->
+    <Style x:Key="TabTintStyle" TargetType="Border">
+        <Setter Property="Opacity" Value="{StaticResource TabTintOpacity}" />
+    </Style>
+
+    <Style x:Key="TabGroupTintStyle" BasedOn="{StaticResource TabTintStyle}" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource Selection}" />
+        <Setter Property="Opacity" Value="{StaticResource TabGroupTintOpacity}" />
+    </Style>
+
+    <!-- Along the lower edge of all tabs of a group. -->
+    <Style x:Key="TabGroupLineStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource TextSecondary}" />
+        <Setter Property="Height" Value="{StaticResource TabGroupLineHeight}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+
     <Style x:Key="TabNameStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
         <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />

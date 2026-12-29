@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -27,6 +28,10 @@ public:
     SingleInstance(const SingleInstance&) = delete;
     SingleInstance& operator=(const SingleInstance&) = delete;
 
+    [[nodiscard]] bool IsFirst() const noexcept;
+    // The process of the first instance. Empty for the first one itself, or if it cannot be reached.
+    [[nodiscard]] std::optional<unsigned long> FirstProcess() const;
+
     // Whether message, any number of texts, has reached the first instance. If it cannot be reached, for
     // example because it runs as an administrator, this one has to go on by itself.
     [[nodiscard]] bool HandOver(std::span<const std::wstring> message) const;
@@ -35,6 +40,8 @@ public:
     void Receive(ReceivedAction received, UnexpectedErrorHandler onUnexpectedError);
 
 private:
+    // Null if it cannot be reached.
+    [[nodiscard]] HWND FindFirst() const;
     static LRESULT CALLBACK WindowProcedure(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) noexcept;
 
     std::wstring m_name;

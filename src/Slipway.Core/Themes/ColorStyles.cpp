@@ -315,6 +315,32 @@ ColorValue Blend(ColorValue top, ColorValue bottom) noexcept
     return {255, mix(top.red, bottom.red), mix(top.green, bottom.green), mix(top.blue, bottom.blue)};
 }
 
+ColorPalette Between(const ColorPalette& from, const ColorPalette& to, double share) noexcept
+{
+    const auto mix = [share](ColorValue first, ColorValue second) {
+        const auto part = [share](uint8_t start, uint8_t end) {
+            return static_cast<uint8_t>(std::lround(std::lerp(start, end, share)));
+        };
+        return ColorValue{part(first.alpha, second.alpha), part(first.red, second.red),
+                          part(first.green, second.green), part(first.blue, second.blue)};
+    };
+    return {
+        .windowBackground = mix(from.windowBackground, to.windowBackground),
+        .surface = mix(from.surface, to.surface),
+        .surfaceHover = mix(from.surfaceHover, to.surfaceHover),
+        .textPrimary = mix(from.textPrimary, to.textPrimary),
+        .textSecondary = mix(from.textSecondary, to.textSecondary),
+        .selection = mix(from.selection, to.selection),
+        .track = mix(from.track, to.track),
+        .previewPlate = mix(from.previewPlate, to.previewPlate),
+        .accent = mix(from.accent, to.accent),
+        .danger = mix(from.danger, to.danger),
+        .onDanger = mix(from.onDanger, to.onDanger),
+        .windowGlow = mix(from.windowGlow, to.windowGlow),
+        .cornerGlow = mix(from.cornerGlow, to.cornerGlow),
+    };
+}
+
 double Contrast(ColorValue first, ColorValue second) noexcept
 {
     const auto [darker, lighter] = std::minmax({Luminance(first), Luminance(second)});

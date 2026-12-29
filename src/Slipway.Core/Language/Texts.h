@@ -17,6 +17,7 @@ struct Texts
     Phrase<> cancelling;
     Phrase<> pause;
     Phrase<> resume;
+    Phrase<> showDetails;
 
     // Errors
     Phrase<1> errorOccurred;
@@ -88,6 +89,8 @@ struct Texts
     Phrase<> scrolling;
     Phrase<> scrollSpeed;
     Phrase<> updates;
+    Phrase<> whatsNew;
+    Phrase<2> wasUpdated;
     Phrase<1> about;
     Phrase<> license;
     Phrase<> openLicenses;
@@ -147,6 +150,7 @@ struct Texts
     Phrase<> noCommandFound;
     Phrase<> newTab;
     Phrase<> closeTab;
+    Phrase<2> tabGroup;
     Phrase<1> tab;
     Phrase<1> activeTab;
     Phrase<1> unsavedTab;
@@ -160,8 +164,52 @@ struct Texts
     Phrase<> otherPrograms;
     Phrase<1> findable;
     Phrase<1> findableHint;
+    Phrase<> fileTypes;
+    Phrase<1> offerForFiles;
+    Phrase<> offerForFilesHint;
+    Phrase<> chooseStandardPrograms;
+    Phrase<> background;
+    Phrase<1> staysReady;
+    Phrase<> staysReadyHint;
     // The name of the program, the missing file, and the file name of the launcher.
     Phrase<3> programMissing;
+    Phrase<> lookColor;
+    Phrase<> lookSymbol;
+    Phrase<> usualColor;
+    Phrase<> ownColor;
+    Phrase<> noSymbol;
+    Phrase<> ownImage;
+    Phrase<> resetLook;
+    Phrase<> done;
+    Phrase<1> notAnImage;
+
+    // Choosing files
+    Phrase<> address;
+    Phrase<> up;
+    Phrase<> name;
+    Phrase<> modified;
+    Phrase<> size;
+    Phrase<> newFolder;
+    Phrase<> open;
+    Phrase<> loading;
+    Phrase<> emptyFolder;
+    Phrase<> desktop;
+    Phrase<> documents;
+    Phrase<> downloads;
+    Phrase<> music;
+    Phrase<> videos;
+    Phrase<> folder;
+    Phrase<> chooseFile;
+    Phrase<> chooseFiles;
+    Phrase<> chooseFolder;
+    Phrase<> saveAs;
+    Phrase<> useFolder;
+    Phrase<> fileName;
+    Phrase<1> nameIsTaken;
+    Phrase<> replaceFile;
+    Phrase<1> shownKinds;
+    Phrase<> noMatchingFiles;
+    Phrase<> create;
 };
 
 extern const Texts English;

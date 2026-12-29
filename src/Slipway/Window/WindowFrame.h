@@ -42,6 +42,10 @@ public:
     [[nodiscard]] WindowPlace Place() const;
     // Only before the window is shown. It then appears there without an animation, and arrived runs.
     void TakePlace(const WindowPlace& place, std::function<void()> arrived);
+    // Instead of showing the window: draws it, but keeps it invisible, also in the taskbar.
+    void Prepare();
+    // Shows a prepared window.
+    void Appear();
     // Also if it is minimized.
     void ComeToFront() const;
     // For the next start.
@@ -62,7 +66,11 @@ private:
     void ShowIcon();
     // Keeps the window invisible until its first complete picture is ready.
     void HideUntilDrawn();
+    [[nodiscard]] bool IsDrawn() const noexcept;
     void Reveal();
+    // Closes the window at the end of a short animation.
+    void Leave();
+    [[nodiscard]] LRESULT WithoutTitleBar(UINT message, WPARAM wParam, LPARAM lParam) const;
     void RemoveSystemFrame();
     void MakeBackgroundTransparent();
     void RequestDesktopPicture();
@@ -106,7 +114,10 @@ private:
     bool m_isMovingOrSizing{false};
     bool m_isHidden{false};
     int m_drawnFrames{};
+    bool m_isPrepared{false};
     std::function<bool()> m_mayClose;
+    // Runs from the wish to close the window until it closes.
+    winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_leaving{nullptr};
     // Empty unless the window takes the place of another one.
     std::function<void()> m_arrived;
     std::vector<winrt::Windows::Graphics::RectInt32> m_usableRegions;
@@ -137,6 +148,7 @@ private:
     // AppWindow and InputNonClientPointerSource have no weak references, which revokers need. Disconnect
     // unsubscribes these.
     winrt::event_token m_shadowTick;
+    winrt::event_token m_leavingTick;
     winrt::event_token m_appWindowChanged;
     winrt::event_token m_nonClientEntered;
     winrt::event_token m_nonClientExited;

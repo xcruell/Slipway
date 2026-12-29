@@ -54,13 +54,30 @@ SingleInstance::~SingleInstance()
     }
 }
 
-bool SingleInstance::HandOver(std::span<const std::wstring> message) const
+bool SingleInstance::IsFirst() const noexcept
+{
+    return m_isFirst;
+}
+
+HWND SingleInstance::FindFirst() const
 {
     if (m_isFirst || !m_ready || WaitForSingleObject(m_ready.get(), LongestWait) != WAIT_OBJECT_0)
     {
-        return false;
+        return nullptr;
     }
-    const HWND window = FindWindowExW(HWND_MESSAGE, nullptr, m_name.c_str(), nullptr);
+    return FindWindowExW(HWND_MESSAGE, nullptr, m_name.c_str(), nullptr);
+}
+
+std::optional<unsigned long> SingleInstance::FirstProcess() const
+{
+    DWORD process = 0;
+    const HWND window = FindFirst();
+    return window && GetWindowThreadProcessId(window, &process) != 0 ? std::optional{process} : std::nullopt;
+}
+
+bool SingleInstance::HandOver(std::span<const std::wstring> message) const
+{
+    const HWND window = FindFirst();
     DWORD process = 0;
     if (!window || GetWindowThreadProcessId(window, &process) == 0)
     {

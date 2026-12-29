@@ -48,7 +48,9 @@ WheelScrolling::WheelScrolling(UserSettings& settings, ErrorReporter& errors)
 double WheelScrolling::Speed() const noexcept
 {
     // The file may contain any number.
-    return std::clamp(m_settings.Current().scrollSpeed.value_or(1), MinimumSpeed, MaximumSpeed);
+    const Settings& settings = m_settings.Current();
+    return std::clamp(settings.scrollSpeed.value_or(settings.standard.scrollSpeed), MinimumSpeed,
+                      MaximumSpeed);
 }
 
 void WheelScrolling::Speed(double speed)
@@ -58,6 +60,11 @@ void WheelScrolling::Speed(double speed)
     {
         m_settings.Change([adjusted](Settings& settings) { settings.scrollSpeed = adjusted; });
     }
+}
+
+void WheelScrolling::ResetSpeed()
+{
+    m_settings.Change([](Settings& settings) { settings.scrollSpeed.reset(); });
 }
 
 double WheelScrolling::DistancePerNotch(ScrollView const& view) const

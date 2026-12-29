@@ -3,6 +3,7 @@
 #include "Slipway.TopicsPage.g.h"
 
 #include "Slipway/Composition/ErrorReporter.h"
+#include "Slipway/Controls/PagePlace.h"
 #include "Slipway/Controls/WheelScrolling.h"
 #include "Slipway/Themes/IconProvider.h"
 
@@ -24,6 +25,8 @@ struct TopicsPage : TopicsPageT<TopicsPage>
     // show adds the cards to Page. It runs whenever the user chooses the topic.
     Topic AddTopic(const wchar_t* name, slipway::IconName icon, std::function<void()> show);
     static void Open(Topic const& topic);
+    // Goes back to where the user was, and keeps place up to date from then on.
+    void OpenLast(slipway::PagePlace& place);
 
     // Runs now, and with every call of Update as long as the topic is shown.
     void KeepUpdated(std::function<void()> update);
@@ -41,6 +44,9 @@ private:
     std::function<void()> m_close;
     std::vector<Microsoft::UI::Xaml::Controls::TextBlock> m_topicNames;
     std::vector<std::function<void()>> m_updates;
+    slipway::PagePlace* m_place = nullptr;
+    // Waits for the cards, because nothing can be scrolled before.
+    winrt::event_token m_cardsArrived;
 };
 
 } // namespace winrt::Slipway::implementation

@@ -28,8 +28,8 @@ public:
     void GoOn(std::function<void()> const& closeProgram);
 
     // To be called when the window closes. A finished download gets installed then, and the program stays
-    // closed.
-    void InstallAfterClosing();
+    // closed. Returns whether a new version is being installed.
+    bool InstallAfterClosing();
 
     // Tidies up after an installation. processId is the program that did it. finished runs on the UI thread.
     void RemoveDownload(unsigned long processId, std::function<void()> finished);

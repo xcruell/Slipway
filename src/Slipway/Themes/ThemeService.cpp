@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Slipway/Themes/ThemeService.h"
 
+#include "Slipway/Controls/Motion.h"
 #include "Slipway/Themes/GlassBrush.h"
 
 namespace slipway
@@ -11,6 +12,8 @@ namespace
 
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Media;
+
+constexpr std::chrono::milliseconds ColorFadeTime{250};
 
 struct SolidColor
 {
@@ -73,7 +76,7 @@ void SetGlass(ResourceDictionary const& colors, const wchar_t* name, const Glass
     winrt::get_self<winrt::Slipway::implementation::GlassBrush>(brush)->Show(glass);
 }
 
-void Fill(ResourceDictionary const& colors, const ThemedPalette& themed)
+void FillDictionary(ResourceDictionary const& colors, const ThemedPalette& themed)
 {
     SetGlass(colors, L"DialogBackground", themed.dialog);
     SetGlass(colors, L"PopupGlass", themed.popupGlass);
@@ -100,8 +103,8 @@ void FillEverywhere(ResourceDictionary const& resources, const ThemedPalette& da
     if (const auto dark = variants.TryLookup(winrt::box_value(L"Default")).try_as<ResourceDictionary>();
         dark && dark.HasKey(winrt::box_value(L"WindowGlow")))
     {
-        Fill(dark, darkColors);
-        Fill(variants.Lookup(winrt::box_value(L"Light")).as<ResourceDictionary>(), lightColors);
+        FillDictionary(dark, darkColors);
+        FillDictionary(variants.Lookup(winrt::box_value(L"Light")).as<ResourceDictionary>(), lightColors);
     }
     for (const ResourceDictionary& merged : resources.MergedDictionaries())
     {
@@ -190,10 +193,10 @@ GlassLook ThemeService::Glass() const noexcept
 {
     // The file may contain any number.
     const Settings& settings = m_settings.Current();
-    constexpr GlassLook Standard;
-    return {.clarity = std::clamp(settings.glassClarity.value_or(Standard.clarity), GlassLook::LowestClarity,
+    const GlassLook& standard = settings.standard.glass;
+    return {.clarity = std::clamp(settings.glassClarity.value_or(standard.clarity), GlassLook::LowestClarity,
                                   GlassLook::HighestClarity),
-            .blur = std::clamp(settings.glassBlur.value_or(Standard.blur), GlassLook::LowestBlur,
+            .blur = std::clamp(settings.glassBlur.value_or(standard.blur), GlassLook::LowestBlur,
                                GlassLook::HighestBlur)};
 }
 
@@ -250,7 +253,7 @@ void ThemeService::Choose(const ColorStyle& style)
 {
     m_style = &style;
     m_settings.Change([&style](Settings& settings) { settings.colorStyle = style.id; });
-    ApplyStyle();
+    FadeToStyle();
 }
 
 void ThemeService::Choose(Appearance appearance)
@@ -314,12 +317,50 @@ void ThemeService::ComposeCustomStyle()
                      .light = CreatePalette(PickedColors(false))};
 }
 
-void ThemeService::ApplyStyle() const
+void ThemeService::ApplyStyle()
+{
+    m_fading.revoke();
+    m_shownDark = m_style->dark;
+    m_shownLight = m_style->light;
+    Fill(m_shownDark, m_shownLight);
+    ShowDesktop();
+}
+
+void ThemeService::FadeToStyle()
+{
+    if (!m_windowContent.get() || !AnimationsEnabled())
+    {
+        ApplyStyle();
+        return;
+    }
+    m_fadeFromDark = m_shownDark;
+    m_fadeFromLight = m_shownLight;
+    m_fadeStart = std::chrono::steady_clock::now();
+    m_fading = CompositionTarget::Rendering(
+        winrt::auto_revoke, [this](auto&&, auto&&) { m_errors.Guard(L"Theme", [&] { ContinueFade(); }); });
+}
+
+void ThemeService::ContinueFade()
+{
+    const double time =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - m_fadeStart) / ColorFadeTime;
+    if (time >= 1)
+    {
+        ApplyStyle();
+        return;
+    }
+    // Starts and ends softly.
+    const double share = time * time * (3 - 2 * time);
+    m_shownDark = Between(m_fadeFromDark, m_style->dark, share);
+    m_shownLight = Between(m_fadeFromLight, m_style->light, share);
+    Fill(m_shownDark, m_shownLight);
+}
+
+void ThemeService::Fill(const ColorPalette& dark, const ColorPalette& light) const
 {
     const WindowTheme theme = AdjustedTheme();
-    FillEverywhere(Application::Current().Resources(), ApplyTheme(theme, m_style->dark, true),
-                   ApplyTheme(theme, m_style->light, false));
-    ShowDesktop();
+    FillEverywhere(Application::Current().Resources(), ApplyTheme(theme, dark, true),
+                   ApplyTheme(theme, light, false));
 }
 
 void ThemeService::ApplyAppearance() const

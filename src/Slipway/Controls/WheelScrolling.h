@@ -26,6 +26,7 @@ public:
     [[nodiscard]] double Speed() const noexcept;
     // Speeds outside of the limits are adjusted to them.
     void Speed(double speed);
+    void ResetSpeed();
 
 private:
     [[nodiscard]] double DistancePerNotch(winrt::Microsoft::UI::Xaml::Controls::ScrollView const& view) const;

@@ -60,7 +60,12 @@ TopicsPage::Topic TopicsPage::AddTopic(const wchar_t* name, slipway::IconName ic
     Automation::AutomationProperties::SetName(topic, name);
     Controls::ToolTipService::SetToolTip(topic, box_value(hstring{name}));
     topic.Checked(m_errors.Handler(
-        get_weak(), ErrorContext, [show = std::move(show)](TopicsPage& self, auto&&, auto&&) {
+        get_weak(), ErrorContext,
+        [show = std::move(show), index = Topics().Children().Size()](TopicsPage& self, auto&&, auto&&) {
+            if (self.m_place)
+            {
+                *self.m_place = {.topic = index};
+            }
             self.m_updates.clear();
             self.Page().Children().Clear();
             show();
@@ -75,6 +80,26 @@ TopicsPage::Topic TopicsPage::AddTopic(const wchar_t* name, slipway::IconName ic
 void TopicsPage::Open(Topic const& topic)
 {
     topic.IsChecked(true);
+}
+
+void TopicsPage::OpenLast(slipway::PagePlace& place)
+{
+    const slipway::PagePlace last = place;
+    const auto topics = Topics().Children();
+    Open(topics.GetAt(std::min(last.topic, topics.Size() - 1)).as<Topic>());
+    m_place = &place;
+    place = last;
+    m_cardsArrived =
+        Page().SizeChanged(m_errors.Handler(get_weak(), ErrorContext, [](TopicsPage& self, auto&&, auto&&) {
+            self.Page().SizeChanged(self.m_cardsArrived);
+            const auto scroller = self.PageScroller();
+            scroller.ScrollTo(0, self.m_place->offset,
+                              Controls::ScrollingScrollOptions{Controls::ScrollingAnimationMode::Disabled});
+            scroller.ViewChanged(
+                self.m_errors.Handler(self.get_weak(), ErrorContext, [](TopicsPage& page, auto&&, auto&&) {
+                    page.m_place->offset = page.PageScroller().VerticalOffset();
+                }));
+        }));
 }
 
 void TopicsPage::FitTopics()

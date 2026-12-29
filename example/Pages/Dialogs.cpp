@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Pages/Pages.h"
 
+#include "Slipway.Core/Platform/WindowsShell.h"
 #include "Slipway.Core/Language/Language.h"
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/StyledElements.h"
@@ -61,7 +62,7 @@ void ShowDialogs(Panel const& page, Services& services)
     slipway::AddButton(failures, L"Cause an error", errors,
                        [] { THROW_HR_MSG(E_FAIL, "Caused on purpose"); });
     slipway::AddButton(failures, L"Open the folder of the log", errors,
-                       [] { OpenWithWindows(slipway::LogDirectory(Identity).wstring()); });
+                       [] { slipway::OpenWithWindows(slipway::LogDirectory(Identity).wstring()); });
 }
 
 } // namespace example

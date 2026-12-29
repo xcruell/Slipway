@@ -22,7 +22,7 @@
     <Link>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
       <!-- Windows libraries that every program needs. -->
-      <AdditionalDependencies>bcrypt.lib;cabinet.lib;comctl32.lib;CoreMessaging.lib;dwmapi.lib;dxguid.lib;gdi32.lib;ole32.lib;pathcch.lib;runtimeobject.lib;shell32.lib;shlwapi.lib;user32.lib;windowscodecs.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>bcrypt.lib;cabinet.lib;comctl32.lib;CoreMessaging.lib;dwmapi.lib;dxguid.lib;gdi32.lib;netapi32.lib;ole32.lib;pathcch.lib;runtimeobject.lib;shell32.lib;shlwapi.lib;user32.lib;windowscodecs.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Slipway/Controls/TileReordering.h"
 
+#include "Slipway/Controls/Motion.h"
 #include "Slipway/Controls/RepeaterElements.h"
 #include "Slipway/Themes/ThemeResource.h"
 
@@ -153,9 +154,27 @@ private:
     {
         // The repeater reuses the element for another tile.
         Highlight(tiles, false);
+        const int32_t first = std::min(m_index, target);
+        const int32_t last = std::max(m_index, target);
+        PlacesBefore places{tiles};
+        const auto forEachAffected = [&](auto action) {
+            for (int32_t index = first; index <= last; ++index)
+            {
+                if (const auto tile = tiles.TryGetElement(index))
+                {
+                    action(index, tile);
+                }
+            }
+        };
+        forEachAffected([&](int32_t index, UIElement const& tile) { places.Remember(index, tile); });
         m_move(m_index, target);
-        m_index = target;
         tiles.UpdateLayout();
+        // All others make room by one place.
+        const int32_t step = target > m_index ? 1 : -1;
+        forEachAffected([&](int32_t index, UIElement const& tile) {
+            places.GlideFrom(index == target ? m_index : index + step, tile);
+        });
+        m_index = target;
     }
 
     void Highlight(ItemsRepeater const& tiles, bool isDragged) const

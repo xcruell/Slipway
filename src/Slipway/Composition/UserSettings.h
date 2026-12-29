@@ -57,7 +57,11 @@ public:
         if (values.HasValue())
         {
             m_values = values.Value();
-            m_saved = m_values;
+            // Without a file, everything still has to be written, also what nobody changes.
+            if (!m_values.shared.isFirstStart)
+            {
+                m_saved = m_values;
+            }
         }
         else
         {
@@ -89,7 +93,7 @@ private:
 
     std::optional<FileError> Write() override
     {
-        std::optional<FileError> error = m_store.Save(m_values, &m_saved);
+        std::optional<FileError> error = m_store.Save(m_values, m_saved ? &*m_saved : nullptr);
         if (!error)
         {
             m_saved = m_values;
@@ -99,8 +103,8 @@ private:
 
     Store m_store;
     Values m_values;
-    // What the file contained when this window last read or wrote it.
-    Values m_saved;
+    // What the file contained when this window last read or wrote it. Empty while there is none.
+    std::optional<Values> m_saved;
 };
 
 } // namespace slipway

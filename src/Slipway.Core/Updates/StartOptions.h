@@ -7,8 +7,8 @@
 namespace slipway
 {
 
-// What the program should do at its start apart from opening its window. During an update, the old and the
-// new version start each other with these.
+// What the program should do at its start apart from opening its window. It only starts itself with these,
+// for example the old and the new version each other during an update.
 struct StartOptions
 {
     // The new version was started from its download folder and replaces the old one.
@@ -24,6 +24,10 @@ struct StartOptions
     std::optional<unsigned long> finishedInstaller;
     // False if the user has closed the program and does not expect it to come back after the update.
     bool opensWindow{true};
+    // Prepares everything for the next start, and waits for it. See StandbyProcess.
+    bool isStandby{};
+    // The waiting process has started this one because it cannot help.
+    bool skipsStandby{};
 
     // False for a start by the user, whose command line may name files instead.
     [[nodiscard]] bool BelongsToUpdate() const noexcept

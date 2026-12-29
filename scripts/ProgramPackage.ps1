@@ -14,6 +14,15 @@ function Assert-SlipwayIsPublished([string]$Repository) {
     }
 }
 
+# The program shows them after an update.
+function Assert-HasReleaseNotes([string]$Folder, [string]$Version) {
+    foreach ($file in Get-ChildItem "$Folder\assets\whats-new\*.md") {
+        $newest = Get-Content $file.FullName -TotalCount 1
+        if ($newest -ne "# $Version") { throw "$($file.Name) says nothing about version $Version." }
+    }
+    if (-not (Test-Path "$Folder\assets\whats-new\en.md")) { throw 'assets\whats-new\en.md is missing.' }
+}
+
 # Removes what only developers need, and the texts of WinUI in languages that no program of Slipway speaks.
 function Remove-UnusedFiles([string]$Folder) {
     Remove-Item "$Folder\*" -Include '*.pdb', '*.lib', '*.exp', '*.ilk'
@@ -90,6 +99,7 @@ function New-ProgramPackage([string]$Repository, [string]$Name, [hashtable]$Lice
     [System.IO.File]::WriteAllLines($list, $names)
 
     $version = (Get-Item "$folder\$Name.exe").VersionInfo.ProductVersion
+    Assert-HasReleaseNotes $folder $version
     # GitHub allows no spaces in the names of files. Release.cpp looks for this name.
     $download = "$output\$($Name.Replace(' ', '-'))-$version-x64"
     $zip = "$download.zip"

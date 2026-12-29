@@ -8,6 +8,7 @@
 #include "Slipway.Core/Platform/Json.h"
 #include "Slipway.Core/Settings/CustomShortcut.h"
 #include "Slipway.Core/Themes/CustomColors.h"
+#include "Slipway.Core/Themes/WindowThemes.h"
 
 namespace slipway
 {
@@ -28,6 +29,14 @@ enum class ImageArea
     Content,
 };
 
+// What applies as long as the user has chosen nothing else. A program can have its own.
+struct StandardSettings
+{
+    double scrollSpeed{1};
+    double backgroundOpacity{0.25};
+    GlassLook glass;
+};
+
 // The settings that every program has. It keeps its own ones besides.
 struct Settings
 {
@@ -40,6 +49,8 @@ struct Settings
     // Every start takes another style, which then replaces colorStyle.
     bool usesRandomColorStyle{};
     Appearance appearance{Appearance::System};
+    // Whether a process waits for the next start while no window is open. See StandbyProcess.
+    bool staysReady{};
     // How fast the mouse wheel scrolls, 1 is normal. Empty: the standard speed.
     std::optional<double> scrollSpeed;
     // Ids of the sections of which only the heading is shown.
@@ -65,8 +76,14 @@ struct Settings
     std::vector<CustomShortcut> shortcuts;
     // Paths, the newest first.
     std::vector<std::wstring> recentFiles;
+    // Where the user chose a file last. Empty: nowhere yet.
+    std::wstring chooserFolder;
+    // The last version that has told what is new. Empty: none so far.
+    std::wstring seenVersion;
     // Whether there was no file with settings yet. Never saved.
     bool isFirstStart{};
+    // Never saved either.
+    StandardSettings standard;
 };
 
 // Entries that are missing or damaged leave the standard.

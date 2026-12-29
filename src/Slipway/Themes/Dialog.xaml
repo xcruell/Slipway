@@ -97,6 +97,20 @@
         <Setter Property="Margin" Value="{StaticResource WelcomeHeadingMargin}" />
     </Style>
 
+    <!-- One line of what is new. -->
+    <Style x:Key="ChangeTextStyle" BasedOn="{StaticResource FormTextStyle}" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource ChangeTextMargin}" />
+    </Style>
+    <Style x:Key="ChangePointStyle" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource ChangePointSize}" />
+        <Setter Property="Height" Value="{StaticResource ChangePointSize}" />
+        <Setter Property="Margin" Value="{StaticResource ChangePointMargin}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Background" Value="{ThemeResource Accent}" />
+    </Style>
+
     <Style x:Key="WelcomeHintStyle" BasedOn="{StaticResource FormTextStyle}" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Margin" Value="{StaticResource WelcomeHintMargin}" />

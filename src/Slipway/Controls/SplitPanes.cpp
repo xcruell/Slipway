@@ -2,6 +2,7 @@
 #include "Slipway/Controls/SplitPanes.h"
 
 #include "Slipway.Core/Language/Language.h"
+#include "Slipway/Controls/DraggableBorder.h"
 #include "Slipway/Themes/ThemeResource.h"
 
 namespace slipway
@@ -9,13 +10,10 @@ namespace slipway
 
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;
-using winrt::Microsoft::UI::Input::InputSystemCursor;
-using winrt::Microsoft::UI::Input::InputSystemCursorShape;
 
 namespace
 {
 
-constexpr const wchar_t* ErrorContext = L"Split view";
 constexpr double Half = 0.5;
 // Neither pane becomes narrower than this part of the space.
 constexpr double SmallestShare = 0.2;
@@ -38,15 +36,7 @@ SplitPanes::SplitPanes(std::vector<Grid> grids, UserSettings& settings, ErrorRep
 
 void SplitPanes::CreateBorder(ErrorReporter& errors)
 {
-    m_border = Primitives::Thumb{};
-    m_border.Style(ThemeResource<Style>(L"PaneBorderStyle"));
-    Automation::AutomationProperties::SetName(m_border, CurrentTexts().splitView());
-    // The cursor is a protected property, which only derived classes should set. WinUI offers no other way.
-    m_border.as<IUIElementProtected>().ProtectedCursor(
-        InputSystemCursor::Create(InputSystemCursorShape::SizeWestEast));
-    Grid::SetColumn(m_border, Left + 1);
     const Grid host = m_grids.back();
-    host.Children().Append(m_border);
     // Weak, because the grid owns the border.
     std::vector<winrt::weak_ref<Grid>> weakGrids;
     std::ranges::transform(m_grids, std::back_inserter(weakGrids),
@@ -64,9 +54,9 @@ void SplitPanes::CreateBorder(ErrorReporter& errors)
         settings.Change([limited](Settings& values) { values.splitShare = limited; });
         Apply(grids, limited, true);
     };
-    m_border.DragDelta([moveTo, weakHost = winrt::make_weak(host),
-                        &errors](auto&&, Primitives::DragDeltaEventArgs const& args) {
-        errors.Guard(ErrorContext, [&] {
+    m_border = CreateDraggableBorder(
+        CurrentTexts().splitView(), errors,
+        [moveTo, weakHost = winrt::make_weak(host)](double distance) {
             const auto grid = weakHost.get();
             if (grid && grid.ActualWidth() > 0)
             {
@@ -74,13 +64,13 @@ void SplitPanes::CreateBorder(ErrorReporter& errors)
                 const double right = grid.ColumnDefinitions().GetAt(Right).ActualWidth();
                 if (left + right > 0)
                 {
-                    moveTo((left + args.HorizontalChange()) / (left + right));
+                    moveTo((left + distance) / (left + right));
                 }
             }
-        });
-    });
-    m_border.DoubleTapped(
-        [moveTo, &errors](auto&&, auto&&) { errors.Guard(ErrorContext, [&] { moveTo(Half); }); });
+        },
+        [moveTo] { moveTo(Half); });
+    Grid::SetColumn(m_border, Left + 1);
+    host.Children().Append(m_border);
 }
 
 void SplitPanes::IsSplit(bool isSplit)

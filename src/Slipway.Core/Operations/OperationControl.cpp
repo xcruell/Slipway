@@ -14,9 +14,37 @@ OperationControl::OperationControl(Report report, Question question)
 {
 }
 
-void OperationControl::Cancel() noexcept
+void OperationControl::Cancel()
 {
     m_cancelled.SetEvent();
+    std::function<void()> cancelled;
+    {
+        const std::scoped_lock lock{m_mutex};
+        cancelled = std::exchange(m_cancelledWhileWaiting, nullptr);
+    }
+    if (cancelled)
+    {
+        cancelled();
+    }
+}
+
+void OperationControl::WaitForBegin(std::function<void()> cancelled)
+{
+    {
+        const std::scoped_lock lock{m_mutex};
+        if (!IsCancelled())
+        {
+            m_cancelledWhileWaiting = std::move(cancelled);
+            return;
+        }
+    }
+    cancelled();
+}
+
+bool OperationControl::Begin()
+{
+    const std::scoped_lock lock{m_mutex};
+    return std::exchange(m_cancelledWhileWaiting, nullptr) != nullptr;
 }
 
 void OperationControl::Pause(bool isPaused) noexcept
@@ -51,6 +79,23 @@ void OperationControl::Tell(const OperationProgress& progress) const
 void OperationControl::Ask(std::vector<NameClash> clashes, Answer answer) const
 {
     m_question(std::move(clashes), std::move(answer));
+}
+
+void PostOperation(ShellThread& thread, const std::shared_ptr<OperationControl>& control,
+                   std::function<void()> cancelled, std::function<void()> work)
+{
+    if (!control)
+    {
+        thread.Post(std::move(work));
+        return;
+    }
+    control->WaitForBegin(std::move(cancelled));
+    thread.Post([control, work = std::move(work)] {
+        if (control->Begin())
+        {
+            work();
+        }
+    });
 }
 
 } // namespace slipway

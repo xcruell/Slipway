@@ -24,12 +24,15 @@ constexpr const wchar_t* BackgroundImageName = L"backgroundImage";
 constexpr const wchar_t* BackgroundAreaName = L"backgroundArea";
 constexpr const wchar_t* WindowName = L"window";
 constexpr const wchar_t* MaximizedName = L"maximized";
+constexpr const wchar_t* SeenVersionName = L"seenVersion";
 constexpr const wchar_t* RecentFilesName = L"recentFiles";
+constexpr const wchar_t* ChooserFolderName = L"chooserFolder";
 constexpr const wchar_t* ShortcutsName = L"shortcuts";
 constexpr const wchar_t* CommandEntryName = L"command";
 constexpr const wchar_t* KeyName = L"key";
 constexpr const wchar_t* ModifiersName = L"modifiers";
 constexpr const wchar_t* RandomColorStyleName = L"randomColorStyle";
+constexpr const wchar_t* StaysReadyName = L"staysReady";
 
 constexpr std::pair<std::optional<double> Settings::*, const wchar_t*> NumberNames[]{
     {&Settings::scrollSpeed, L"scrollSpeed"},   {&Settings::backgroundOpacity, L"backgroundOpacity"},
@@ -155,6 +158,7 @@ void ReadSettings(IJsonObject* object, Settings& settings)
     settings.theme = ReadText(object, ThemeName);
     settings.usesRandomColorStyle =
         ReadFlag(object, RandomColorStyleName).value_or(settings.usesRandomColorStyle);
+    settings.staysReady = ReadFlag(object, StaysReadyName).value_or(settings.staysReady);
     ReadChoice(object, AppearanceName, AppearanceNames, settings.appearance);
     for (const auto& [number, name] : NumberNames)
     {
@@ -169,6 +173,8 @@ void ReadSettings(IJsonObject* object, Settings& settings)
     settings.window = ReadWindow(object);
     settings.shortcuts = ReadShortcuts(object);
     settings.recentFiles = ReadTexts(object, RecentFilesName);
+    settings.chooserFolder = ReadText(object, ChooserFolderName);
+    settings.seenVersion = ReadText(object, SeenVersionName);
 }
 
 void WriteSettings(IJsonObject* object, const Settings& settings)
@@ -177,6 +183,7 @@ void WriteSettings(IJsonObject* object, const Settings& settings)
     WriteText(object, ColorStyleName, settings.colorStyle);
     WriteText(object, ThemeName, settings.theme);
     WriteFlag(object, RandomColorStyleName, settings.usesRandomColorStyle);
+    WriteFlag(object, StaysReadyName, settings.staysReady);
     WriteChoice(object, AppearanceName, AppearanceNames, settings.appearance);
     for (const auto& [number, name] : NumberNames)
     {
@@ -202,6 +209,8 @@ void WriteSettings(IJsonObject* object, const Settings& settings)
         WriteWindow(object, *settings.window);
     }
     WriteTexts(object, RecentFilesName, settings.recentFiles);
+    WriteText(object, ChooserFolderName, settings.chooserFolder);
+    WriteText(object, SeenVersionName, settings.seenVersion);
     WriteObjects(object, ShortcutsName, settings.shortcuts,
                  [](IJsonObject* entry, const CustomShortcut& shortcut) {
                      WriteText(entry, CommandEntryName, shortcut.command);

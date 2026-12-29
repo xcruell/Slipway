@@ -51,7 +51,11 @@ public:
 private:
     void ComposeCustomStyle();
     void ChooseRandomStyle();
-    void ApplyStyle() const;
+    void ApplyStyle();
+    // Lets the colors of the window change softly into those of the current style.
+    void FadeToStyle();
+    void ContinueFade();
+    void Fill(const ColorPalette& dark, const ColorPalette& light) const;
     void ApplyAppearance() const;
     void ArrangeLayers() const;
     void ShowDesktop() const;
@@ -66,6 +70,14 @@ private:
     winrt::weak_ref<winrt::Microsoft::UI::Xaml::FrameworkElement> m_windowContent;
     std::vector<winrt::weak_ref<winrt::Microsoft::UI::Xaml::UIElement>> m_backLayers;
     winrt::com_ptr<DesktopGlass> m_glass;
+    // The colors that are visible at the moment, and those from which the current change has started.
+    ColorPalette m_shownDark;
+    ColorPalette m_shownLight;
+    ColorPalette m_fadeFromDark;
+    ColorPalette m_fadeFromLight;
+    std::chrono::steady_clock::time_point m_fadeStart;
+    // Runs while the colors change.
+    winrt::Microsoft::UI::Xaml::Media::CompositionTarget::Rendering_revoker m_fading;
 };
 
 } // namespace slipway

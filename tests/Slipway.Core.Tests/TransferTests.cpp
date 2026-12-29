@@ -236,6 +236,41 @@ public:
         Assert::AreEqual(uintmax_t{Size}, fs::file_size(folder.Path() / L"large.bin"));
     }
 
+    TEST_METHOD(CancellingDoesNotWaitForOtherOperations)
+    {
+        const TestFolder folder;
+        WriteFile(folder.Path() / L"a.txt", "a");
+        const fs::path to = folder.Path() / L"to";
+        fs::create_directory(to);
+        std::promise<void> otherIsDone;
+        std::promise<FileOperationOutcome> done;
+        auto outcome = done.get_future();
+        bool isInTime = false;
+        {
+            // Waits for its tasks at the end, so that the file could no longer be moved afterwards.
+            ShellThread thread{[] { std::abort(); }};
+            FileOperationService service{thread, WindowsDialogs::Suppress};
+            // Ends in any case, so that a failed test does not hang.
+            thread.Post([end = otherIsDone.get_future().share()] { end.wait_for(std::chrono::seconds{30}); });
+            const auto control =
+                std::make_shared<OperationControl>([](auto&&) {}, [](auto&&, auto&&) { std::abort(); });
+            service.Move(
+                {folder.Path() / L"a.txt"}, to.wstring(),
+                [&](FileOperationOutcome result) { done.set_value(std::move(result)); }, control);
+            control->Cancel();
+            isInTime = outcome.wait_for(std::chrono::seconds{0}) == std::future_status::ready;
+            otherIsDone.set_value();
+            // The move would have had its turn before this one.
+            std::promise<void> reached;
+            thread.Post([&] { reached.set_value(); });
+            reached.get_future().wait();
+        }
+        Assert::IsTrue(isInTime);
+        Assert::IsTrue(outcome.get().wasCancelled);
+        Assert::IsTrue(fs::exists(folder.Path() / L"a.txt"));
+        Assert::IsTrue(fs::is_empty(to));
+    }
+
     TEST_METHOD(APausedCopyWaitsAndThenFinishes)
     {
         const TestFolder folder;

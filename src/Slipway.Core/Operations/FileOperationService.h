@@ -78,13 +78,26 @@ enum class WindowsDialogs
     Suppress,
 };
 
-// The only place that changes files. Everything runs one after another on the given thread. With a control,
-// the program shows the progress itself.
+// The only place that changes files. With a control, the program shows the progress itself.
 class FileOperationService
 {
 public:
     using Completion = std::function<void(FileOperationOutcome)>;
 
+    // Operations on the same thread run one after another. With several of them, nobody has to wait with a
+    // new name until a large copy is done.
+    struct Threads
+    {
+        // Copying and moving.
+        ShellThread& transfers;
+        // Deleting, and undoing whatever it was.
+        ShellThread& removals;
+        // Creating and renaming.
+        ShellThread& changes;
+    };
+
+    FileOperationService(Threads threads, WindowsDialogs dialogs) noexcept;
+    // For programs that hardly change files.
     FileOperationService(ShellThread& thread, WindowsDialogs dialogs) noexcept;
 
     void Copy(std::vector<std::wstring> paths, std::wstring folder, NameConflict conflict,
@@ -113,11 +126,12 @@ public:
               std::shared_ptr<OperationControl> control = {});
 
 private:
-    // Runs on the thread. Plans the operation and asks about names that are in use, unless nobody can answer.
+    // Runs on the thread for transfers. Plans the operation and asks about names that are in use, unless
+    // nobody can answer.
     void Transfer(TransferKind kind, std::vector<std::wstring> paths, std::wstring folder,
                   Completion completed, std::shared_ptr<OperationControl> control);
 
-    ShellThread& m_thread;
+    Threads m_threads;
     WindowsDialogs m_dialogs;
 };
 

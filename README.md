@@ -54,19 +54,24 @@ These are built on it:
 
 ### Controls
 
-- Tabs, a split view, cards that fold, and a start page with the recent files
+- Tabs that can be put into colored groups, a split view, cards that fold, and a start page with the recent files
+- A chooser for files and folders that looks like the program, not like Windows
 - Dialogs, menus, switches, sliders, a color picker, and lists that can be rearranged
 - Notices with an undo button, and progress that can be cancelled
 - A search for commands with Ctrl+Shift+P
 - Even scrolling, at a speed the user can choose
+- Soft movements for windows, pages and tabs that respect the setting of Windows
 
 ### Behind the scenes
 
 - A finished settings page for looks, language, shortcuts, scrolling and updates, and a welcome at the very first start
 - 22 languages that switch at once
-- File operations with undo. Deleted files go to the recycle bin
+- Reading and sorting folders, and file operations with undo. Deleted files go to the recycle bin
 - The question whether to save before something closes
-- Updates from GitHub, only when the user asks for them
+- Entries in Windows for file types, with icons, that are removed without a trace
+- A program that can wait in the background and then opens almost at once
+- Sound output that survives unplugged headphones, with a limiter
+- Updates from GitHub, only when the user asks for them, and a list of what is new afterwards
 - A log on the own computer, and no telemetry
 - Scripts that turn a program into a zip file and a single `.exe`
 

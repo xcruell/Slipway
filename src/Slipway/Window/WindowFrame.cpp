@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Slipway/Window/WindowFrame.h"
 
+#include "Slipway/Controls/Motion.h"
 #include "Slipway/Window/WindowPosition.h"
 
 namespace slipway
@@ -18,6 +19,10 @@ namespace
 constexpr std::chrono::milliseconds RestoreAnimation{250};
 constexpr std::chrono::milliseconds ShadowFadeInterval{15};
 constexpr double ShadowFadeStep = 0.125;
+
+// Not in the headers of Windows. Sent when a theme draws the title bar or the border.
+constexpr UINT WM_NCUAHDRAWCAPTION = 0x00AE;
+constexpr UINT WM_NCUAHDRAWFRAME = 0x00AF;
 
 constexpr const wchar_t* ErrorContext = L"Window";
 
@@ -165,13 +170,49 @@ void WindowFrame::HideUntilDrawn()
     m_isHidden = true;
     m_rendering = Media::CompositionTarget::Rendering(winrt::auto_revoke, [this](auto&&, auto&&) {
         m_errors.Guard(ErrorContext, [&] {
-            // Raised before a frame is drawn. With the second one, the first is complete.
-            if (m_titleBar.IsLoaded() && ++m_drawnFrames == 2)
+            if (m_titleBar.IsLoaded())
+            {
+                ++m_drawnFrames;
+            }
+            if (!IsDrawn())
+            {
+                return;
+            }
+            if (m_isPrepared)
+            {
+                m_rendering.revoke();
+            }
+            else
             {
                 Reveal();
             }
         });
     });
+}
+
+bool WindowFrame::IsDrawn() const noexcept
+{
+    // Counted before a frame is drawn. With the second one, the first is complete.
+    return m_drawnFrames >= 2;
+}
+
+void WindowFrame::Prepare()
+{
+    m_isPrepared = true;
+    m_appWindow.IsShownInSwitchers(false);
+    constexpr bool Activates = false;
+    m_appWindow.Show(Activates);
+}
+
+void WindowFrame::Appear()
+{
+    m_isPrepared = false;
+    m_appWindow.IsShownInSwitchers(true);
+    if (IsDrawn())
+    {
+        Reveal();
+    }
+    ComeToFront();
 }
 
 void WindowFrame::Reveal()
@@ -180,12 +221,55 @@ void WindowFrame::Reveal()
     m_isHidden = false;
     const BOOL isCloaked = FALSE;
     THROW_IF_FAILED(DwmSetWindowAttribute(m_hwnd, DWMWA_CLOAK, &isCloaked, sizeof(isCloaked)));
-    UpdateShape();
     if (const auto arrived = std::exchange(m_arrived, nullptr))
     {
+        UpdateShape();
         SkipAnimations(false);
         arrived();
+        return;
     }
+    FadeIn(m_surface);
+    if (m_shadow)
+    {
+        ShowShadowAfterAnimation();
+    }
+    UpdateShape();
+}
+
+void WindowFrame::Leave()
+{
+    FadeOut(m_surface);
+    if (m_shadow)
+    {
+        m_shadowTimer.Stop();
+        m_shadowStrength = 0;
+        UpdateShape();
+    }
+    m_leaving = winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
+    m_leaving.IsRepeating(false);
+    m_leaving.Interval(WindowFadeTime);
+    m_leavingTick = m_leaving.Tick([this](auto&&, auto&&) {
+        m_errors.Guard(ErrorContext, [&] {
+            m_leaving.Stop();
+            THROW_IF_WIN32_BOOL_FALSE(PostMessageW(m_hwnd, WM_CLOSE, 0, 0));
+        });
+    });
+    m_leaving.Start();
+}
+
+LRESULT WindowFrame::WithoutTitleBar(UINT message, WPARAM wParam, LPARAM lParam) const
+{
+    // Windows paints its title bar with the new text or icon at once, unless it takes the window for
+    // invisible.
+    const LONG_PTR style = GetWindowLongPtrW(m_hwnd, GWL_STYLE);
+    if ((style & WS_VISIBLE) == 0)
+    {
+        return DefSubclassProc(m_hwnd, message, wParam, lParam);
+    }
+    SetWindowLongPtrW(m_hwnd, GWL_STYLE, style & ~static_cast<LONG_PTR>(WS_VISIBLE));
+    const LRESULT result = DefSubclassProc(m_hwnd, message, wParam, lParam);
+    SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) | WS_VISIBLE);
+    return result;
 }
 
 WindowPlace WindowFrame::Place() const
@@ -474,6 +558,11 @@ void WindowFrame::Disconnect()
         m_shadowTimer.Stop();
         m_shadowTimer.Tick(m_shadowTick);
     }
+    if (m_leaving)
+    {
+        m_leaving.Stop();
+        m_leaving.Tick(m_leavingTick);
+    }
     if (m_edgeInput)
     {
         THROW_IF_WIN32_BOOL_FALSE(
@@ -745,7 +834,33 @@ LRESULT WindowFrame::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
         return 0;
     }
     case WM_CLOSE:
-        return m_mayClose && !m_mayClose() ? 0 : DefSubclassProc(m_hwnd, message, wParam, lParam);
+        if (m_leaving)
+        {
+            // Asked a second time while the window is disappearing.
+            return m_leaving.IsRunning() ? 0 : DefSubclassProc(m_hwnd, message, wParam, lParam);
+        }
+        if (m_mayClose && !m_mayClose())
+        {
+            return 0;
+        }
+        if (m_isHidden || IsIconic(m_hwnd) || !IsWindowVisible(m_hwnd) || !AnimationsEnabled())
+        {
+            return DefSubclassProc(m_hwnd, message, wParam, lParam);
+        }
+        Leave();
+        return 0;
+
+    case WM_SETTEXT:
+    case WM_SETICON:
+        return WithoutTitleBar(message, wParam, lParam);
+
+    case WM_NCPAINT:
+    case WM_NCUAHDRAWCAPTION:
+    case WM_NCUAHDRAWFRAME:
+        // The region for the corners turns off the frame of DWM, and the old one would be painted instead. It
+        // is visible wherever the content is transparent, above all before its first picture.
+        return m_shadow ? 0 : DefSubclassProc(m_hwnd, message, wParam, lParam);
+
     case WM_ERASEBKGND: {
         // The window class would paint white here, visible as a flashing strip while resizing. Black without
         // alpha is transparent for DWM.

@@ -5,7 +5,7 @@
 #include "Slipway/Composition/ErrorReporter.h"
 #include "Slipway/Controls/CollapsibleSections.h"
 #include "Slipway/Controls/ColorButton.h"
-#include "Slipway.Core/Shell/FileChooser.h"
+#include "Slipway/Files/FileChooser.h"
 #include "Slipway/Themes/BackgroundImage.h"
 #include "Slipway/Themes/IconProvider.h"
 #include "Slipway/Themes/ThemeService.h"

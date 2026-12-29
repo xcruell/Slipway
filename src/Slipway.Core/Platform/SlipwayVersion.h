@@ -1,8 +1,8 @@
 #pragma once
 
 // Goes up with new parts. Also used by the resource compiler, for the example.
-#define SLIPWAY_VERSION_NUMBERS 0, 2, 1, 0
-#define SLIPWAY_VERSION_TEXT "0.2.1"
+#define SLIPWAY_VERSION_NUMBERS 0, 3, 0, 0
+#define SLIPWAY_VERSION_TEXT "0.3.0"
 
 #ifndef RC_INVOKED
 

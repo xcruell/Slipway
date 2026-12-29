@@ -2,12 +2,16 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include <Windows.h>
 #include <wil/resource.h>
+
+#include "Slipway.Core/Platform/ShellThread.h"
 
 namespace slipway
 {
@@ -64,10 +68,14 @@ public:
 
     OperationControl(Report report, Question question);
 
-    void Cancel() noexcept;
+    void Cancel();
     void Pause(bool isPaused) noexcept;
 
     // For the operation itself.
+    // Until it begins, cancelling only calls this, on the thread of whoever cancels.
+    void WaitForBegin(std::function<void()> cancelled);
+    // False if the user has cancelled in the meantime. Then there is nothing left to do.
+    [[nodiscard]] bool Begin();
     [[nodiscard]] bool IsCancelled() const noexcept;
     void WaitWhilePaused() const;
     void Tell(const OperationProgress& progress) const;
@@ -76,9 +84,17 @@ public:
 private:
     Report m_report;
     Question m_question;
+    std::mutex m_mutex;
+    // Empty unless the operation still waits.
+    std::function<void()> m_cancelledWhileWaiting;
     wil::unique_event m_cancelled{wil::EventOptions::ManualReset};
     // Set unless the user has paused the operation.
     wil::unique_event m_running{wil::EventOptions::ManualReset | wil::EventOptions::Signaled};
 };
+
+// Runs work on the thread as soon as the operations before it are done. If the user cancels before that,
+// cancelled runs at once instead. control may be null.
+void PostOperation(ShellThread& thread, const std::shared_ptr<OperationControl>& control,
+                   std::function<void()> cancelled, std::function<void()> work);
 
 } // namespace slipway

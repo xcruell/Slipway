@@ -39,6 +39,9 @@ public:
         if (m_services.documents.All().empty())
         {
             AddDocument();
+            m_services.documents.Active()->isGrouped = true;
+            AddDocument();
+            m_services.documents.Active()->isGrouped = true;
             AddDocument();
         }
         m_strip = std::make_unique<slipway::TabStrip>(
@@ -51,7 +54,13 @@ public:
                                        .openNew = withSelf([](Editor& self) {
                                            self.AddDocument();
                                            self.Show();
-                                       })},
+                                       }),
+                                       .toggleGroup = withSelf([](Editor& self, size_t) {
+                                           bool& isCollapsed = self.m_services.isGroupCollapsed;
+                                           isCollapsed = !isCollapsed;
+                                           self.Show();
+                                       }),
+                                       .showGroupMenu = [](size_t, auto&&, auto&&) {}},
             m_services.icons, m_services.errors);
         card.Children().Append(m_strip->Element());
         m_text = slipway::AddField(card, L"Text", {});
@@ -114,9 +123,16 @@ private:
                             .icon = m_services.icons.Get(Icon::Edit),
                             .state = document == documents.Active() ? slipway::TabState::Active
                                                                     : slipway::TabState::Inactive,
-                            .hasUnsavedChanges = document->isChanged});
+                            .hasUnsavedChanges = document->isChanged,
+                            .group = document->isGrouped ? std::optional<size_t>{0} : std::nullopt});
         }
-        m_strip->Show(tabs);
+        std::vector<slipway::TabGroupHeader> groups;
+        if (std::ranges::any_of(documents.All(), [](const auto& document) { return document->isGrouped; }))
+        {
+            groups.push_back(
+                {.name = L"Group", .color = 0x9A6BF5, .isCollapsed = m_services.isGroupCollapsed});
+        }
+        m_strip->Show(tabs, groups);
         if (m_text.Text() != documents.Active()->text)
         {
             m_text.Text(documents.Active()->text);
@@ -148,21 +164,13 @@ void AddRecentFiles(Panel const& page, Services& services)
     ShowRecentFiles(list, services);
     card.Children().Append(list);
     slipway::AddButton(card, L"Choose an image", services.errors, [list = winrt::make_weak(list), &services] {
-        services.chooser.Choose(
-            slipway::ChoiceKind::Image,
-            [list, &services,
-             dispatcher = winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread()](
-                const std::wstring& path) {
-                slipway::PostToUiThread(dispatcher, [list, &services, path] {
-                    services.errors.Guard(ErrorContext, [&] {
-                        services.recentFiles.Add(path);
-                        if (const auto open = list.get())
-                        {
-                            ShowRecentFiles(open, services);
-                        }
-                    });
-                });
-            });
+        services.chooser.ChooseFile(slipway::ImageEndings(), [list, &services](const std::wstring& path) {
+            services.recentFiles.Add(path);
+            if (const auto open = list.get())
+            {
+                ShowRecentFiles(open, services);
+            }
+        });
     });
     slipway::AddButton(card, L"Clear the list", services.errors, [list = winrt::make_weak(list), &services] {
         services.recentFiles.Clear();
@@ -180,7 +188,7 @@ void ShowDocuments(Panel const& page, Services& services)
     const auto card = slipway::AddCard(page, services.sections, L"Tabs", L"example.tabs");
     slipway::AddHint(card,
                      L"Write something: a dot marks the tab. Closing it, or the whole window, then asks "
-                     L"whether to save. Nothing is really saved here.");
+                     L"whether to save. Nothing is really saved here. A click on the group hides its tabs.");
     std::make_shared<Editor>(services)->AddTo(card);
     AddRecentFiles(page, services);
     const auto start = slipway::AddCard(page, services.sections, L"Start page", L"example.start");

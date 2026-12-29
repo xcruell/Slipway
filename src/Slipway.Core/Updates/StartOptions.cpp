@@ -19,6 +19,8 @@ constexpr std::wstring_view InstallName = L"--install-update";
 constexpr std::wstring_view InstallSilentlyName = L"--install-update-silently";
 constexpr std::wstring_view InstalledName = L"--updated";
 constexpr std::wstring_view InstalledSilentlyName = L"--updated-silently";
+constexpr std::wstring_view StandbyName = L"--standby";
+constexpr std::wstring_view SkipStandbyName = L"--skip-standby";
 
 } // namespace
 
@@ -40,6 +42,11 @@ StartOptions StartOptions::Parse(const wchar_t* commandLine)
         options.opensWindow = name == InstalledName;
         options.finishedInstaller = std::wcstoul(arguments[2], nullptr, 10);
     }
+    else if (count == 2)
+    {
+        options.isStandby = name == StandbyName;
+        options.skipsStandby = name == SkipStandbyName;
+    }
     return options;
 }
 
@@ -50,6 +57,10 @@ std::wstring StartOptions::Arguments() const
         // Ends with a file name, so no backslash can swallow the closing quotation mark.
         return std::format(L"{} \"{}\" {}", opensWindow ? InstallName : InstallSilentlyName,
                            installation->program.wstring(), installation->processId);
+    }
+    if (isStandby || skipsStandby)
+    {
+        return std::wstring{isStandby ? StandbyName : SkipStandbyName};
     }
     return finishedInstaller ? std::format(L"{} {}", opensWindow ? InstalledName : InstalledSilentlyName,
                                            *finishedInstaller)

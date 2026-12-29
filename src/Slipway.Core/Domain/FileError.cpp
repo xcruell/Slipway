@@ -22,6 +22,8 @@ FileErrorKind KindOf(unsigned long code)
     {
     case ERROR_ACCESS_DENIED:
     case ERROR_LOGON_FAILURE:
+    case ERROR_BAD_USERNAME:
+    case ERROR_INVALID_PASSWORD:
     case ERROR_PRIVILEGE_NOT_HELD:
         return FileErrorKind::AccessDenied;
     case ERROR_FILE_NOT_FOUND:
@@ -29,12 +31,15 @@ FileErrorKind KindOf(unsigned long code)
         return FileErrorKind::NotFound;
     case ERROR_SHARING_VIOLATION:
     case ERROR_LOCK_VIOLATION:
+    case ERROR_OPEN_FILES:
+    case ERROR_DEVICE_IN_USE:
         return FileErrorKind::InUse;
     case ERROR_NOT_READY:
     case ERROR_INVALID_DRIVE:
     case ERROR_BAD_NETPATH:
     case RPC_S_SERVER_UNAVAILABLE:
     case ERROR_BAD_NET_NAME:
+    case ERROR_NO_NET_OR_BAD_PATH:
     case ERROR_NETNAME_DELETED:
     case ERROR_NETWORK_UNREACHABLE:
     case ERROR_HOST_UNREACHABLE:

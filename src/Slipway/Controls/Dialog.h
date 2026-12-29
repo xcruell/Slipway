@@ -31,6 +31,8 @@ public:
 
     // This object has to outlive the window.
     void Show(Dialog const& dialog, ClosedAction closed);
+    // In front of the one that is open. That one disappears meanwhile, and returns as it was.
+    void ShowInFront(Dialog const& dialog, ClosedAction closed);
     [[nodiscard]] bool IsShowing() const noexcept;
     // Call it when the window closes, because waiting dialogs cannot be shown any more.
     void Clear() noexcept;
@@ -40,7 +42,10 @@ private:
 
     ErrorReporter& m_errors;
     std::vector<std::pair<Dialog, ClosedAction>> m_waiting;
+    // The one that is open.
+    winrt::weak_ref<Dialog> m_shown;
     bool m_isShowing{};
+    bool m_isInterrupted{};
 };
 
 // Shows a dialog with fields. Enter does the same as the primary button. accept checks the input and returns

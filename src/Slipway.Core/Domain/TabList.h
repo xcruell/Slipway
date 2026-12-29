@@ -63,6 +63,16 @@ public:
         m_tabs.push_back(std::move(tab));
     }
 
+    // place counts without the tab itself. The active tab stays active.
+    void Move(size_t from, size_t place)
+    {
+        const Tab active = Active();
+        Tab tab = std::move(m_tabs[from]);
+        m_tabs.erase(m_tabs.begin() + static_cast<std::ptrdiff_t>(from));
+        m_tabs.insert(m_tabs.begin() + static_cast<std::ptrdiff_t>(place), std::move(tab));
+        Activate(active);
+    }
+
     // Does nothing if the tab is not in the list.
     void Activate(const Tab& tab)
     {

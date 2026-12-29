@@ -5,6 +5,7 @@
 #endif
 
 #include "Pages/Pages.h"
+#include "Slipway.Core/Platform/WindowsShell.h"
 #include "Slipway.Core/Language/Language.h"
 #include "Slipway/Controls/CommandSearch.h"
 #include "Slipway/Settings/CommonCards.h"
@@ -12,6 +13,7 @@
 #include "Slipway/Controls/UnsavedChanges.h"
 #include "Slipway/Settings/Slipway.AppearanceView.xaml.h"
 #include "Slipway/Settings/Welcome.h"
+#include "Slipway/Settings/WhatsNew.h"
 
 namespace winrt::Example::implementation
 {
@@ -35,6 +37,7 @@ void MainWindow::InitializeComponent()
     m_services.themes.Connect(WindowSurface(), {DesktopLayer(), ImageLayer(), PaneSurface()}, m_glass);
     m_services.background->Connect(ImageLayer(), {.row = 1, .rows = 2});
     m_services.notices.Connect(WindowSurface());
+    m_services.chooser.Connect(WindowSurface());
     TitleBarView().Logo(m_services.icons.Get(Icon::Slipway));
     AddCommands();
     m_frame->AskBeforeClosing([weakSelf = get_weak()] {
@@ -59,6 +62,9 @@ void MainWindow::InitializeComponent()
             self->Finish();
         }
     });
+    slipway::TellAboutUpdate(WindowSurface(), example::Identity.name, example::Version,
+                             {m_services.settings, m_services.dialogs, m_services.notices,
+                              m_services.scrolling, m_services.errors});
     slipway::WelcomeAtFirstStart(
         WindowSurface(), example::Identity.name, Icon::Slipway,
         {m_services.settings, m_services.themes, m_services.icons, m_services.dialogs, m_services.errors},
@@ -205,7 +211,7 @@ void MainWindow::ShowExamples()
     const auto add = [this](const wchar_t* name, slipway::IconName icon, example::ShowPage show) {
         return m_page->AddTopic(name, icon, [this, show] { show(m_page->Page(), m_services); });
     };
-    const auto first = add(L"Controls", Icon::Mouse, example::ShowControls);
+    add(L"Controls", Icon::Mouse, example::ShowControls);
     add(L"Lists", Icon::Files, example::ShowLists);
     add(L"Dialogs", Icon::Edit, example::ShowDialogs);
     add(L"Notices and progress", Icon::Properties, example::ShowNotices);
@@ -214,7 +220,7 @@ void MainWindow::ShowExamples()
     add(L"Split view", Icon::Recent, example::ShowSplitView);
     add(L"Colors and icons", Icon::Look, example::ShowColorsAndIcons);
     add(L"Windows", Icon::Folder, example::ShowWindowsParts);
-    m_page->Open(first);
+    m_page->OpenLast(m_services.examplesPlace);
 }
 
 void MainWindow::ShowSettings()
@@ -229,10 +235,10 @@ void MainWindow::ShowSettings()
                                        }
                                    });
     PageHost().Child(*m_page);
-    const auto first = m_page->AddTopic(texts.appearance(), Icon::Look, [this] {
+    m_page->AddTopic(texts.appearance(), Icon::Look, [this] {
         m_page->Page().Children().Append(make<Slipway::implementation::AppearanceView>(
             m_services.themes, m_services.background, m_services.chooser,
-            [] { example::OpenWithWindows(L"ms-settings:colors"); }, m_services.sections, m_services.icons,
+            [] { slipway::OpenWithWindows(L"ms-settings:colors"); }, m_services.sections, m_services.icons,
             m_services.errors));
     });
     m_page->AddTopic(texts.mouseAndKeyboard(), Icon::Mouse, [this] {
@@ -256,18 +262,18 @@ void MainWindow::ShowSettings()
                  L"Fluent UI System Icons (© Microsoft Corporation, MIT, partly modified) and circle-flags "
                  L"(MIT).",
              .openLicenses =
-                 [] { example::OpenWithWindows((slipway::ProgramDirectory() / L"licenses").wstring()); }},
+                 [] { slipway::OpenWithWindows((slipway::ProgramDirectory() / L"licenses").wstring()); }},
             m_services.icons, m_services.errors);
         slipway::AddOtherProgramsCard(*m_page, m_services.sections, example::Identity, m_services.errors);
-        slipway::AddUpdateCard(*m_page, m_services.sections, m_services.updates, m_services.errors,
-                               [weakSelf = get_weak()] {
+        slipway::AddUpdateCard(*m_page, m_services.sections, m_services.updates, m_services.dialogs,
+                               m_services.scrolling, m_services.errors, [weakSelf = get_weak()] {
                                    if (const auto self = weakSelf.get())
                                    {
                                        self->Close();
                                    }
                                });
     });
-    m_page->Open(first);
+    m_page->OpenLast(m_services.settingsPlace);
 }
 
 } // namespace winrt::Example::implementation

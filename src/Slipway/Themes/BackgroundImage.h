@@ -21,7 +21,6 @@ class BackgroundImage : public winrt::implements<BackgroundImage, winrt::Windows
 {
 public:
     using ChangedHandler = winrt::delegate<>;
-    static constexpr double StandardOpacity = 0.25;
     static constexpr double LowestOpacity = 0.05;
 
     BackgroundImage(UserSettings& settings, ErrorReporter& errors);

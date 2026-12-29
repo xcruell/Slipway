@@ -79,13 +79,14 @@ void RunningWork::Report(std::optional<double> share, std::wstring_view detail) 
     {
         card->bar.Value(*share);
     }
+    card->percent.Text(share ? std::format(L"{:.0f} %", *share * 100) : std::wstring{});
     card->detail.Text(detail);
-    card->detail.Visibility(detail.empty() ? Visibility::Collapsed : Visibility::Visible);
+    m_notices.Arrange(*card);
 }
 
 Notices::Notices(ErrorReporter& errors) : m_errors{errors} {}
 
-void Notices::Connect(Grid const& surface)
+void Notices::Connect(Grid const& surface, const wchar_t* margin)
 {
     if (!m_panel)
     {
@@ -105,6 +106,7 @@ void Notices::Connect(Grid const& surface)
         RemoveFrom(m_surface, m_panel);
     }
     m_surface = surface;
+    m_panel.Margin(ThemeResource<Thickness>(margin));
     Grid::SetRowSpan(m_panel, std::max(1, static_cast<int32_t>(surface.RowDefinitions().Size())));
     Grid::SetColumnSpan(m_panel, std::max(1, static_cast<int32_t>(surface.ColumnDefinitions().Size())));
     surface.Children().Append(m_panel);
@@ -202,13 +204,22 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
                                                std::function<void(bool isPaused)> pause)
 {
     const auto card = std::make_shared<WorkCard>();
+    card->name = CreateText(name, L"NoticeTextStyle");
+    card->percent = CreateText({}, L"NoticeDetailStyle");
     card->detail = CreateText({}, L"NoticeDetailStyle");
     card->bar.Style(ThemeResource<Style>(L"NoticeBarStyle"));
     card->bar.IsIndeterminate(true);
     Automation::AutomationProperties::SetName(card->bar, name);
 
     StackPanel text;
-    text.Children().Append(CreateText(name, L"NoticeTextStyle"));
+    if (cancel || pause)
+    {
+        text.Children().Append(CreateHeading(*card));
+    }
+    else
+    {
+        text.Children().Append(card->name);
+    }
     text.Children().Append(card->bar);
     text.Children().Append(card->detail);
     ColumnDefinition buttonColumn;
@@ -218,7 +229,7 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
     content.ColumnDefinitions().Append(ColumnDefinition{});
     content.ColumnDefinitions().Append(buttonColumn);
     content.Children().Append(text);
-    StackPanel buttons;
+    const StackPanel& buttons = card->buttons;
     buttons.Orientation(Orientation::Horizontal);
     buttons.Spacing(ThemeResource<double>(L"NoticeButtonSpacing"));
     buttons.HorizontalAlignment(HorizontalAlignment::Right);
@@ -255,8 +266,8 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
         buttons.Children().Append(button);
     }
     card->element.Style(ThemeResource<Style>(L"NoticeStyle"));
-    card->element.Width(ThemeResource<double>(L"WorkCardWidth"));
     card->element.Child(content);
+    Arrange(*card);
 
     constexpr std::chrono::milliseconds Delay{400};
     card->delay = DispatcherQueue::GetForCurrentThread().CreateTimer();
@@ -269,6 +280,66 @@ std::unique_ptr<RunningWork> Notices::ShowWork(std::wstring_view name, std::func
     card->delay.Start();
     m_works.push_back(card);
     return std::unique_ptr<RunningWork>{new RunningWork{*this, card}};
+}
+
+Grid Notices::CreateHeading(WorkCard& card)
+{
+    Primitives::ToggleButton details;
+    details.Style(ThemeResource<Style>(L"SidebarSectionStyle"));
+    details.Margin({});
+    Automation::AutomationProperties::SetHeadingLevel(details,
+                                                      Automation::Peers::AutomationHeadingLevel::None);
+    Automation::AutomationProperties::SetName(details, CurrentTexts().showDetails());
+    ToolTipService::SetToolTip(details, winrt::box_value(winrt::hstring{CurrentTexts().showDetails()}));
+    details.Click([this](auto const& sender, auto&&) {
+        m_errors.Guard(ErrorContext, [&] {
+            ShowDetails(sender.template as<Primitives::ToggleButton>().IsChecked().Value());
+        });
+    });
+    card.detailsSwitch = details;
+
+    Grid heading;
+    heading.ColumnSpacing(ThemeResource<double>(L"NoticeButtonSpacing"));
+    heading.ColumnDefinitions().Append(ColumnDefinition{});
+    int32_t column = 0;
+    heading.Children().Append(card.name);
+    for (const FrameworkElement& element :
+         {card.percent.as<FrameworkElement>(), details.as<FrameworkElement>()})
+    {
+        ColumnDefinition definition;
+        definition.Width(GridLengthHelper::Auto());
+        heading.ColumnDefinitions().Append(definition);
+        Grid::SetColumn(element, ++column);
+        heading.Children().Append(element);
+    }
+    return heading;
+}
+
+void Notices::ShowDetails(bool isWanted)
+{
+    m_showsDetails = isWanted;
+    for (const auto& card : m_works)
+    {
+        Arrange(*card);
+    }
+}
+
+void Notices::Arrange(const WorkCard& card) const
+{
+    const auto show = [](UIElement const& element, bool isWanted) {
+        element.Visibility(isWanted ? Visibility::Visible : Visibility::Collapsed);
+    };
+    const bool isOpen = m_showsDetails || !card.detailsSwitch;
+    show(card.detail, isOpen && !card.detail.Text().empty());
+    show(card.percent, !isOpen && !card.percent.Text().empty());
+    show(card.buttons, isOpen);
+    card.name.TextWrapping(isOpen ? TextWrapping::Wrap : TextWrapping::NoWrap);
+    card.name.TextTrimming(isOpen ? TextTrimming::None : TextTrimming::CharacterEllipsis);
+    card.element.Width(ThemeResource<double>(isOpen ? L"WorkCardWidth" : L"SmallWorkCardWidth"));
+    if (card.detailsSwitch)
+    {
+        card.detailsSwitch.IsChecked(isOpen);
+    }
 }
 
 void Notices::Remove(const std::shared_ptr<WorkCard>& card)

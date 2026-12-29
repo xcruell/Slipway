@@ -28,7 +28,7 @@ void ShowLists(Panel const& page, Services& services)
         rows.push_back(slipway::CreateDraggableRow(content));
     }
     slipway::AddDraggableRows(rowsCard, rows, services.errors,
-                              [order, names](const std::vector<size_t>& places) {
+                              [order, names](const std::vector<size_t>& places, size_t) {
                                   std::wstring text = L"Order:";
                                   for (const size_t place : places)
                                   {

@@ -60,7 +60,9 @@ void BackgroundImage::Area(ImageArea area)
 double BackgroundImage::Opacity() const
 {
     // The file may contain any number.
-    return std::clamp(m_settings.Current().backgroundOpacity.value_or(StandardOpacity), LowestOpacity, 1.0);
+    const Settings& settings = m_settings.Current();
+    return std::clamp(settings.backgroundOpacity.value_or(settings.standard.backgroundOpacity), LowestOpacity,
+                      1.0);
 }
 
 void BackgroundImage::Opacity(double opacity)
