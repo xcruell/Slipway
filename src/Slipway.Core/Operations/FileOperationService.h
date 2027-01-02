@@ -109,6 +109,9 @@ public:
     void Rename(std::vector<Renaming> renamings, Completion completed);
     // Chooses another name if this one is taken.
     void CreateFolder(std::wstring folder, std::wstring name, Completion completed);
+    // Turns the folder into the ones with these names, each within the one before and the first beside it. It
+    // becomes the first that does not exist yet. Those that exist are used, but at least one has to be new.
+    void NestFolder(std::wstring path, std::vector<std::wstring> names, Completion completed);
     // Empty, or like the type says. Chooses another name if this one is taken.
     void CreateFile(std::wstring folder, std::wstring name, NewFileType type, Completion completed);
     // Shortcuts. Each gets another name if its name is taken.

@@ -313,6 +313,61 @@ std::optional<FileError> CreateMissing(WindowsDialogs dialogs, const std::wstrin
         .error;
 }
 
+// See FileOperationService::NestFolder.
+FileOperationOutcome Nest(WindowsDialogs dialogs, const std::wstring& path,
+                          const std::vector<std::wstring>& names)
+{
+    const std::wstring parent = path.substr(0, path.rfind(L'\\') + 1);
+    std::wstring folder = parent;
+    bool isPlaced = false;
+    size_t next = 0;
+    for (; next < names.size(); ++next)
+    {
+        const std::wstring entry = JoinPath(folder, names[next]);
+        if (!PathExists(entry))
+        {
+            break;
+        }
+        if (WI_IsFlagClear(GetFileAttributesW(ToExtendedPath(entry).c_str()), FILE_ATTRIBUTE_DIRECTORY))
+        {
+            return {.error = FileError::FromWin32(ERROR_ALREADY_EXISTS, entry)};
+        }
+        isPlaced = isPlaced || IsSamePath(entry, path);
+        folder = entry;
+    }
+    if (next == names.size())
+    {
+        return {.error = FileError::FromWin32(ERROR_ALREADY_EXISTS, folder)};
+    }
+    FileOperationOutcome outcome;
+    if (!isPlaced)
+    {
+        outcome = Run(dialogs, {.flags = CopyFlags, .targetFolder = parent}, TransferKind::Move,
+                      {{path, folder, names[next]}});
+        if (outcome.error || outcome.wasCancelled)
+        {
+            return outcome;
+        }
+        folder = JoinPath(folder, names[next++]);
+    }
+    if (next < names.size())
+    {
+        const std::wstring first = JoinPath(folder, names[next]);
+        for (; next < names.size(); ++next)
+        {
+            folder = JoinPath(folder, names[next]);
+        }
+        outcome.error = CreateMissing(dialogs, folder);
+        if (PathExists(first))
+        {
+            // Before the folder that it lies in moves back.
+            outcome.undo.insert(outcome.undo.begin(), {.kind = UndoStep::Kind::Recycle, .path = first});
+        }
+    }
+    outcome.created = {JoinPath(parent, names.front())};
+    return outcome;
+}
+
 // Fills a file that was just created and is still empty.
 std::optional<FileError> FillFile(const std::wstring& path, const std::vector<uint8_t>& content)
 {
@@ -341,21 +396,27 @@ std::optional<FileError> WriteLink(const std::wstring& path, IShellItem* item, c
 }
 
 // Windows looks for all entries before the operation begins. Those that only get their place during it need a
-// further one. resultOf returns where a change puts its entry.
+// further one. So do folders that something was just taken out of: Windows still holds them, and would wait
+// for itself for minutes. resultOf returns where a change puts its entry.
 template <typename Change>
 std::vector<std::vector<Change>> SplitIntoRounds(const std::vector<Change>& changes,
                                                  std::wstring (*resultOf)(const Change& change))
 {
     std::vector<std::vector<Change>> rounds;
     std::set<std::wstring, PathLess> results;
+    std::set<std::wstring, PathLess> sources;
     for (const Change& change : changes)
     {
-        if (rounds.empty() || results.contains(change.path))
+        const auto inside = sources.lower_bound(change.path + L'\\');
+        if (rounds.empty() || results.contains(change.path) ||
+            (inside != sources.end() && IsInside(*inside, change.path)))
         {
             rounds.emplace_back();
             results.clear();
+            sources.clear();
         }
         rounds.back().push_back(change);
+        sources.insert(change.path);
         results.insert(resultOf(change));
     }
     return rounds;
@@ -527,6 +588,27 @@ void FileOperationService::CreateFolder(std::wstring folder, std::wstring name, 
                                                        nullptr, nullptr);
                           });
                       }));
+    });
+}
+
+void FileOperationService::NestFolder(std::wstring path, std::vector<std::wstring> names,
+                                      Completion completed)
+{
+    m_threads.changes.Post([=, dialogs = m_dialogs] {
+        for (const std::wstring& name : names)
+        {
+            if (auto error = CheckName(name))
+            {
+                completed({.error = std::move(error)});
+                return;
+            }
+        }
+        if (auto error = CheckRemovable({path}))
+        {
+            completed({.error = std::move(error)});
+            return;
+        }
+        completed(Nest(dialogs, path, names));
     });
 }
 

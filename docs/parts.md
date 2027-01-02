@@ -10,7 +10,7 @@ What is where. Look here before writing something new, and add new parts.
 |---|---|
 | `Domain/Result`, `Domain/FileError` | A return value with an expected error. `FileError` is the only place that translates the error codes of Windows. |
 | `Domain/FolderPath` | The checked, complete path of a folder. |
-| `Domain/FileName`, `Domain/FileAddress`, `Domain/FileSize` | Rules for file names, files as an address for WinUI, sizes as text. |
+| `Domain/FileName`, `Domain/FileAddress`, `Domain/FileSize` | Rules for file names and for several folders in one text such as `a/b`, files as an address for WinUI, sizes as text. |
 | `Domain/SavedWindow`, `Domain/ScreenArea` | Where a window was, and how it fits on the screens that exist now. |
 | `Domain/TextSearch` | How well a text fits to what the user types. |
 | `Domain/TabList` | Tabs in their order, and which one is active. |
@@ -26,7 +26,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Language/Texts` | All texts of Slipway in one structure, with one file for each language. |
 | `Language/Phrase` | A text with gaps. The build fails if a translation lacks a text or a gap. |
 | `Language/Language` | The languages, the choice between them, and `CurrentTexts()`. |
-| `Operations/FileOperationService` | The only place that changes files as a whole: copy, move, rename, recycle, create, undo. With separate threads, deleting, creating and renaming never wait for a long copy. `RecycleNow` does it on the thread of the caller. |
+| `Operations/FileOperationService` | The only place that changes files as a whole: copy, move, rename, recycle, create, also several folders within each other, undo. With separate threads, deleting, creating and renaming never wait for a long copy. `RecycleNow` does it on the thread of the caller. |
 | `Operations/OperationRecorder` | What Windows really did during an operation. Prevents deleting for good without a question. |
 | `Operations/OperationControl`, `Operations/ProgressRelay` | Following, holding and cancelling an operation, also while it still waits for others, and the question about names that are in use. |
 | `Operations/SafeFileWriter` | Writes the content of a file so that there is always a complete one: a temporary file, read again and compared, then `ReplaceFileW`. Refuses to replace a state that the caller does not know. |
@@ -90,6 +90,7 @@ The small program that a user starts. It lies next to the folder `app` and start
 |---|---|
 | `Pch.h` | What the `pch.h` of a program includes. |
 | `Commands/Command`, `Commands/KeyNames` | A command with name, icon, shortcut and condition. Keys as text. |
+| `Commands/ClipboardText` | Puts text on the clipboard. |
 | `Commands/PressedKeys` | Whether a key is held down at the moment. |
 | `Commands/WindowCommands` | The commands of a window with their shortcuts and buttons. |
 | `Commands/CustomShortcuts` | The shortcuts that the user has changed. |

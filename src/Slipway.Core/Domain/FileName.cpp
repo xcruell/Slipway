@@ -44,6 +44,28 @@ bool IsValidFileName(std::wstring_view name)
     return std::ranges::none_of(name, isForbidden) && !IsReserved(name);
 }
 
+std::optional<std::vector<std::wstring>> ReadFolderNames(std::wstring_view text)
+{
+    constexpr std::wstring_view Separators = L"\\/";
+    if (!text.empty() && Separators.find(text.back()) != std::wstring_view::npos)
+    {
+        text.remove_suffix(1);
+    }
+    std::vector<std::wstring> names;
+    for (size_t start = 0; start <= text.size();)
+    {
+        const size_t end = std::min(text.find_first_of(Separators, start), text.size());
+        const std::wstring_view name = text.substr(start, end - start);
+        if (!IsValidFileName(name))
+        {
+            return std::nullopt;
+        }
+        names.emplace_back(name);
+        start = end + 1;
+    }
+    return names;
+}
+
 size_t LengthWithoutExtension(std::wstring_view name, bool isFolder)
 {
     const size_t dot = name.rfind(L'.');
