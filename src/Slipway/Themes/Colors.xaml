@@ -29,6 +29,11 @@
             <SolidColorBrush x:Key="Accent" />
             <SolidColorBrush x:Key="Track" />
             <SolidColorBrush x:Key="PreviewPlate" />
+            <!-- Sets a list of topics apart from the page beside it. The same for every style, because it only darkens. -->
+            <LinearGradientBrush x:Key="ListShade" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#66000000" />
+                <GradientStop Offset="1" Color="#1A000000" />
+            </LinearGradientBrush>
             <!-- A soft light in two corners of the window. -->
             <RadialGradientBrush x:Key="WindowGlow" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="0.55" RadiusY="0.75" />
             <RadialGradientBrush x:Key="CornerGlow" Center="1,1" GradientOrigin="1,1" RadiusX="0.5" RadiusY="0.7" />
@@ -74,6 +79,11 @@
             <SolidColorBrush x:Key="Accent" />
             <SolidColorBrush x:Key="Track" />
             <SolidColorBrush x:Key="PreviewPlate" />
+            <!-- Sets a list of topics apart from the page beside it. The same for every style, because it only darkens. -->
+            <LinearGradientBrush x:Key="ListShade" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#14000000" />
+                <GradientStop Offset="1" Color="#05000000" />
+            </LinearGradientBrush>
             <!-- A soft light in two corners of the window. -->
             <RadialGradientBrush x:Key="WindowGlow" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="0.55" RadiusY="0.75" />
             <RadialGradientBrush x:Key="CornerGlow" Center="1,1" GradientOrigin="1,1" RadiusX="0.5" RadiusY="0.7" />
@@ -117,6 +127,7 @@
             <SolidColorBrush x:Key="Accent" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="Track" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="PreviewPlate" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="ListShade" Color="Transparent" />
             <SolidColorBrush x:Key="WindowGlow" Color="Transparent" />
             <SolidColorBrush x:Key="CornerGlow" Color="Transparent" />
         </ResourceDictionary>

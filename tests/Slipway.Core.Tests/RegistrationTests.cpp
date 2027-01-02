@@ -1,4 +1,5 @@
 #include <format>
+#include <fstream>
 
 #include <Windows.h>
 #include <CppUnitTest.h>
@@ -10,6 +11,7 @@
 
 #include "Slipway.Core/Platform/FileTypeRegistration.h"
 #include "Slipway.Core/Platform/ProgramRegistration.h"
+#include "TestFolder.h"
 
 using Microsoft::VisualStudio::CppUnitTestFramework::Assert;
 
@@ -150,6 +152,20 @@ public:
 TEST_CLASS(RegistrationTests)
 {
 public:
+    TEST_METHOD(AProgramIsFoundOnlyWhileItsFileExists)
+    {
+        const TestFolder test;
+        // A name that no real program has.
+        constexpr ProgramIdentity Program{L"SlipwayTest-Sibling", L""};
+        const auto cleanUp = wil::scope_exit([&] { Unregister(Program); });
+        Assert::IsFalse(FindInstalled(Program).has_value());
+        const auto file = test.Path() / L"SlipwayTest-Sibling.exe";
+        Register(Program, file);
+        Assert::IsFalse(FindInstalled(Program).has_value());
+        std::ofstream{file} << "program";
+        Assert::IsTrue(FindInstalled(Program) == file);
+    }
+
     TEST_METHOD(IsFoundOnlyWhileTheUserWantsIt)
     {
         // A name that no real program has.

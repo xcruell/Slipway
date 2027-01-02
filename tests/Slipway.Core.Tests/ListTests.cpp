@@ -99,6 +99,27 @@ public:
         Assert::AreEqual(size_t{3}, PlaceInGroup(groups, 3, TabGroup::None));
     }
 
+    TEST_METHOD(ADraggedTabJoinsAndLeavesGroups)
+    {
+        constexpr int None = TabGroup::None;
+        // Between two tabs of a group, no matter where it comes from.
+        Assert::AreEqual(7, GroupAfterDrag({7, None, 7}, 1));
+        Assert::AreEqual(7, GroupAfterDrag({7, 8, 7, 8}, 1));
+        // Only beside a group.
+        Assert::AreEqual(None, GroupAfterDrag({7, 7, None}, 2));
+        Assert::AreEqual(None, GroupAfterDrag({None, 7, 7}, 0));
+        Assert::AreEqual(None, GroupAfterDrag({7, None, 8}, 1));
+        // To another place within its own group, or away from it.
+        Assert::AreEqual(7, GroupAfterDrag({7, 7, None}, 0));
+        Assert::AreEqual(7, GroupAfterDrag({None, 7, 7}, 2));
+        Assert::AreEqual(None, GroupAfterDrag({7, None, 7}, 2));
+        Assert::AreEqual(None, GroupAfterDrag({7, None, None, 7}, 0));
+        // The only one of its group.
+        Assert::AreEqual(7, GroupAfterDrag({None, None, 7}, 2));
+        Assert::AreEqual(7, GroupAfterDrag({7}, 0));
+        Assert::AreEqual(None, GroupAfterDrag({None}, 0));
+    }
+
     TEST_METHOD(NeighborsGoAround)
     {
         Assert::AreEqual(1, ThreeTabs(3).Next());

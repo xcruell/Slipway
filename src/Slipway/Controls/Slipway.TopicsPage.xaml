@@ -25,9 +25,15 @@
             </Button>
         </Grid>
         <!-- AddTopic adds one button for each. -->
-        <ScrollView x:Name="TopicScroller" Grid.Row="1">
-            <StackPanel x:Name="Topics" Margin="{StaticResource SettingsTopicsMargin}" />
-        </ScrollView>
+        <Border
+            Grid.Row="1"
+            Margin="{StaticResource SettingsTopicsMargin}"
+            Background="{ThemeResource ListShade}"
+            CornerRadius="{StaticResource SurfaceRadius}">
+            <ScrollView x:Name="TopicScroller">
+                <StackPanel x:Name="Topics" Margin="{StaticResource SettingsTopicsPadding}" />
+            </ScrollView>
+        </Border>
         <ScrollView x:Name="PageScroller" Grid.Row="1" Grid.Column="1">
             <Grid Margin="{StaticResource SettingsMargin}">
                 <Grid.ColumnDefinitions>

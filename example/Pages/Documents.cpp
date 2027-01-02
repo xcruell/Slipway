@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Pages/Pages.h"
 
+#include "Slipway.Core/Domain/TabGroups.h"
 #include "Slipway/Composition/UiThread.h"
 #include "Slipway/Controls/SettingsCard.h"
 #include "Slipway/Controls/StartPage.h"
@@ -55,6 +56,11 @@ public:
                                            self.AddDocument();
                                            self.Show();
                                        }),
+                                       .move = withSelf([](Editor& self, size_t tab, size_t place) {
+                                           self.m_services.documents.Move(tab, place);
+                                           self.Show();
+                                       }),
+                                       .moved = withSelf([](Editor& self, size_t tab) { self.Settle(tab); }),
                                        .toggleGroup = withSelf([](Editor& self, size_t) {
                                            bool& isCollapsed = self.m_services.isGroupCollapsed;
                                            isCollapsed = !isCollapsed;
@@ -71,6 +77,18 @@ public:
     }
 
 private:
+    void Settle(size_t tab)
+    {
+        const auto& documents = m_services.documents.All();
+        std::vector<int> groups;
+        for (const auto& document : documents)
+        {
+            groups.push_back(document->isGrouped ? 1 : slipway::TabGroup::None);
+        }
+        documents[tab]->isGrouped = slipway::GroupAfterDrag(groups, tab) != slipway::TabGroup::None;
+        Show();
+    }
+
     void AddDocument()
     {
         auto& documents = m_services.documents;

@@ -52,6 +52,12 @@ public:
         std::function<void(size_t)> activate;
         std::function<void(size_t)> close;
         std::function<void()> openNew;
+        // Only for programs whose tabs the user can arrange, by dragging them or with Ctrl+Shift+arrow keys.
+        // Runs at once while the tab is dragged, and has to show the new order. place counts without the tab
+        // itself.
+        std::function<void(size_t tab, size_t place)> move;
+        // The tab stays at this place now. For programs with groups, where it may join or leave one.
+        std::function<void(size_t tab)> moved;
         // Only for programs with a menu for tabs. position is relative to owner, and empty if a key was used.
         using ShowMenu = std::function<void(size_t, winrt::Microsoft::UI::Xaml::FrameworkElement const& owner,
                                             std::optional<winrt::Windows::Foundation::Point> position)>;
@@ -115,6 +121,16 @@ private:
                                                             const std::vector<TabGroupHeader>& groups);
     [[nodiscard]] winrt::Microsoft::UI::Xaml::FrameworkElement ElementOf(const Column& column) const;
     void Apply(std::vector<Column> columns);
+    void EnableMoving();
+    // The tab whose own button contains the element, not its close button.
+    [[nodiscard]] std::optional<size_t> TabOf(winrt::Microsoft::UI::Xaml::DependencyObject element) const;
+    void DragTo(double position);
+    // Whether it has changed places with what lies in the other column.
+    bool MoveBeyond(const Column& column);
+    void MoveByKey(size_t tab, bool isForward);
+    void ShowAsDragged(bool isDragged) const;
+    // The place of a tab before the current move.
+    [[nodiscard]] size_t PlaceBeforeMove(size_t tab) const noexcept;
     // Lets everything glide from where it was.
     void Move(std::vector<Column> columns, const std::vector<TabHeader>& tabs);
 
@@ -126,7 +142,18 @@ private:
     std::vector<GroupHeader> m_groups;
     // What is visible at the moment.
     std::vector<TabHeader> m_tabs;
+    std::vector<TabGroupHeader> m_groupHeaders;
     std::vector<Column> m_columns;
+    std::optional<size_t> m_dragged;
+    struct TabMove
+    {
+        size_t from{};
+        size_t to{};
+    };
+    // While the program changes the order.
+    std::optional<TabMove> m_move;
+    // Events may still arrive after this object is gone.
+    std::shared_ptr<TabStrip*> m_self{std::make_shared<TabStrip*>(this)};
 };
 
 } // namespace slipway

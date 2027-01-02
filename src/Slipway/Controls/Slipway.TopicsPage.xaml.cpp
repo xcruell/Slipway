@@ -109,6 +109,12 @@ void TopicsPage::FitTopics()
     {
         name.Visibility(isWide ? Visibility::Visible : Visibility::Collapsed);
     }
+    // A ScrollView that is as wide as its text can end the program: when the window moves to a monitor with
+    // another scale, the rounded widths of both may never agree, and WinUI gives up after some attempts.
+    constexpr float Unlimited = std::numeric_limits<float>::infinity();
+    Topics().Measure({Unlimited, Unlimited});
+    constexpr double RoomForRounding = 1;
+    TopicScroller().Width(std::ceil(Topics().DesiredSize().Width) + RoomForRounding);
 }
 
 void TopicsPage::KeepUpdated(std::function<void()> update)

@@ -27,6 +27,22 @@ std::optional<std::filesystem::path> FindRegistered(const ProgramIdentity& progr
     return wil::reg::try_get_value_string(HKEY_CURRENT_USER, KeyOf(program).c_str(), nullptr);
 }
 
+std::optional<std::filesystem::path> FindInstalled(const ProgramIdentity& program)
+{
+    const auto usualPlace = InstalledProgramDirectory(program) / ProgramFileName(program);
+    // The registered one comes first, because it may lie anywhere.
+    for (const auto& file : {FindRegistered(program).value_or(usualPlace), usualPlace})
+    {
+        std::error_code error;
+        // A file that cannot be reached cannot be started either.
+        if (std::filesystem::is_regular_file(file, error))
+        {
+            return file;
+        }
+    }
+    return std::nullopt;
+}
+
 void Register(const ProgramIdentity& program, const std::filesystem::path& file)
 {
     wil::reg::set_value_string(HKEY_CURRENT_USER, KeyOf(program).c_str(), nullptr, file.c_str());

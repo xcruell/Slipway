@@ -5,6 +5,7 @@
 #include "Slipway/Controls/ColorButton.h"
 #include "Slipway/Controls/MiddleClick.h"
 #include "Slipway/Controls/Motion.h"
+#include "Slipway/Controls/PointerDrag.h"
 #include "Slipway/Controls/RightClick.h"
 #include "Slipway/Controls/StyledElements.h"
 #include "Slipway/Themes/ThemeResource.h"
@@ -53,6 +54,10 @@ TabStrip::TabStrip(Actions actions, IconProvider& icons, ErrorReporter& errors)
         errors.Guard(ErrorContext, [&] { actions->openNew(); });
     });
     Apply({});
+    if (m_actions->move)
+    {
+        EnableMoving();
+    }
 }
 
 const Grid& TabStrip::Element() const noexcept
@@ -89,11 +94,12 @@ void TabStrip::Show(const std::vector<TabHeader>& tabs, const std::vector<TabGro
         const auto count = std::ranges::count(tabs, std::optional{index}, &TabHeader::group);
         Fill(m_groups[index], groups[index], static_cast<size_t>(count));
     }
-    if (std::vector<Column> columns = ArrangeColumns(tabs, groups); columns != m_columns)
+    if (std::vector<Column> columns = ArrangeColumns(tabs, groups); m_move || columns != m_columns)
     {
         Move(std::move(columns), tabs);
     }
     m_tabs = tabs;
+    m_groupHeaders = groups;
 }
 
 void TabStrip::Fill(const Header& header, const TabHeader& tab, const TabGroupHeader* group) const
@@ -231,6 +237,10 @@ void TabStrip::Move(std::vector<Column> columns, const std::vector<TabHeader>& t
             {
                 return column == other;
             }
+            if (m_move)
+            {
+                return other.index == PlaceBeforeMove(column.index);
+            }
             // Tabs have no name of their own, so what they show has to tell which one is which.
             const TabHeader& tab = tabs[column.index];
             const TabHeader& known = m_tabs[other.index];
@@ -345,6 +355,188 @@ TabStrip::GroupHeader TabStrip::CreateGroupHeader(size_t index)
                         }
                     });
     return header;
+}
+
+void TabStrip::EnableMoving()
+{
+    const auto withSelf = [weakSelf = std::weak_ptr{m_self}](auto action) {
+        return [weakSelf, action](UIElement const&, auto const&... values) {
+            const auto self = weakSelf.lock();
+            return self && action(**self, values...);
+        };
+    };
+    EnablePointerDrag(m_strip, m_errors, ErrorContext,
+                      {.press = withSelf([](TabStrip& self, auto const&, DependencyObject const& source) {
+                           self.m_dragged = self.TabOf(source);
+                           return self.m_dragged.has_value();
+                       }),
+                       .begin = withSelf([](TabStrip& self) {
+                           // It may have been closed since the mouse button was pressed.
+                           const bool isThere = self.m_dragged && *self.m_dragged < self.m_tabs.size();
+                           if (isThere)
+                           {
+                               self.ShowAsDragged(true);
+                           }
+                           return isThere;
+                       }),
+                       .move = withSelf([](TabStrip& self, winrt::Windows::Foundation::Point position) {
+                           self.DragTo(position.X);
+                           return true;
+                       }),
+                       .end = withSelf([](TabStrip& self) {
+                           self.ShowAsDragged(false);
+                           const auto tab = std::exchange(self.m_dragged, std::nullopt);
+                           if (tab && *tab < self.m_tabs.size() && self.m_actions->moved)
+                           {
+                               self.m_actions->moved(*tab);
+                           }
+                           return true;
+                       })});
+    m_strip.PreviewKeyDown([weakSelf = std::weak_ptr{m_self},
+                            &errors = m_errors](auto&&, Input::KeyRoutedEventArgs const& args) {
+        errors.Guard(ErrorContext, [&] {
+            using winrt::Windows::System::VirtualKey;
+            const auto isDown = [](int key) { return GetKeyState(key) < 0; };
+            const bool isForward = args.Key() == VirtualKey::Right;
+            const auto self = weakSelf.lock();
+            if (!self || (!isForward && args.Key() != VirtualKey::Left) || !isDown(VK_CONTROL) ||
+                !isDown(VK_SHIFT) || (*self)->m_dragged)
+            {
+                return;
+            }
+            if (const auto tab = (*self)->TabOf(args.OriginalSource().try_as<DependencyObject>()))
+            {
+                args.Handled(true);
+                (*self)->MoveByKey(*tab, isForward);
+            }
+        });
+    });
+}
+
+std::optional<size_t> TabStrip::TabOf(DependencyObject element) const
+{
+    for (; element && element != m_strip; element = Media::VisualTreeHelper::GetParent(element))
+    {
+        const auto found = std::ranges::find_if(
+            m_headers, [&](const Header& header) { return element == header.button.as<DependencyObject>(); });
+        if (found != m_headers.end())
+        {
+            return static_cast<size_t>(found - m_headers.begin());
+        }
+    }
+    return std::nullopt;
+}
+
+void TabStrip::DragTo(double position)
+{
+    const auto own = std::ranges::find(m_columns, Column{.index = m_dragged.value_or(m_tabs.size())});
+    if (own == m_columns.end())
+    {
+        // The tab was closed meanwhile.
+        m_dragged.reset();
+        return;
+    }
+    const auto middleOf = [this](const Column& column) {
+        const FrameworkElement element = ElementOf(column);
+        return element.ActualOffset().x + element.ActualWidth() / 2;
+    };
+    // Only beyond the middle, both change places. On the way back, the middle lies elsewhere by then, so a
+    // hand that trembles does not make them change back and forth. The farthest one first, for quick
+    // movements.
+    for (auto other = m_columns.end() - 1; other != own; --other)
+    {
+        if (position >= middleOf(*other) && MoveBeyond(Column{*other}))
+        {
+            return;
+        }
+    }
+    for (auto other = m_columns.begin(); other != own; ++other)
+    {
+        if (position <= middleOf(*other) && MoveBeyond(Column{*other}))
+        {
+            return;
+        }
+    }
+}
+
+bool TabStrip::MoveBeyond(const Column& column)
+{
+    const size_t from = *m_dragged;
+    const auto group = column.isGroup ? std::optional{column.index} : m_tabs[column.index].group;
+    size_t first = column.index;
+    size_t last = column.index;
+    if (group && m_groupHeaders[*group].isCollapsed && group != m_tabs[from].group)
+    {
+        // Nobody sees where the tab would lie between the others.
+        const auto isMember = [&](const TabHeader& tab) { return tab.group == group; };
+        first = static_cast<size_t>(std::ranges::find_if(m_tabs, isMember) - m_tabs.begin());
+        last = first + static_cast<size_t>(std::ranges::count_if(m_tabs, isMember)) - 1;
+    }
+    else if (column.isGroup)
+    {
+        // The name of a group belongs to its first tab.
+        return false;
+    }
+    const size_t to = from < first ? last : first;
+    const bool wasDragged = m_headers[from].element.Opacity() < 1;
+    ShowAsDragged(false);
+    {
+        m_move = {.from = from, .to = to};
+        const auto reset = wil::scope_exit([this] { m_move.reset(); });
+        m_actions->move(from, to);
+    }
+    m_dragged = to;
+    ShowAsDragged(wasDragged);
+    return true;
+}
+
+void TabStrip::MoveByKey(size_t tab, bool isForward)
+{
+    m_dragged = tab;
+    const auto own = std::ranges::find(m_columns, Column{.index = tab});
+    // Copies, because the columns change as soon as one of them was passed.
+    std::vector<Column> others;
+    if (isForward)
+    {
+        others.assign(own + 1, m_columns.end());
+    }
+    else
+    {
+        others.assign(std::make_reverse_iterator(own), m_columns.rend());
+    }
+    const bool hasMoved =
+        std::ranges::any_of(others, [this](const Column& other) { return MoveBeyond(other); });
+    const size_t place = *std::exchange(m_dragged, std::nullopt);
+    if (hasMoved)
+    {
+        if (m_actions->moved)
+        {
+            m_actions->moved(place);
+        }
+        m_headers[place].button.Focus(FocusState::Keyboard);
+    }
+}
+
+void TabStrip::ShowAsDragged(bool isDragged) const
+{
+    if (m_dragged && *m_dragged < m_headers.size())
+    {
+        m_headers[*m_dragged].element.Opacity(isDragged ? ThemeResource<double>(L"DraggedOpacity") : 1.0);
+    }
+}
+
+size_t TabStrip::PlaceBeforeMove(size_t tab) const noexcept
+{
+    const auto [from, to] = *m_move;
+    if (tab == to)
+    {
+        return from;
+    }
+    if (from < to && tab >= from && tab < to)
+    {
+        return tab + 1;
+    }
+    return to < from && tab > to && tab <= from ? tab - 1 : tab;
 }
 
 std::optional<size_t> TabStrip::TabAt(DragEventArgs const& position) const

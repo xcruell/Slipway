@@ -14,7 +14,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Domain/SavedWindow`, `Domain/ScreenArea` | Where a window was, and how it fits on the screens that exist now. |
 | `Domain/TextSearch` | How well a text fits to what the user types. |
 | `Domain/TabList` | Tabs in their order, and which one is active. |
-| `Domain/TabGroups` | The color and icon of a tab, groups of tabs, and where a tab goes when it changes its group. |
+| `Domain/TabGroups` | The color and icon of a tab, groups of tabs, and where a tab goes when it changes its group, and which group it belongs to after it was dragged. |
 | `Domain/RecentPaths` | A short list of paths with the newest first. |
 | `Domain/FileItem`, `Domain/SortOrder` | One entry of a folder, and the order of entries: folders first, numbers in natural order (2 before 10). `AfterClickOn` is what a click on a column does to it. |
 | `Domain/FileTime` | A date and time in the format of the user, if needed with seconds. |
@@ -43,10 +43,10 @@ What is where. Look here before writing something new, and add new parts.
 | `Platform/SingleInstance` | One running instance of a program. Later starts hand over their files. |
 | `Platform/StandbyProcess` | A process that has prepared its window and waits for the next start. Ends itself if the program or the settings have changed. |
 | `Platform/PerformanceCounter` | The clock of Windows for exact times. |
-| `Platform/ShellThread` | A thread for calls to the Windows shell. |
+| `Platform/ShellThread` | A thread for calls to the Windows shell, also for later. |
 | `Platform/HttpsRequest` | The only place with internet access. `HttpsRead` loads something small as a whole, up to a limit. |
 | `Platform/Sha256` | Checksums. |
-| `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one. Only if the user wants it. |
+| `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one, only if the user wants it. Also finds the other programs. |
 | `Platform/FileTypeRegistration`, `Platform/EmptyRegistryKeys` | Lets Windows offer the program for file types, with an icon for each, and takes all of that back. Only for the current user, and never as the standard program. |
 | `Platform/WindowsShell` | Asks Windows to open its own windows, such as the choice of standard programs. |
 | `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking or updating the one inside a single `.exe`. |
@@ -102,7 +102,7 @@ The small program that a user starts. It lies next to the folder `app` and start
 | `Window/WindowFrame`, `Window/WindowShadow` | Replaces title bar and border of Windows, but keeps moving, resizing, docking and the shadow. |
 | `Window/WindowPosition` | Remembers and restores the place of the window. |
 | `Controls/WindowTitleBar` | The bar at the top, with logo, name, tools and window buttons. |
-| `Controls/TopicsPage`, `Controls/PagePlace` | A page with topics on the left, such as the settings. `PagePlace` remembers topic and position until the program ends. |
+| `Controls/TopicsPage`, `Controls/PagePlace` | A page with topics on the left, such as the settings. The list lies on a plate that gets darker towards the top (`ListShade`). `PagePlace` remembers topic and position until the program ends. |
 | `Controls/SettingsCard`, `Controls/CollapsibleSections` | Cards with a heading that closes them, and their usual content. |
 | `Controls/SwitchButton`, `Controls/ChoiceButton`, `Controls/ValueSlider`, `Controls/ColorButton` | Input. `ColorFlyout` is the choice of a color without the button. The style `CheckStyle` makes a `ToggleButton` a small box with a tick, for one of many lines. |
 | `Controls/NumberField` | A field for a whole number that also follows the mouse wheel and the arrow keys. |
@@ -113,10 +113,10 @@ The small program that a user starts. It lies next to the folder `app` and start
 | `Controls/PanelFlyout` | A panel that opens above a bar of buttons, with new content each time, and the button for it. |
 | `Controls/Notices` | Short messages, with an action such as undo, and running work with a bar and buttons to hold and cancel it. The cards can be folded up. |
 | `Controls/CommandSearch` | Finds a command by its name and runs it, usually with Ctrl+Shift+P. |
-| `Controls/TabStrip` | A row of tabs, with a dot for unsaved changes. Optionally with colors, menus and groups that can be collapsed. |
+| `Controls/TabStrip` | A row of tabs, with a dot for unsaved changes. Optionally with colors, menus, groups that can be collapsed, and tabs that can be dragged to another place. |
 | `Controls/UnsavedChanges` | Asks whether to save before something closes. `WindowFrame::AskBeforeClosing` does the same for the window. |
 | `Controls/CommandMenu`, `Controls/CommandButton` | Menus and icon buttons for commands. |
-| `Controls/DraggableRows`, `Controls/TileReordering`, `Controls/DragPicture`, `Controls/RepeaterElements` | Arranging by mouse or keyboard. |
+| `Controls/DraggableRows`, `Controls/TileReordering`, `Controls/PointerDrag`, `Controls/DragPicture`, `Controls/RepeaterElements` | Arranging by mouse or keyboard. |
 | `Controls/SplitPanes`, `Controls/DraggableBorder` | Two halves, and the border between two areas that can be moved. |
 | `Controls/Motion` | All movements: fading, gliding, and elements that glide to new places. Does nothing if animations are turned off in Windows. |
 | `Controls/RightClick` | When a menu has to appear. More reliable than WinUI, which ignores a click if the mouse moves a little. |

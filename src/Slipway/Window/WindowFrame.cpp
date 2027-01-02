@@ -259,16 +259,12 @@ void WindowFrame::Leave()
 
 LRESULT WindowFrame::WithoutTitleBar(UINT message, WPARAM wParam, LPARAM lParam) const
 {
-    // Windows paints its title bar with the new text or icon at once, unless it takes the window for
-    // invisible.
-    const LONG_PTR style = GetWindowLongPtrW(m_hwnd, GWL_STYLE);
-    if ((style & WS_VISIBLE) == 0)
-    {
-        return DefSubclassProc(m_hwnd, message, wParam, lParam);
-    }
-    SetWindowLongPtrW(m_hwnd, GWL_STYLE, style & ~static_cast<LONG_PTR>(WS_VISIBLE));
+    // Windows paints its title bar with the new text or icon at once, unless the window has none. Not by
+    // removing WS_VISIBLE: DWM may compose a frame in between, in which the whole window is missing.
+    const LONG_PTR caption = GetWindowLongPtrW(m_hwnd, GWL_STYLE) & WS_CAPTION;
+    SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) & ~caption);
     const LRESULT result = DefSubclassProc(m_hwnd, message, wParam, lParam);
-    SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) | WS_VISIBLE);
+    SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) | caption);
     return result;
 }
 

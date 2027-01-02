@@ -42,10 +42,10 @@ int32_t FindIndexAt(ItemsRepeater const& repeater, winrt::Windows::Foundation::P
     return -1;
 }
 
-void TakePointer(ItemsRepeater const& repeater, winrt::Windows::Foundation::IInspectable const& source,
+void TakePointer(UIElement const& area, winrt::Windows::Foundation::IInspectable const& source,
                  Input::Pointer const& pointer)
 {
-    for (auto current = source.try_as<DependencyObject>(); current && current != repeater;
+    for (auto current = source.try_as<DependencyObject>(); current && current != area;
          current = Media::VisualTreeHelper::GetParent(current))
     {
         if (const auto element = current.try_as<UIElement>())
@@ -53,7 +53,7 @@ void TakePointer(ItemsRepeater const& repeater, winrt::Windows::Foundation::IIns
             element.ReleasePointerCaptures();
         }
     }
-    repeater.CapturePointer(pointer);
+    area.CapturePointer(pointer);
 }
 
 UIElement BringIntoView(ItemsView const& list, int32_t index, BringIntoViewOptions const& options)

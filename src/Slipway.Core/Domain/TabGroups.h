@@ -42,4 +42,10 @@ struct TabGroup
 // the tab itself, as TabList::Move expects it.
 [[nodiscard]] size_t PlaceInGroup(const std::vector<int>& groups, size_t tab, int newGroup);
 
+// Which group a tab belongs to after the user has dragged it to another place. groups contains the group of
+// every tab in the new order, with the previous one for the dragged tab. Between two tabs of a group, it
+// joins them. Away from the others of its group, it leaves them. The only tab of a group takes the group
+// along.
+[[nodiscard]] int GroupAfterDrag(const std::vector<int>& groups, size_t tab);
+
 } // namespace slipway

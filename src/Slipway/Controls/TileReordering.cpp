@@ -2,6 +2,7 @@
 #include "Slipway/Controls/TileReordering.h"
 
 #include "Slipway/Controls/Motion.h"
+#include "Slipway/Controls/PointerDrag.h"
 #include "Slipway/Controls/RepeaterElements.h"
 #include "Slipway/Themes/ThemeResource.h"
 
@@ -30,56 +31,35 @@ public:
     {
     }
 
-    void Press(ItemsRepeater const& tiles, Point position, IInspectable const& source)
+    bool Press(ItemsRepeater const& tiles, Point position, DependencyObject const& source)
     {
-        m_source = source.try_as<DependencyObject>();
-        m_index = NeedsMouseItself(tiles) ? None : FindIndexAt(tiles, position);
-        m_start = position;
-        m_isDragging = false;
+        m_index = NeedsMouseItself(tiles, source) ? None : FindIndexAt(tiles, position);
+        return m_index != None;
     }
 
-    // Returns whether a tile is being dragged.
-    bool Drag(ItemsRepeater const& tiles, Point position, Input::Pointer const& pointer)
+    bool Begin(ItemsRepeater const& tiles)
     {
-        if (m_index == None)
-        {
-            return false;
-        }
-        if (!m_isDragging)
-        {
-            const float distance = std::hypot(position.X - m_start.X, position.Y - m_start.Y);
-            if (distance < static_cast<float>(ThemeResource<double>(L"DragThreshold")))
-            {
-                return false;
-            }
-            const auto tile = tiles.TryGetElement(m_index);
-            if (!tile)
-            {
-                // The list has changed since the mouse button was pressed.
-                m_index = None;
-                return false;
-            }
-            TakePointer(tiles, m_source.get(), pointer);
-            m_isDragging = true;
-            Highlight(tiles, true);
-        }
+        // The list may have changed since the mouse button was pressed.
+        m_isDragging = tiles.TryGetElement(m_index) != nullptr;
+        Highlight(tiles, m_isDragging);
+        return m_isDragging;
+    }
+
+    void Drag(ItemsRepeater const& tiles, Point position)
+    {
         if (const int32_t target = FindIndexAt(tiles, position);
             target != None && target != m_index && HasPassedMiddle(tiles, position, target))
         {
             MoveTo(tiles, target);
             Highlight(tiles, true);
         }
-        return true;
     }
 
     void End(ItemsRepeater const& tiles)
     {
-        const bool wasDragging = std::exchange(m_isDragging, false);
-        if (wasDragging)
-        {
-            Highlight(tiles, false);
-            m_finished();
-        }
+        m_isDragging = false;
+        Highlight(tiles, false);
+        m_finished();
         m_index = None;
     }
 
@@ -105,19 +85,6 @@ public:
     }
 
 private:
-    // Everything between the pressed element and the repeater.
-    template <typename Action> void ForEachAncestor(ItemsRepeater const& tiles, Action action) const
-    {
-        for (auto current = m_source.get(); current && current != tiles;
-             current = Media::VisualTreeHelper::GetParent(current))
-        {
-            if (const auto element = current.try_as<UIElement>())
-            {
-                action(element);
-            }
-        }
-    }
-
     // Only from there on, both change places. On the way back, the middle lies elsewhere by then, so a hand
     // that trembles does not make them change back and forth.
     [[nodiscard]] bool HasPassedMiddle(ItemsRepeater const& tiles, Point position, int32_t target) const
@@ -142,13 +109,16 @@ private:
     }
 
     // Text can be selected with the mouse, and scroll bars can be dragged.
-    [[nodiscard]] bool NeedsMouseItself(ItemsRepeater const& tiles) const
+    [[nodiscard]] bool NeedsMouseItself(ItemsRepeater const& tiles, DependencyObject const& source) const
     {
         bool needsMouse = false;
-        ForEachAncestor(tiles, [&](UIElement const& element) {
-            needsMouse = needsMouse || element.try_as<TextBox>() || element.try_as<Primitives::ScrollBar>() ||
-                         IsBlocked(element);
-        });
+        for (auto current = source; current && current != tiles && !needsMouse;
+             current = Media::VisualTreeHelper::GetParent(current))
+        {
+            const auto element = current.try_as<UIElement>();
+            needsMouse = element && (element.try_as<TextBox>() || element.try_as<Primitives::ScrollBar>() ||
+                                     IsBlocked(element));
+        }
         return needsMouse;
     }
 
@@ -190,10 +160,7 @@ private:
     std::function<void(int32_t, int32_t)> m_move;
     std::function<void()> m_finished;
     std::function<bool(UIElement const&)> m_isBlocked;
-    // The element under the pressed mouse button, and its tile.
-    winrt::weak_ref<DependencyObject> m_source;
     int32_t m_index{None};
-    Point m_start{};
     bool m_isDragging{};
 };
 
@@ -204,50 +171,17 @@ void EnableTileReordering(ItemsRepeater const& tiles, ErrorReporter& errors,
                           std::function<bool(UIElement const&)> isBlocked)
 {
     const auto drag = std::make_shared<TileDrag>(std::move(move), std::move(finished), std::move(isBlocked));
-    const auto onPointer = [&errors, drag](auto action) {
-        return winrt::box_value(Input::PointerEventHandler{
-            [&errors, drag, action](IInspectable const& sender, Input::PointerRoutedEventArgs const& args) {
-                errors.Guard(ErrorContext, [&] { action(*drag, sender.as<ItemsRepeater>(), args); });
-            }});
-    };
-    // Buttons mark these events as handled, but they are needed here as well.
-    constexpr bool HandledToo = true;
-    tiles.AddHandler(UIElement::PointerPressedEvent(),
-                     onPointer([](TileDrag& state, ItemsRepeater const& view, auto const& args) {
-                         const auto point = args.GetCurrentPoint(view);
-                         if (point.Properties().IsLeftButtonPressed())
-                         {
-                             state.Press(view, point.Position(), args.OriginalSource());
-                         }
-                     }),
-                     HandledToo);
-    tiles.AddHandler(UIElement::PointerMovedEvent(),
-                     onPointer([](TileDrag& state, ItemsRepeater const& view, auto const& args) {
-                         if (state.Drag(view, args.GetCurrentPoint(view).Position(), args.Pointer()))
-                         {
-                             args.Handled(true);
-                         }
-                     }),
-                     HandledToo);
-    const auto release = onPointer([](TileDrag& state, ItemsRepeater const& view, auto const& args) {
-        const bool wasDragging = state.IsDragging();
-        state.End(view);
-        // Others may be using the same movement for something else, and would lose the mouse.
-        if (wasDragging)
-        {
-            view.ReleasePointerCapture(args.Pointer());
-        }
-    });
-    tiles.AddHandler(UIElement::PointerReleasedEvent(), release, HandledToo);
-    // Also raised for the button when the drag begins. Only the loss of the own capture ends it.
-    tiles.AddHandler(UIElement::PointerCaptureLostEvent(),
-                     onPointer([](TileDrag& state, ItemsRepeater const& view, auto const& args) {
-                         if (args.OriginalSource() == view)
-                         {
-                             state.End(view);
-                         }
-                     }),
-                     HandledToo);
+    const auto repeater = [](UIElement const& area) { return area.as<ItemsRepeater>(); };
+    EnablePointerDrag(
+        tiles, errors, ErrorContext,
+        {.press =
+             [drag, repeater](UIElement const& area, Point position, DependencyObject const& source) {
+                 return drag->Press(repeater(area), position, source);
+             },
+         .begin = [drag, repeater](UIElement const& area) { return drag->Begin(repeater(area)); },
+         .move = [drag, repeater](UIElement const& area,
+                                  Point position) { drag->Drag(repeater(area), position); },
+         .end = [drag, repeater](UIElement const& area) { drag->End(repeater(area)); }});
     tiles.PreviewKeyDown([&errors, drag](IInspectable const& sender, Input::KeyRoutedEventArgs const& args) {
         errors.Guard(ErrorContext, [&] {
             const auto isDown = [](int key) { return GetKeyState(key) < 0; };

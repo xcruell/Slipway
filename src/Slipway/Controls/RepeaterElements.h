@@ -12,8 +12,8 @@ namespace slipway
 [[nodiscard]] int32_t FindIndexAt(winrt::Microsoft::UI::Xaml::Controls::ItemsRepeater const& repeater,
                                   winrt::Windows::Foundation::Point position);
 
-// For dragging: gives the pointer to the repeater. The button below it then no longer counts it as a click.
-void TakePointer(winrt::Microsoft::UI::Xaml::Controls::ItemsRepeater const& repeater,
+// For dragging: gives the pointer to area. The button below it then no longer counts it as a click.
+void TakePointer(winrt::Microsoft::UI::Xaml::UIElement const& area,
                  winrt::Windows::Foundation::IInspectable const& source,
                  winrt::Microsoft::UI::Xaml::Input::Pointer const& pointer);
 

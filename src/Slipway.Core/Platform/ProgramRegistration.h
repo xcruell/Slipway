@@ -19,6 +19,9 @@ void Register(const ProgramIdentity& program, const std::filesystem::path& file)
 // What another program has written. Empty without an entry. The file may be gone in the meantime.
 [[nodiscard]] std::optional<std::filesystem::path> FindRegistered(const ProgramIdentity& program);
 
+// Where the program is registered, or where it unpacks itself. Empty if there is no file.
+[[nodiscard]] std::optional<std::filesystem::path> FindInstalled(const ProgramIdentity& program);
+
 // Leaves nothing behind.
 void Unregister(const ProgramIdentity& program);
 
