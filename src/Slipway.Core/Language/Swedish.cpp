@@ -165,6 +165,7 @@ constexpr Texts Swedish{
     .staysReadyHint = L"Nästa fönster öppnas då nästan direkt. I gengäld använder programmet minne även utan öppet fönster. Det avslutas när du loggar ut eller stänger av detta.",
     .programMissing =
         L"{0} kan inte starta: {1} saknas. Packa upp hela zip-filen och behåll {2} bredvid mappen ”app”.",
+    .closeForUpdate = L"{0} är fortfarande öppet. Vill du stänga det och installera den nya versionen?",
     .lookColor = L"Färg",
     .lookSymbol = L"Symbol",
     .usualColor = L"Vanlig färg",

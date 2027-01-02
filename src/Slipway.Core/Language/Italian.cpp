@@ -167,6 +167,7 @@ constexpr Texts Italian{
     .staysReadyHint = L"La finestra successiva si apre così quasi subito. In cambio il programma continua a usare memoria anche senza finestre aperte. Termina quando ti disconnetti o disattivi questa opzione.",
     .programMissing =
         L"{0} non può avviarsi: manca {1}. Estrai tutto il file zip e lascia {2} accanto alla cartella «app».",
+    .closeForUpdate = L"{0} è ancora aperto. Chiuderlo e installare la nuova versione?",
     .lookColor = L"Colore",
     .lookSymbol = L"Simbolo",
     .usualColor = L"Colore abituale",

@@ -91,6 +91,11 @@ bool OperationRecorder::NoteResult(HRESULT result, IShellItem* item)
         m_outcome.wasCancelled = true;
         return false;
     }
+    if (result == COPYENGINE_E_REQUIRES_ELEVATION)
+    {
+        // Not the end yet: Windows asks the user and tries the same entry again, which has its own result.
+        return false;
+    }
     if (FAILED(result))
     {
         // The first error is the cause, the others usually follow from it.

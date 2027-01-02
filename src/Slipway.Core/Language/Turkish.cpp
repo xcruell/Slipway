@@ -164,6 +164,7 @@ constexpr Texts Turkish{
     .staysReadyHint = L"Sonraki pencere neredeyse anında açılır. Karşılığında program, açık pencere yokken de bellek kullanır. Oturumu kapattığında veya bunu kapattığında sona erer.",
     .programMissing =
         L"{0} başlatılamıyor: {1} eksik. Zip dosyasının tamamını çıkartın ve {2} dosyasını “app” klasörünün yanında tutun.",
+    .closeForUpdate = L"{0} hâlâ açık. Kapatılıp yeni sürüm yüklensin mi?",
     .lookColor = L"Renk",
     .lookSymbol = L"Sembol",
     .usualColor = L"Normal renk",

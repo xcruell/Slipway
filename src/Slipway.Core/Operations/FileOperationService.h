@@ -118,6 +118,9 @@ public:
     void CreateLinks(std::wstring folder, std::vector<NewLink> links, Completion completed);
     void Recycle(std::vector<std::wstring> paths, Completion completed,
                  std::shared_ptr<OperationControl> control = {});
+    // For files that only the program itself knows. Windows asks nothing: it would offer administrator rights
+    // for files that somebody, such as a virus scanner, is just reading. They then stay.
+    void TidyUp(std::vector<std::wstring> paths, Completion completed);
     // At once, for other work on the same thread that has to tidy up. The program may be about to end, which
     // discards what waits.
     [[nodiscard]] FileOperationOutcome RecycleNow(const std::vector<std::wstring>& paths) const;

@@ -165,6 +165,7 @@ constexpr Texts Norwegian{
     .staysReadyHint = L"Neste vindu åpnes da nesten med en gang. Til gjengjeld bruker programmet minne selv uten åpent vindu. Det avsluttes når du logger av eller slår av dette.",
     .programMissing =
         L"{0} kan ikke starte: {1} mangler. Pakk ut hele zip-filen og behold {2} ved siden av mappen «app».",
+    .closeForUpdate = L"{0} er fortsatt åpen. Vil du lukke den og installere den nye versjonen?",
     .lookColor = L"Farge",
     .lookSymbol = L"Symbol",
     .usualColor = L"Vanlig farge",

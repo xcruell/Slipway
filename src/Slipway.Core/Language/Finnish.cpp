@@ -164,6 +164,7 @@ constexpr Texts Finnish{
     .staysReadyHint = L"Seuraava ikkuna avautuu silloin lähes heti. Vastineeksi ohjelma käyttää muistia, vaikka ikkunoita ei ole auki. Se päättyy, kun kirjaudut ulos tai poistat tämän käytöstä.",
     .programMissing =
         L"{0} ei voi käynnistyä: {1} puuttuu. Pura koko zip-tiedosto ja pidä {2} kansion ”app” vieressä.",
+    .closeForUpdate = L"{0} on vielä auki. Suljetaanko se ja asennetaanko uusi versio?",
     .lookColor = L"Väri",
     .lookSymbol = L"Symboli",
     .usualColor = L"Tavallinen väri",

@@ -162,6 +162,7 @@ constexpr Texts Czech{
     .staysReadyHint = L"Další okno se pak otevře téměř hned. Program za to zabírá paměť i bez otevřeného okna. Skončí, když se odhlásíš nebo tuto volbu vypneš.",
     .programMissing =
         L"{0} se nemůže spustit: chybí {1}. Rozbalte celý soubor zip a ponechte {2} vedle složky „app“.",
+    .closeForUpdate = L"{0} je stále otevřený. Zavřít ho a nainstalovat novou verzi?",
     .lookColor = L"Barva",
     .lookSymbol = L"Symbol",
     .usualColor = L"Obvyklá barva",

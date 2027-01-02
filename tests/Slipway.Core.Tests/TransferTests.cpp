@@ -7,7 +7,13 @@
 #include <memory>
 #include <thread>
 
+#include <sherrors.h>
+#include <shobjidl_core.h>
+#include <wil/com.h>
+#include <wil/resource.h>
+
 #include "Slipway.Core/Operations/FileOperationService.h"
+#include "Slipway.Core/Operations/OperationRecorder.h"
 #include "Slipway.Core/Operations/TransferPlan.h"
 #include "TestFolder.h"
 
@@ -298,6 +304,57 @@ public:
         {
             Assert::IsTrue(!progress.share || (*progress.share >= 0 && *progress.share <= 1));
         }
+    }
+
+    TEST_METHOD(AskingForMoreRightsIsNotTheResult)
+    {
+        const TestFolder folder;
+        const auto apartment = wil::CoInitializeEx(COINIT_APARTMENTTHREADED);
+        const auto itemAt = [&](const wchar_t* name) {
+            WriteFile(folder.Path() / name, "a");
+            wil::com_ptr<IShellItem> item;
+            THROW_IF_FAILED(
+                SHCreateItemFromParsingName((folder.Path() / name).c_str(), nullptr, IID_PPV_ARGS(&item)));
+            return item;
+        };
+        const auto item = itemAt(L"old.txt");
+        const auto recycled = itemAt(L"recycled.txt");
+        const auto recorder = Microsoft::WRL::Make<OperationRecorder>(std::wstring{}, false, false);
+        // What Windows reports if another program is just reading the file: first this, then the real result.
+        THROW_IF_FAILED(recorder->PostDeleteItem(0, item.get(), COPYENGINE_E_REQUIRES_ELEVATION, nullptr));
+        THROW_IF_FAILED(
+            recorder->PostDeleteItem(0, item.get(), COPYENGINE_S_DONT_PROCESS_CHILDREN, recycled.get()));
+        const FileOperationOutcome outcome = recorder->TakeOutcome();
+        AssertSucceeded(outcome);
+        Assert::AreEqual(size_t{1}, outcome.undo.size());
+    }
+
+    TEST_METHOD(TidyingUpNeverAsks)
+    {
+        const TestFolder folder;
+        const fs::path old = folder.Path() / L"old";
+        WriteFile(old / L"a.txt", "a");
+        ShellThread thread{[] { std::abort(); }};
+        // Like in a program. A question would be visible, and the operation would wait for its answer.
+        FileOperationService service{thread, WindowsDialogs::Show};
+        const auto tidyUp = [&] {
+            const auto done = std::make_shared<std::promise<FileOperationOutcome>>();
+            auto future = done->get_future();
+            service.TidyUp({old.wstring()},
+                           [done](FileOperationOutcome outcome) { done->set_value(std::move(outcome)); });
+            Assert::IsTrue(future.wait_for(std::chrono::seconds{30}) == std::future_status::ready);
+            return future.get();
+        };
+        {
+            const wil::unique_hfile reading{CreateFileW((old / L"a.txt").c_str(), GENERIC_READ,
+                                                        FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr,
+                                                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
+            Assert::IsTrue(reading.is_valid());
+            Assert::IsTrue(tidyUp().error.has_value());
+            Assert::IsTrue(fs::exists(old / L"a.txt"));
+        }
+        AssertSucceeded(tidyUp());
+        Assert::IsFalse(fs::exists(old));
     }
 };
 

@@ -169,6 +169,7 @@ constexpr Texts German{
     .staysReadyHint = L"Das nächste Fenster öffnet sich dann fast sofort. Dafür belegt das Programm weiter Arbeitsspeicher, auch wenn kein Fenster offen ist. Es endet, wenn du dich abmeldest oder das hier ausschaltest.",
     .programMissing =
         L"{0} kann nicht starten: {1} fehlt. Entpacke die Zip-Datei vollständig und lass {2} neben dem Ordner „app“ liegen.",
+    .closeForUpdate = L"{0} ist noch offen. Schließen und die neue Version installieren?",
     .lookColor = L"Farbe",
     .lookSymbol = L"Symbol",
     .usualColor = L"Übliche Farbe",

@@ -70,8 +70,8 @@ void InstallThisVersion(InstallationServices services, StartOptions options, std
     });
 }
 
-// Moves them to the recycle bin. Failures only go to the log: the files are in nobody's way, and the next start
-// tries it again.
+// Moves them to the recycle bin. Failures only go to the log: the files are in nobody's way, and the next
+// start tries it again.
 void RemoveOldVersions(InstallationServices services)
 {
     ShellThread& thread = services.thread;
@@ -97,7 +97,7 @@ void RemoveOldVersions(InstallationServices services)
             }
             paths.push_back(folder.wstring());
         }
-        services.files.Recycle(std::move(paths), [&errors = services.errors](FileOperationOutcome outcome) {
+        services.files.TidyUp(std::move(paths), [&errors = services.errors](FileOperationOutcome outcome) {
             if (outcome.error || outcome.needsPermanentDeletion)
             {
                 errors.Log(L"Remove old versions",

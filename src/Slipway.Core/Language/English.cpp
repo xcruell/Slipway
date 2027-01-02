@@ -166,6 +166,7 @@ constexpr Texts English{
     .staysReadyHint = L"The next window then opens almost at once. In return, the program keeps using memory while no window is open. It ends when you sign out, or when you turn this off.",
     .programMissing =
         L"{0} cannot start: {1} is missing. Extract the whole zip file and keep {2} next to the folder “app”.",
+    .closeForUpdate = L"{0} is still open. Close it and install the new version?",
     .lookColor = L"Color",
     .lookSymbol = L"Symbol",
     .usualColor = L"Usual color",

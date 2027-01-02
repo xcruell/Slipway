@@ -169,6 +169,7 @@ constexpr Texts Hungarian{
     .staysReadyHint = L"A következő ablak így szinte azonnal megnyílik. Cserébe a program nyitott ablak nélkül is memóriát használ. Kijelentkezéskor vagy a kapcsoló kikapcsolásakor ér véget.",
     .programMissing =
         L"A(z) {0} nem tud elindulni: hiányzik a következő: {1}. Csomagold ki a teljes zip-fájlt, és tartsd a {2} fájlt az „app” mappa mellett.",
+    .closeForUpdate = L"A(z) {0} még nyitva van. Bezárod, és telepíted az új verziót?",
     .lookColor = L"Szín",
     .lookSymbol = L"Szimbólum",
     .usualColor = L"Szokásos szín",

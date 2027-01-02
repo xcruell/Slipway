@@ -118,7 +118,8 @@ void UpdateViewModel::RemoveDownload(unsigned long processId, std::function<void
         processId, OnUiThread([this, finished = std::move(finished)](const std::optional<FileError>& error) {
             if (error)
             {
-                m_errors.Report(ErrorContext, error->Message());
+                // The files are in nobody's way, and the next update removes them.
+                m_errors.Log(L"Remove download", error->Message());
             }
             finished();
         }));

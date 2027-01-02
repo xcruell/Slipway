@@ -166,6 +166,7 @@ constexpr Texts Indonesian{
     .staysReadyHint = L"Jendela berikutnya terbuka hampir seketika. Sebagai gantinya, program tetap memakai memori walau tidak ada jendela. Program berakhir saat kamu keluar akun atau mematikan ini.",
     .programMissing =
         L"{0} tidak dapat dimulai: {1} tidak ada. Ekstrak seluruh file zip dan simpan {2} di samping folder “app”.",
+    .closeForUpdate = L"{0} masih terbuka. Tutup dan instal versi baru?",
     .lookColor = L"Warna",
     .lookSymbol = L"Simbol",
     .usualColor = L"Warna biasa",

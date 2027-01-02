@@ -165,6 +165,7 @@ constexpr Texts Polish{
     .staysReadyHint = L"Następne okno otworzy się wtedy niemal od razu. W zamian program zajmuje pamięć także bez otwartego okna. Kończy się po wylogowaniu lub po wyłączeniu tej opcji.",
     .programMissing =
         L"{0} nie może się uruchomić: brakuje {1}. Wypakuj cały plik ZIP i trzymaj {2} obok folderu „app”.",
+    .closeForUpdate = L"Program {0} jest nadal otwarty. Zamknąć go i zainstalować nową wersję?",
     .lookColor = L"Kolor",
     .lookSymbol = L"Symbol",
     .usualColor = L"Zwykły kolor",

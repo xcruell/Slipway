@@ -696,6 +696,12 @@ void FileOperationService::Recycle(std::vector<std::wstring> paths, Completion c
                   [=, dialogs = m_dialogs] { completed(RunRecycling(dialogs, paths, control)); });
 }
 
+void FileOperationService::TidyUp(std::vector<std::wstring> paths, Completion completed)
+{
+    PostOperation(m_threads.removals, nullptr, CancelledBefore(completed),
+                  [=] { completed(RunRecycling(WindowsDialogs::Suppress, paths, nullptr)); });
+}
+
 FileOperationOutcome FileOperationService::RecycleNow(const std::vector<std::wstring>& paths) const
 {
     return RunRecycling(m_dialogs, paths, nullptr);

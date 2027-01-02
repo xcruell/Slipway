@@ -182,7 +182,7 @@ void UpdateService::EmptyFolder(CleanupCompletion completed)
         completed(std::nullopt);
         return;
     }
-    m_files.Recycle({m_folder}, [folder = m_folder, completed](FileOperationOutcome outcome) {
+    m_files.TidyUp({m_folder}, [folder = m_folder, completed](FileOperationOutcome outcome) {
         if (!outcome.error && (outcome.needsPermanentDeletion || outcome.wasCancelled))
         {
             outcome.error =

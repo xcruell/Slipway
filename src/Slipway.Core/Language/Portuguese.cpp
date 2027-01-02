@@ -166,6 +166,7 @@ constexpr Texts Portuguese{
     .staysReadyHint = L"A próxima janela abre quase na hora. Em troca, o programa continua usando memória mesmo sem janela aberta. Ele termina quando você sai da conta ou desliga isto.",
     .programMissing =
         L"O {0} não pode iniciar: {1} não foi encontrado. Extraia todo o arquivo zip e deixe {2} ao lado da pasta “app”.",
+    .closeForUpdate = L"O {0} ainda está aberto. Fechar e instalar a nova versão?",
     .lookColor = L"Cor",
     .lookSymbol = L"Símbolo",
     .usualColor = L"Cor habitual",

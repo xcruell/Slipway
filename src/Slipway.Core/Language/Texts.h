@@ -173,6 +173,7 @@ struct Texts
     Phrase<> staysReadyHint;
     // The name of the program, the missing file, and the file name of the launcher.
     Phrase<3> programMissing;
+    Phrase<1> closeForUpdate;
     Phrase<> lookColor;
     Phrase<> lookSymbol;
     Phrase<> usualColor;

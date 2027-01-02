@@ -51,8 +51,11 @@
     <ClCompile Include="$(LauncherCore)Domain\VersionNumber.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\EmbeddedProgram.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\FileVersion.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\ProgramEnd.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\ProgramFolders.cpp" />
     <ClCompile Include="$(LauncherCore)Platform\ProgramStart.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\SingleInstance.cpp" />
+    <ClCompile Include="$(LauncherCore)Platform\StandbyProcess.cpp" />
     <ClCompile Include="$(LauncherCore)Updates\StartOptions.cpp" />
     <ClCompile Include="$(LauncherCore)Language\*.cpp" />
   </ItemGroup>

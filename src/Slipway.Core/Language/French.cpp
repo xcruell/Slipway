@@ -170,6 +170,7 @@ constexpr Texts French{
     .staysReadyHint = L"La fenêtre suivante s’ouvre alors presque aussitôt. En échange, le programme garde de la mémoire même sans fenêtre ouverte. Il se termine à la fermeture de session ou si tu désactives ceci.",
     .programMissing =
         L"{0} ne peut pas démarrer : {1} est introuvable. Extrayez tout le fichier zip et laissez {2} à côté du dossier « app ».",
+    .closeForUpdate = L"{0} est encore ouvert. Le fermer et installer la nouvelle version ?",
     .lookColor = L"Couleur",
     .lookSymbol = L"Symbole",
     .usualColor = L"Couleur habituelle",

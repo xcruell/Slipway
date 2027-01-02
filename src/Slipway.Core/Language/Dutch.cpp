@@ -167,6 +167,7 @@ constexpr Texts Dutch{
     .staysReadyHint = L"Het volgende venster opent dan bijna meteen. Daar staat tegenover dat het programma geheugen blijft gebruiken zonder open venster. Het stopt als je je afmeldt of dit uitzet.",
     .programMissing =
         L"{0} kan niet starten: {1} ontbreekt. Pak het hele zipbestand uit en houd {2} naast de map “app”.",
+    .closeForUpdate = L"{0} is nog open. Sluiten en de nieuwe versie installeren?",
     .lookColor = L"Kleur",
     .lookSymbol = L"Symbool",
     .usualColor = L"Gebruikelijke kleur",

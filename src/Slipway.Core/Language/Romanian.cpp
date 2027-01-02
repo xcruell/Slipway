@@ -166,6 +166,7 @@ constexpr Texts Romanian{
     .staysReadyHint = L"Următoarea fereastră se deschide atunci aproape imediat. În schimb, programul ocupă memorie și fără ferestre deschise. Se încheie când te deconectezi sau dezactivezi opțiunea.",
     .programMissing =
         L"{0} nu poate porni: lipsește {1}. Extrage tot fișierul zip și păstrează {2} lângă folderul „app”.",
+    .closeForUpdate = L"{0} este încă deschis. Îl închizi și instalezi noua versiune?",
     .lookColor = L"Culoare",
     .lookSymbol = L"Simbol",
     .usualColor = L"Culoarea obișnuită",

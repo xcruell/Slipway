@@ -9,6 +9,7 @@
 #include <wil/stl.h>
 #include <wil/win32_helpers.h>
 
+#include "Slipway.Core/Platform/FileManager.h"
 #include "Slipway.Core/Platform/FileTypeRegistration.h"
 #include "Slipway.Core/Platform/ProgramRegistration.h"
 #include "TestFolder.h"
@@ -186,6 +187,23 @@ public:
         Assert::IsFalse(IsRegistered(Program, other));
         // There is nothing left to remove.
         Unregister(Program);
+    }
+};
+
+TEST_CLASS(FileManagerTests)
+{
+public:
+    TEST_METHOD(WithoutTheProgramWindowsShowsFolders)
+    {
+        const std::wstring name = std::format(L"SlipwayTest-{}", GetCurrentProcessId());
+        const ProgramIdentity program{name.c_str(), L""};
+        const FileManager manager{program};
+        Assert::AreEqual(std::wstring{L"Windows Explorer"}, manager.Name());
+        Assert::IsFalse(IsRegistered(program, wil::GetModuleFileNameW<std::wstring>()));
+
+        const auto forget = wil::scope_exit([&] { Unregister(program); });
+        Register(program, wil::GetModuleFileNameW<std::wstring>());
+        Assert::AreEqual(name, manager.Name());
     }
 };
 

@@ -162,6 +162,7 @@ constexpr Texts Vietnamese{
     .staysReadyHint = L"Cửa sổ tiếp theo sẽ mở gần như ngay lập tức. Đổi lại, chương trình vẫn dùng bộ nhớ khi không có cửa sổ nào. Nó kết thúc khi bạn đăng xuất hoặc tắt tùy chọn này.",
     .programMissing =
         L"{0} không thể khởi động: thiếu {1}. Hãy giải nén toàn bộ tệp zip và giữ {2} bên cạnh thư mục “app”.",
+    .closeForUpdate = L"{0} vẫn đang mở. Đóng lại và cài đặt phiên bản mới?",
     .lookColor = L"Màu",
     .lookSymbol = L"Ký hiệu",
     .usualColor = L"Màu thường",

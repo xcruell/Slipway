@@ -163,6 +163,7 @@ constexpr Texts Korean{
     .staysReadyHint = L"다음 창이 거의 즉시 열립니다. 대신 열린 창이 없어도 메모리를 계속 사용합니다. 로그아웃하거나 이 기능을 끄면 종료됩니다.",
     .programMissing =
         L"{0}을(를) 시작할 수 없습니다. {1} 파일이 없습니다. zip 파일의 압축을 모두 풀고 {2} 파일을 “app” 폴더와 같은 위치에 두세요.",
+    .closeForUpdate = L"{0}이(가) 아직 열려 있습니다. 닫고 새 버전을 설치할까요?",
     .lookColor = L"색",
     .lookSymbol = L"기호",
     .usualColor = L"기본 색",

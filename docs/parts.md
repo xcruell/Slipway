@@ -26,7 +26,7 @@ What is where. Look here before writing something new, and add new parts.
 | `Language/Texts` | All texts of Slipway in one structure, with one file for each language. |
 | `Language/Phrase` | A text with gaps. The build fails if a translation lacks a text or a gap. |
 | `Language/Language` | The languages, the choice between them, and `CurrentTexts()`. |
-| `Operations/FileOperationService` | The only place that changes files as a whole: copy, move, rename, recycle, create, also several folders within each other, undo. With separate threads, deleting, creating and renaming never wait for a long copy. `RecycleNow` does it on the thread of the caller. |
+| `Operations/FileOperationService` | The only place that changes files as a whole: copy, move, rename, recycle, create, also several folders within each other, undo. With separate threads, deleting, creating and renaming never wait for a long copy. `RecycleNow` does it on the thread of the caller. `TidyUp` is for files of the program itself and never opens a dialog of Windows. |
 | `Operations/OperationRecorder` | What Windows really did during an operation. Prevents deleting for good without a question. |
 | `Operations/OperationControl`, `Operations/ProgressRelay` | Following, holding and cancelling an operation, also while it still waits for others, and the question about names that are in use. |
 | `Operations/SafeFileWriter` | Writes the content of a file so that there is always a complete one: a temporary file, read again and compared, then `ReplaceFileW`. Refuses to replace a state that the caller does not know. |
@@ -47,9 +47,11 @@ What is where. Look here before writing something new, and add new parts.
 | `Platform/HttpsRequest` | The only place with internet access. `HttpsRead` loads something small as a whole, up to a limit. |
 | `Platform/Sha256` | Checksums. |
 | `Platform/ProgramRegistration` | The entry of Windows that lets other programs find this one, only if the user wants it. Also finds the other programs. |
+| `Platform/FileManager` | Opens a folder, or shows a file in its folder: in the file manager of the family if it is installed, otherwise in the one of Windows. |
 | `Platform/FileTypeRegistration`, `Platform/EmptyRegistryKeys` | Lets Windows offer the program for file types, with an icon for each, and takes all of that back. Only for the current user, and never as the standard program. |
 | `Platform/WindowsShell` | Asks Windows to open its own windows, such as the choice of standard programs. |
 | `Platform/ProgramStart`, `Platform/EmbeddedProgram` | Starting programs, and unpacking or updating the one inside a single `.exe`. |
+| `Platform/ProgramEnd` | Closes an older version so that it can be replaced: its waiting process silently, its windows like a click on their close button. |
 | `Platform/FileVersion` | The version of a program file. |
 | `Platform/ImageFile`, `Platform/LocalContent` | Reading images, and whether a file is on this computer or only in the cloud. |
 | `Platform/IconStore`, `Platform/PngImage` | Copies of images that users choose as icons, scaled down, and pixels as PNG. |
@@ -73,7 +75,7 @@ What is where. Look here before writing something new, and add new parts.
 
 ## Slipway.Launcher
 
-The small program that a user starts. It lies next to the folder `app` and starts the real program in there. As a single `.exe` it contains that folder, and unpacks it to `%LOCALAPPDATA%\Programs\<name>` before the first start. A newer single `.exe` replaces the version there like any other update, an older one starts it as it is. A program only needs a project that sets `ProgramName` and imports `Slipway.Launcher.props`, like `example/Launcher`.
+The small program that a user starts. It lies next to the folder `app` and starts the real program in there. As a single `.exe` it contains that folder, and unpacks it to `%LOCALAPPDATA%\Programs\<name>` before the first start. A newer single `.exe` replaces the version there like any other update, and asks first if it has to close one of its windows. An older one starts it as it is. A program only needs a project that sets `ProgramName` and imports `Slipway.Launcher.props`, like `example/Launcher`.
 
 ## Scripts
 

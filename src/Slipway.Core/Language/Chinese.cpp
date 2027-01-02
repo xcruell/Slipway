@@ -158,6 +158,7 @@ constexpr Texts Chinese{
     .staysReadyHint = L"这样下一个窗口几乎立即打开。代价是没有打开窗口时程序仍占用内存。注销或关闭此选项后它才会结束。",
     .programMissing =
         L"{0} 无法启动：缺少 {1}。请完整解压 zip 文件，并将 {2} 与“app”文件夹放在一起。",
+    .closeForUpdate = L"{0} 仍处于打开状态。要关闭它并安装新版本吗？",
     .lookColor = L"颜色",
     .lookSymbol = L"图标",
     .usualColor = L"默认颜色",

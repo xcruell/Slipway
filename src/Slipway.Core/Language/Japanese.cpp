@@ -167,6 +167,7 @@ constexpr Texts Japanese{
     .staysReadyHint = L"次のウィンドウがほぼすぐに開きます。その代わり、ウィンドウがなくてもメモリを使い続けます。サインアウトするか、これをオフにすると終了します。",
     .programMissing =
         L"{0} を起動できません: {1} が見つかりません。zip ファイルをすべて展開し、{2} を「app」フォルダーと同じ場所に置いてください。",
+    .closeForUpdate = L"{0} はまだ開いています。閉じて新しいバージョンをインストールしますか？",
     .lookColor = L"色",
     .lookSymbol = L"シンボル",
     .usualColor = L"標準の色",

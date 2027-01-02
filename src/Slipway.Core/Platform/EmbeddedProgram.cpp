@@ -1,5 +1,6 @@
 #include "Slipway.Core/Platform/EmbeddedProgram.h"
 
+#include <chrono>
 #include <cstring>
 #include <format>
 #include <vector>
@@ -13,7 +14,9 @@
 #include "Slipway.Core/Domain/FolderPath.h"
 #include "Slipway.Core/Domain/VersionNumber.h"
 #include "Slipway.Core/Platform/FileVersion.h"
+#include "Slipway.Core/Platform/ProgramEnd.h"
 #include "Slipway.Core/Platform/ProgramStart.h"
+#include "Slipway.Core/Platform/StandbyProcess.h"
 #include "Slipway.Core/Updates/StartOptions.h"
 
 namespace slipway
@@ -28,8 +31,11 @@ namespace
 constexpr WORD DataResource = 1000;
 constexpr WORD IdResource = 1001;
 
-// Contains the id of what was unpacked, and nothing before everything is there. Lies in the app folder, which an
-// update replaces as a whole.
+// The old version may ask its user something before it closes.
+constexpr std::chrono::seconds LongestClosing{30};
+
+// Contains the id of what was unpacked, and nothing before everything is there. Lies in the app folder, which
+// an update replaces as a whole.
 constexpr const wchar_t* MarkerName = L"unpacked.txt";
 
 fs::path MarkerIn(const fs::path& folder)
@@ -224,13 +230,13 @@ std::optional<FileError> Unpack(const ProgramIdentity& identity, const EmbeddedP
             return failure;
         }
     }
-    return Write(MarkerIn(folder), {reinterpret_cast<const uint8_t*>(program.id.data()),
-                                    program.id.size() * sizeof(wchar_t)});
+    return Write(MarkerIn(folder),
+                 {reinterpret_cast<const uint8_t*>(program.id.data()), program.id.size() * sizeof(wchar_t)});
 }
 
 Result<std::optional<ProgramToStart>> PrepareProgram(const ProgramIdentity& identity,
-                                                     const EmbeddedProgram& program, const fs::path& installed,
-                                                     const fs::path& updates)
+                                                     const EmbeddedProgram& program,
+                                                     const fs::path& installed, const fs::path& updates)
 {
     using Prepared = std::optional<ProgramToStart>;
 
@@ -266,19 +272,42 @@ Result<std::optional<ProgramToStart>> PrepareProgram(const ProgramIdentity& iden
     {
         return std::move(*error);
     }
-    const StartOptions options{
-        .installation =
-            StartOptions::Installation{installed / ProgramFileName(identity), GetCurrentProcessId()}};
+    const StartOptions options{.installation = StartOptions::Installation{
+                                   installed / ProgramFileName(identity), GetCurrentProcessId()}};
     return Prepared{{source / file, options.Arguments()}};
 }
 
 std::optional<FileError> StartEmbeddedProgram(const ProgramIdentity& identity, const EmbeddedProgram& program,
-                                              const std::wstring& arguments)
+                                              const std::wstring& arguments,
+                                              const std::function<bool()>& mayClose)
 {
     const auto mutex = CreateStartMutex(identity);
     const auto lock = mutex.acquire();
-    const auto prepared =
-        PrepareProgram(identity, program, InstalledProgramDirectory(identity), UpdateDirectory(identity));
+    const fs::path installed = InstalledProgramDirectory(identity);
+    const fs::path oldProgram = installed / AppFolderName / ProgramFileName(identity);
+    const auto prepare = [&] {
+        return PrepareProgram(identity, program, installed, UpdateDirectory(identity));
+    };
+    const auto isBlocked = [&](const auto& result) {
+        return !result.HasValue() && result.Error().kind == FileErrorKind::InUse &&
+               IsRunningElsewhere(oldProgram);
+    };
+    auto prepared = prepare();
+    if (isBlocked(prepared))
+    {
+        // Has no window, so the user could not close it.
+        StandbyProcess::End(identity);
+        prepared = prepare();
+    }
+    if (isBlocked(prepared))
+    {
+        if (!mayClose())
+        {
+            return std::nullopt;
+        }
+        CloseProgram(identity, oldProgram, LongestClosing);
+        prepared = prepare();
+    }
     if (!prepared.HasValue())
     {
         return prepared.Error();
@@ -288,7 +317,8 @@ std::optional<FileError> StartEmbeddedProgram(const ProgramIdentity& identity, c
     {
         return std::nullopt;
     }
-    // The update knows no other arguments. Files that the user opened with the new version are not passed on then.
+    // The update knows no other arguments. Files that the user opened with the new version are not passed on
+    // then.
     return StartProgram(start->file, start->arguments.empty() ? arguments : start->arguments,
                         StartFolder::Current);
 }
